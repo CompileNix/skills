@@ -2,7 +2,7 @@
 
 ## What it does
 
-`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes, or three when the repo supports it. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](../ai-coding-terms.md#spec) asked for. **Visual**, which joins them only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [sub-agent](../ai-coding-terms.md#subagent) so none sees another's reasoning.
+`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes, or three when the repo supports it. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](../ai-coding-terms.md#spec) asked for. **Visual**, which joins them only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [sub-agent](../ai-coding-terms.md#subagent) so none sees another's reasoning.
 
 The skill never merges or re-ranks the axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [issue](../ai-coding-terms.md#issue) asked but breaks the repo's conventions does the reverse. Code that is correct and conventional but renders with clipped text or a broken layout passes both and fails Visual. A blended verdict lets a passing axis hide a failing one.
 
@@ -59,7 +59,7 @@ Both work, and the skill does not decide for you. Per-issue keeps each diff smal
 
 **Does it review my uncommitted work?**
 
-No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. If `implement` has not made an interim commit, the review cannot see the work that is about to go into the next commit. Commit first, then review, then amend or add a fixup.
+Yes. It reviews everything since the merge-base with your fixed point: commits, staged and unstaged changes, and new files that git doesn't ignore. Unrelated edits in your working tree get reviewed too, so stash those first.
 
 ## It's working if
 
