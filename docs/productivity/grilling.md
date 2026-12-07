@@ -30,7 +30,7 @@ Inside a round, every question has a fixed format: numbered and titled behind a 
 
 After the written round, if your [harness](../ai-coding-terms.md#harness) has a question tool, the agent also puts the round to you there, so you can pick answers instead of typing them. The written round keeps the reasoning. Each question in the dialog makes sense without it and offers the same options in the same order, with A first and labelled "(Recommended)". Where the tool allows fewer options than a question has, the dialog shows A and the strongest alternatives, and you pick any other by typing its letter. A round larger than the tool allows is split across calls. With no question tool, you answer the written round by number and letter.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](../ai-coding-terms.md#environment) can settle, the agent dispatches a [sub-agent](../ai-coding-terms.md#subagent) to find out rather than asking you. The round does not wait for that research; only the questions that depend on it wait. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](../ai-coding-terms.md#environment) can settle, the agent dispatches a [sub-agent](../ai-coding-terms.md#subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
 The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
 
@@ -59,7 +59,6 @@ No, and a cap is out of scope on purpose. Some plans need three questions and so
 - Nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
-- Research running in the background does not stall the round; only the questions that depend on it wait.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
 

@@ -23,7 +23,7 @@ The route most work travels. You have an idea and want it built.
    - **`/handoff`** back what you learned, and reference it from the original idea thread.
 3. **Branch: is this a multi-session build?**
    - **Yes** → **`/to-spec`** (turn the thread into a spec), then **`/to-issue`** to split it into tracer-bullet issues, each declaring its **blocking edges**. Then work the issues one of two ways:
-     - **`/implement`** per issue, **`/clear`ing context between each one**. On a local tracker that's one file per issue under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any issue whose blockers are done can be grabbed. Each issue is self-contained, so the last one's context is disposable.
+     - **`/implement`** per issue, **`/clear`ing context between each one**. On a local tracker that's one file per issue under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any issue whose blockers are done can be grabbed. Each run needs only its issue and the spec, so the last one's context is disposable.
      - **`/implement-spec`** for the whole spec in one run. It reads the issues as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch**. Reach for it when you'd rather orchestrate the build than drive each issue yourself.
    - **No** → **`/implement`** right here, in the same context window.
 
@@ -35,7 +35,7 @@ The route most work travels. You have an idea and want it built.
 
 ### Context hygiene
 
-Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-issue`) so the grilling, spec, and issues all build on the same thinking. Each `/implement` then starts fresh, working from the issue. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
+Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-issue`) so the grilling, spec, and issues all build on the same thinking. Each `/implement` then starts fresh, working from the issue and its spec. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
 
 The limit on this is the **[smart zone](../../../docs/ai-coding-terms.md#smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-issue`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
 

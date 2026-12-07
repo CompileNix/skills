@@ -34,13 +34,13 @@ If the issues came from [to-issue](to-issue.md), [setup-skills](setup-skills.md)
 
 A run has five steps, in order:
 
-1. Read the issue or spec and work out the seams.
+1. Read the issue and its spec, if it has one, and work out the seams.
 2. Drive [tdd](tdd.md) at the pre-agreed seams, one red-green slice at a time.
 3. Typecheck often, run single test files as it goes.
 4. Run the full test suite once, at the end.
 5. Run [code-review](code-review.md), then commit to the current branch.
 
-One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](../ai-coding-terms.md#context-window), so the intended rhythm is: clear context, implement one issue, commit, clear again. Each issue is self-contained, so you can discard the previous issue's context.
+One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](../ai-coding-terms.md#context-window), so the intended rhythm is: clear context, implement one issue, commit, clear again. Each run needs only its issue and the spec, so you can discard the previous issue's context.
 
 ## Pre-agreed seams
 
@@ -60,7 +60,7 @@ Probably not. The issue is more likely too big. A run does codebase exploration,
 
 **`/implement #2` in a fresh session worked on something completely unrelated.**
 
-The agent resolved `#2` against another numbered list in context, such as a todo file or checklist, rather than the configured tracker. `implement` now fetches a passed reference from the issue tracker and states its title before starting, and asks when the reference is ambiguous. Check that title matches the issue you meant; passing the issue URL or `owner/repo#2` removes the ambiguity entirely.
+The agent resolved `#2` against another numbered list in context, such as a todo file or checklist, rather than the configured tracker. `implement` now fetches a passed reference (and its spec, if any) from the issue tracker, states the issue's title before starting, and asks when the reference is ambiguous. Check that title matches the issue you meant; passing the issue URL or `owner/repo#2` removes the ambiguity entirely.
 
 ## It's working if
 
