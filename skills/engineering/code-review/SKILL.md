@@ -5,7 +5,7 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent, and reports its findings under its own heading, never merged or reranked against another axis.
 
-This skill reviews and reports; it never edits, commits, or pushes, and it runs exactly one pass. Fixing findings and re-reviewing belong to the caller (`review-loop`, or the user).
+This skill reviews and reports; it never edits, commits, or pushes, and it runs exactly one pass. Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
 ## Axes
 

@@ -13,7 +13,7 @@ Type `/code-review`, or the agent reaches for it automatically when you ask to r
 | Your situation | Reach for |
 | --- | --- |
 | A diff exists and you want to know if it is built right, is the right thing, and works | `code-review` |
-| You want the findings fixed and re-reviewed until the gate passes | `review-loop`, which runs this skill each round |
+| You want the findings fixed and re-reviewed until the gate passes | [review-loop](review-loop.md), which runs this skill each round |
 | You want to see the change actually work, not read it | [prove](prove.md) |
 | Nothing is written yet and you want it written test-first | [tdd](tdd.md) |
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](improve-codebase-architecture.md) |
@@ -70,7 +70,7 @@ Both work, and the skill does not decide for you. Per-issue keeps each diff smal
 
 **Why doesn't it fix what it finds?**
 
-It is a single read-only pass by design: its report is a verdict on one commit. Fixing, re-reviewing only what changed, and stopping at a round budget belong to `review-loop`, which calls this skill each round.
+It is a single read-only pass by design: its report is a verdict on one commit. Fixing, re-reviewing only what changed, and stopping at a round budget belong to [review-loop](review-loop.md), which calls this skill each round.
 
 **How do I add a security or accessibility review?**
 
@@ -93,7 +93,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 `code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-issue → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
 
-- `review-loop` runs it round after round, fixing agreed findings in between, and [implement](implement.md) and [implement-spec](implement-spec.md) close out a build with a review of the work.
+- [review-loop](review-loop.md) runs it round after round, fixing agreed findings in between, and [implement](implement.md) and [implement-spec](implement-spec.md) close out a build with a review of the work.
 - [prove](prove.md) is its counterpart: proof shows the change working, review reads whether it is right.
 - [retro](retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check, the `CODING_STANDARDS.md` rule, or the repo axis that catches it next time.
 - [pr](pr.md) writes the pull request body once the reviewed work goes up.
