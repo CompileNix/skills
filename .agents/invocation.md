@@ -23,7 +23,7 @@ This whole convention only holds when the named skill is **model-invoked**. A us
 
 ## Orchestrators
 
-An **orchestrator** is a user-invoked skill whose job is to run other skills' workflows across a long goal, without the human typing each one. `chief-of-staff` is the only one today. An orchestrator is the single exception to the invariant above: it may follow a sibling user-invoked skill's `SKILL.md` as a **procedure**, reading it at its path relative to the orchestrator's own directory (`../retro/SKILL.md`), and may hand that path to the subagents it dispatches.
+An **orchestrator** is a user-invoked skill whose job is to run other skills' workflows toward a goal, without the human typing each one. `chief-of-staff` coordinates a long-running goal; `idea-to-ship` runs a single feature. An orchestrator is the single exception to the invariant above: it may follow a sibling user-invoked skill's `SKILL.md` as a **procedure**, reading it at its path relative to the orchestrator's own directory (`../retro/SKILL.md`), and may hand that path to the subagents it dispatches.
 
 - The human already reached the procedure by invoking the orchestrator and handing it the goal. The orchestrator lists every procedure it runs, by path, so the human can see what that hands over.
 - A procedure is followed, never fired: the orchestrator never names it to the Skill tool.

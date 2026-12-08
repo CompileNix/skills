@@ -1,0 +1,5 @@
+interface:
+  display_name: "Idea to Ship"
+  short_description: "Take one idea to a reviewed integration branch"
+policy:
+  allow_implicit_invocation: false

@@ -12,7 +12,7 @@ You invoke this by typing `/which-skill`; the agent won't reach for it on its ow
 
 | Your situation | What the router gives back |
 | --- | --- |
-| An idea, and no idea where to start | The head of the main flow, and whether the build is small enough to skip the spec |
+| An idea, and no idea where to start | [idea-to-ship](idea-to-ship.md) for a multi-session scratch build, or the short route for a small change |
 | Bugs and requests arriving from other people | The [triage](triage.md) on-ramp, and why [issues](../ai-coding-terms.md#issue) you generated yourself don't belong on it |
 | Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](../productivity/grill-me.md) or [grill-with-docs](grill-with-docs.md) turns on whether you are in a working directory; [grill-with-docs](grill-with-docs.md) or [wayfinder](wayfinder.md) turns on whether the effort fits one session |
 | A long session and a decision about the [context](../ai-coding-terms.md#context) | The ordered tree over the five options at a phase boundary |
@@ -22,13 +22,13 @@ You invoke this by typing `/which-skill`; the agent won't reach for it on its ow
 
 The router names skills; it does not install them. Everything it points at has to be installed for the recommendation to be actionable, and it only knows the promoted skills in this repo.
 
-The tracker-dependent routes (triage, `to-spec`, `to-issue`, `implement`) assume [setup-skills](setup-skills.md) has already configured an issue tracker in the repo. The router recommends them even before that has happened.
+The tracker routes assume [setup-skills](setup-skills.md) has configured an issue tracker. [idea-to-ship](idea-to-ship.md) and the explicit file modes of [to-spec](to-spec.md) and [implement-spec](implement-spec.md) can run without one.
 
 ## Flows, not skills
 
 The skill's leading word is **flow**, a path *through* the skills rather than a single skill. When you name your situation, the router places you at a step on a flow. That is a different answer from "here is the skill that matches your keywords". There are six kinds of route, and the skill itself describes them in full:
 
-- **The main flow**, idea to ship. Grill, spec, issues, implement (one issue at a time, or the whole task graph in parallel with [implement-spec](implement-spec.md)), review, then [retro](retro.md), which feeds what the build taught back into the agent's environment. It has two branches. One is a prototype detour, for when a question needs runnable code to settle it. The other is the spec-and-issues split, which is only worth its cost when the build spans more than one session.
+- **The main flow**, idea to ship. [idea-to-ship](idea-to-ship.md) runs grilling, spec, build, and review with working documents in scratch. Use [to-issue](to-issue.md) when you want to publish and work tracker issues. A prototype can settle questions that need runnable code. For work that fits one context window, go straight from grilling to [implement](implement.md). [retro](retro.md) can feed what the build taught back into the agent's environment.
 - **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
 - **Long-running goals**, a goal spanning many tasks and hours, where [chief-of-staff](chief-of-staff.md) turns one session into a coordinator that drives the main flow for you and improves the environment as it goes.
 - **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](improve-codebase-architecture.md) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
