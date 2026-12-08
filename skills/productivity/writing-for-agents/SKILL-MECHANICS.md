@@ -19,4 +19,4 @@ The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split of
 
 ## Router skills
 
-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+When skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one skill that names the others and when to reach for each, so the human has one skill to remember instead of many. Make it model-invoked when the agent should reach it on its own (a user asking which skill fits), at the price of one more always-loaded description; otherwise user-invoked. Either way it routes by naming skills, never by firing them: the human types the user-invoked ones it names.

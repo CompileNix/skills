@@ -1,0 +1,3 @@
+interface:
+  display_name: "Model Map"
+  short_description: "Resolve which model runs each delegated role"

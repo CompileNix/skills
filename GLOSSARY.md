@@ -18,14 +18,63 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+**Run**:
+One pass of `ship-feature` taking a single feature from idea to its **Endpoint**, with its working documents kept in one run directory outside every worktree.
+_Avoid_: job, session (a session may host several runs, or resume one)
+
+**Coordinator**:
+The session that drives a **Run**: it holds the conversation with the user, dispatches subagents, and alone updates the run's record.
+_Avoid_: orchestrator (that names the skill, not the session running it)
+
+**Alignment phase**:
+The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design, the spec, and the test seams, and last the **Testing grant** the spec's **Proof** needs. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
+_Avoid_: planning phase
+
+**Build phase**:
+The unattended second part of a **Run**, which plans the task graph, implements, proves, reviews, and publishes the feature, interrupting the user only for a blocker it cannot resolve alone.
+_Avoid_: execution phase, AFK mode
+
+**Endpoint**:
+Where a **Run** stops, chosen in its **Alignment phase**: a reviewed **Integration branch**, a ready PR left unmerged, or a merged PR.
+
+**Integration branch**:
+The single branch on which a **Run** lands all of its work.
+
+**Proof**:
+Evidence the agent observed itself that the assembled feature works for its user: the app or command actually run, a reproduction before and after. Tests passing at a seam prove a slice, not the feature.
+
+**Testing grant**:
+Permission given in the **Alignment phase** for the test methods **Proof** needs, overriding a repo's ask-first rules for that **Run** only.
+
+**Review axis**:
+One independent question a code review asks of a change (does it follow the standards, match the spec, work correctly, still look right), reported apart from every other axis. Each axis is either **gating** (its open findings block the gate) or **advisory**.
+_Avoid_: reviewer, lens
+
+**Finding**:
+One problem a **Review axis** reports, with a severity: **blocker** (the intended case is wrong), **should** (a real problem callers will hit, within scope), or **nit** (everything else).
+
+**Ledger**:
+The record, across review rounds, of each **Finding**'s id, severity, and outcome (fixed, disputed, or declined as a follow-up).
+
+**Role**:
+A kind of delegated work in a **Run**: explore, plan, implement, merge, prove, or review (with an optional override per **Review axis**).
+_Avoid_: agent type, persona
+
+**Model map**:
+The assignment of a model to each **Role**. Layers apply most specific first: the run's override, then the repo's map, then the user's personal map, then the **Coordinator**'s own model.
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision issue** is an **Issue** (a child of a `wayfinder:map`)
+- A **Run** has one **Alignment phase** followed by one **Build phase**, lands on one **Integration branch**, and stops at one **Endpoint**
+- A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
+- The **Model map** assigns one model to each **Role**
 
 ## Flagged ambiguities
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - "ticket" and "issue" were both used for a tracked unit of work. Resolved: **Issue**.
+- "pull request" (GitHub) and "merge request" (GitLab) name the same thing. Resolved: skills say **PR** for both and stay forge-neutral.

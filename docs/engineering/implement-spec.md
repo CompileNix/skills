@@ -2,64 +2,95 @@
 
 ## What it does
 
-`implement-spec` lands a whole [spec](../ai-coding-terms.md#spec) on one **integration branch** and reviews the combined result. Give it existing [issues](../ai-coding-terms.md#issue) to use their blocking edges, or give it a spec file alone to plan and build in scratch. The orchestrating [agent](../ai-coding-terms.md#agent) uses a fresh implementer [subagent](../ai-coding-terms.md#subagent) and Git worktree for each issue.
+`implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It reads the issues as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of issues whose blockers have all landed, and every issue on the frontier runs at once. That is the difference from working the issues one by one. The graph's shape sets the pace, not the issues' order on the tracker.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. Every decision that needs you (the test seams, the endpoint, the spec home, the testing grant, which model does which role) is taken before the build starts; slicing the spec into a task graph needs none of them, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
 
 ## When to reach for it
 
-You invoke this by typing `/implement-spec`, and the agent won't reach for it on its own.
+Type `/implement-spec`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when you want a spec or a set of issues with blocking edges built in one run, or when a `ship-feature` run reaches its build phase.
 
 | Your situation | Reach for |
 | --- | --- |
+| An idea still being designed, which you want shipped end to end | [ship-feature](ship-feature.md), which runs this as its build phase |
 | A spec, split into issues with blocking edges, that you want landed in one run | `/implement-spec` |
+| A spec file with no issues yet | `/implement-spec` with the spec path; it plans the graph in scratch |
 | One issue at a time, in your own [context window](../ai-coding-terms.md#context-window), [clearing](../ai-coding-terms.md#clearing) between issues | [implement](implement.md) |
-| A local spec file with no issues yet | `/implement-spec` with the spec path; it derives the graph in scratch |
-| A tracker spec you want to split and publish | [to-issue](to-issue.md) first |
-| A small piece of work with no real graph to it | [implement](implement.md) directly |
+| A change already built, which you only want proved, reviewed, or babysat | [prove](prove.md), [review-loop](review-loop.md), or [babysit-pr](babysit-pr.md) |
+
+What it asks depends on who started it:
+
+| Started by | Settings round |
+| --- | --- |
+| A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
+| You, on its own | One attended round before the build: seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word |
 
 ## Prerequisites
 
-- **Tracker mode:** [setup-skills](setup-skills.md) for the tracker that holds the supplied issues.
-- **Scratch mode:** A readable spec file or an existing run directory. Workers need access to that directory. No tracker setup is needed.
-- **A [harness](../ai-coding-terms.md#harness) that runs subagents in the background and gives each one a git worktree.** The skill exists to run issues at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`.
+- **A scratch root** for the run directory (the spec's working copy, issue files, run record, review ledger, proof evidence). Workers need to read it, and it stays outside every Git worktree.
+- **Tracker issues:** [setup-skills](setup-skills.md) for the tracker that holds them.
+- **A harness that runs [subagents](../ai-coding-terms.md#subagent) in the background and gives each one a Git worktree**, for a graph wide enough to build in parallel.
 
-## The integration branch
+## Task graph, frontier, build shape
 
-Everything lands on one branch. Each implementer:
+The issues are a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of issues whose blockers have all landed. The **build shape** spends concurrency only where it pays:
 
-1. confirms its worktree is based on the integration branch before it starts,
-2. builds its issue with [tdd](tdd.md), red-green one slice at a time,
-3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
+| Frontier | Shape |
+| --- | --- |
+| One issue, nothing else running | **Solo**: one fresh implementer builds it directly on the integration branch, no merge |
+| Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
-In tracker mode, a draft PR opens after the first merge if the tracker closes through PRs or you ask for one. At closeout the skill retains tracker references. In scratch mode, the run directory holds the approved graph and records what landed. Pass it back to resume after an interruption. A PR opens only on request and can be marked ready only after the final integration commit passes review. A run with unresolved findings or incomplete review reports that outcome even after the three-attempt limit.
+Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
-Implementers talk to the orchestrator through [context pointers](../ai-coding-terms.md#context-pointer) (the spec, the issue, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
+## The plan is a note, not a question
+
+Once the settings are in, a planner subagent slices the spec into the task graph and picks the build shape, unattended. It first reads the run's notes index, so the exploration and research done during alignment are reused instead of repeated, and it sends explorers only after the **gaps** no note answers. You get the graph and shape as a message while the build carries on; the final report lists them again. A graph question that the spec and notes cannot answer is the one planning case that stops to ask you.
+
+With a tracker spec home, only the spec lives on the tracker. The issues stay in the run directory, so nothing you never reviewed lands on a shared tracker.
+
+## After the last issue lands
+
+```txt
+prove → review-loop → publish to the endpoint
+```
+
+[prove](prove.md) exercises the assembled feature against the spec's user stories; a failed claim enters the review ledger as a blocker. [review-loop](review-loop.md) fixes and re-reviews until the gate passes, and a fix that changes behaviour sends the run back to proof. Then the endpoint decides:
+
+| Endpoint | Gate passes | Gate fails |
+| --- | --- | --- |
+| Reviewed branch | Report the branch; nothing is pushed | Report the open findings |
+| Ready PR | [pr](pr.md) files it ready, [babysit-pr](babysit-pr.md) carries it through CI and bots; never merged | A draft PR listing the open findings with both sides, and a question to you |
+| Merged | As ready PR, then merged through branch protection | As ready PR |
 
 ## Common questions
 
 **Blocked issues never start, even after their blocker has merged.**
 
-This is a known problem on GitHub. The tracker's blocked-by count only drops when a blocker *closes*, and issues typically close when the PR merges, which is the end of the run. The tracker is the right source for the starting graph but a stale one mid-run. Tell the orchestrator to track which issues have merged into the integration branch itself and compute the frontier from that.
+On GitHub, an issue's blocked-by count drops only when its blocker closes, which usually happens when the PR merges at the end of the run. `implement-spec` computes the frontier from what has landed on the integration branch, recorded in its run directory, so a stale tracker count does not hold it back. If a run seems stuck this way, check that it is reading its run record rather than the tracker.
 
 **An issue's key test was skipped inside its worktree, and it reported green.**
 
-A worktree holds only what git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For an issue whose verification depends on untracked material, tell the orchestrator to run it in the main checkout instead.
+A worktree holds only what Git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For an issue whose verification depends on untracked material, tell the coordinator to run it in the main checkout instead.
+
+**Why did it stop with a draft PR?**
+
+The review loop ended failed (budget exhausted, a dispute unresolved, a fix that would not land) or proof could not pass. The draft lists each open finding with the reviewer's side and the agent's, so you decide what the run could not.
 
 ## It's working if
 
-- Several implementers are running at once whenever the graph allows, not one after another.
-- An issue starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
+- A linear chain builds on the integration branch with no worktrees or merges; several implementers run at once only where the graph is wider than one.
+- In a `ship-feature` run, no settings question comes from it; on its own, one settings round. After that the only questions you see are blockers, each with a recommended option.
+- A message lists the task graph and build shape at the start of the build without waiting for you, and the final report repeats them.
 - Every issue's trace shows `tdd` running, with a failing test before the code.
-- Merges into the integration branch are fast-forwards, not conflict resolutions.
-- The run ends on one branch with every issue resolved, and a PR only if your tracker wanted one.
+- The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
+- A ready-PR run ends with the PR open and unmerged, ready or waiting only for your approval, and a report naming its head, proof, and remaining risks.
 
 ## Where it fits
 
-`implement-spec` is the build step of the main chain, as the parallel alternative to running [implement](implement.md) once per issue:
+`implement-spec` is the build step of the main chain and the build phase of [ship-feature](ship-feature.md):
 
 ```txt
-grill-with-docs → to-spec → to-issue → implement-spec → retro
+grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
 ```
 
-Its neighbours are [to-issue](to-issue.md), which provides issues in tracker mode, and [code-review](code-review.md), which reviews the integration branch. [ship-feature](ship-feature.md) drives the scratch mode from design through review. [which-skill](which-skill.md) maps both routes.
+Its neighbours are [ship-feature](ship-feature.md), which settles everything it needs in the alignment phase and hands it the run, and [implement](implement.md), the one-issue-per-session alternative. [which-skill](which-skill.md) maps the routes.

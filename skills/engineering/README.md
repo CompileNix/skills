@@ -6,16 +6,9 @@ Skills for daily code work.
 
 Reachable only when you type them (Claude Code: `disable-model-invocation: true`; Codex: `policy.allow_implicit_invocation: false` in `agents/openai.yaml`).
 
-- **[which-skill](./which-skill/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
-- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-- **[setup-skills](./setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo.
-- **[ship-feature](./ship-feature/SKILL.md)**: Take one idea from grilling to a reviewed integration branch, with working documents in external scratch.
-- **[to-spec](./to-spec/SKILL.md)**: Turn the conversation into a spec for the configured issue tracker or an explicit file path.
 - **[to-issue](./to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, whether as text in a local file or as native blocking links on a real tracker.
-- **[implement](./implement/SKILL.md)**: Build the work described by a spec or set of issues, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
-- **[implement-spec](./implement-spec/SKILL.md)**: Build a whole spec on one integration branch and review it. Use existing issues or derive a task graph from a scratch spec.
 - **[wayfinder](./wayfinder/SKILL.md)**: Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision issues on the issue tracker, resolved one at a time until the way to the destination is clear.
 - **[retro](./retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
 - **[chief-of-staff](./chief-of-staff/SKILL.md)**: Pursue a long-running goal by delegating the work to fresh subagents and remembering what it taught you in a dated, commit-cited wiki per goal, offering environment fixes when a task hits friction.
@@ -24,13 +17,23 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
+- **[which-skill](./which-skill/SKILL.md)**: Ask which skill or flow fits your situation. A router over every skill in this repo and the flows through them.
+- **[setup-skills](./setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout and spec path, optional run defaults and model map). Run once per repo.
+- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
+- **[to-spec](./to-spec/SKILL.md)**: Turn the conversation into a spec in its spec home: scratch, a Git path from the domain doc layout, or the configured issue tracker.
 - **[prototype](./prototype/SKILL.md)**: Build a throwaway prototype to answer a design question: a single shareable HTML file for state/logic, or several toggleable UI variations.
-
 - **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
-- **[research](./research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
+- **[research](./research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown note (in scratch unless told where), run as a background agent.
 - **[tdd](./tdd/SKILL.md)**: Test-driven development with a red-green-refactor loop. Builds features or fixes bugs one vertical slice at a time.
 - **[domain-modeling](./domain-modeling/SKILL.md)**: Actively build and sharpen a project's domain model by challenging terms, stress-testing with scenarios, and updating `GLOSSARY.md` and ADRs inline.
 - **[codebase-design](./codebase-design/SKILL.md)**: Shared discipline and vocabulary for designing deep modules: small interfaces, clean seams, testable through the interface.
-- **[code-review](./code-review/SKILL.md)**: Review of the diff since a fixed point: **Standards** (does it follow the repo's coding standards, plus a Fowler smell baseline?) and **Spec** (does it faithfully implement the originating issue/spec?), plus an advisory **Visual** axis when the repo advertises a visual-capture hook, run as parallel sub-agents.
-- **[pr](./pr/SKILL.md)**: The shape a pull request body should take: a summary as the smallest visual that makes the change clear, before/after evidence that it works, and a merge-danger call (one-way or two-way door, plus blast radius).
+- **[model-map](./model-map/SKILL.md)**: Which model and effort run each role of delegated work (explore, plan, implement, merge, prove, review, each review axis), resolved from a run's override, the repo's map, and your personal map, and how subagents get dispatched on it.
+- **[prove](./prove/SKILL.md)**: Prove that a change works with evidence observed in the session (a reproduction before and after, CI checks, the app actually run), saved outside the repo and summarized for a PR's Verification section.
+- **[code-review](./code-review/SKILL.md)**: One read-only review pass over the diff since a fixed point along pluggable axes: **Standards** (the repo's coding standards plus a Fowler smell baseline), **Spec** (the originating issue or spec), **Correctness** (bugs, broken callers, mismatch with intent), and an advisory **Visual** axis when the repo advertises a visual-capture hook, plus any axes the repo adds, each in a parallel subagent grading its findings blocker, should, or nit.
+- **[ship-feature](./ship-feature/SKILL.md)**: Ship one feature end to end in two phases: an attended alignment (run settings with their defaults first, a survey of the code, grill the design, write the spec in its home and confirm seams, then the testing grant) then an unattended build, which plans its own task graph, to the chosen endpoint (reviewed branch, ready PR, merged PR). "full stop" and "full send" preset the ready-PR and merged endpoints.
+- **[implement](./implement/SKILL.md)**: Build already-decided work (an issue, a spec, or the plan just agreed) on the current branch, driving `tdd` at pre-agreed seams and closing out with `review-loop`.
+- **[implement-spec](./implement-spec/SKILL.md)**: Build a whole spec to its endpoint on one integration branch: implement its issues (supplied, or a task graph derived from the spec) solo or in parallel worktrees, prove the assembled feature, run the review loop, then publish and babysit the PR. The build phase of a `ship-feature` run.
+- **[review-loop](./review-loop/SKILL.md)**: Review, fix, and re-review in bounded rounds (3, or 5 for security-class findings) until the `code-review` gate passes, keeping a ledger of every finding, declining nits and out-of-scope asks as follow-ups, and ending in a pass or failed verdict on one commit.
+- **[pr](./pr/SKILL.md)**: Write and file a pull request on GitHub or GitLab: a problem-first opening, a summary as the smallest visual that makes the change clear, verification that it works, and a merge-danger call (one-way or two-way door, plus blast radius), ending with the AI note.
+- **[babysit-pr](./babysit-pr/SKILL.md)**: Babysit an open PR on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge, fixing real findings with proof, answering the rest in writing, and merging only when asked.
 - **[wizard](./wizard/SKILL.md)**: Generate an interactive bash wizard that walks a human through steps only they can perform: provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover.

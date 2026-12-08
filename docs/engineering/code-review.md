@@ -2,9 +2,9 @@
 
 ## What it does
 
-`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes, or three when the repo supports it. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](../ai-coding-terms.md#spec) asked for. **Visual**, which joins them only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [sub-agent](../ai-coding-terms.md#subagent) so none sees another's reasoning.
+`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) in one read-only pass along independent **review axes**. Four are built in. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating [issue](../ai-coding-terms.md#issue) or [spec](../ai-coding-terms.md#spec) asked for. **Correctness** asks whether it works as intended: no bugs, no broken callers, nothing the intent did not need. **Visual**, which joins only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [subagent](../ai-coding-terms.md#subagent) so none sees another's reasoning, and a repo can add axes of its own.
 
-The skill never merges or re-ranks the axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [issue](../ai-coding-terms.md#issue) asked but breaks the repo's conventions does the reverse. Code that is correct and conventional but renders with clipped text or a broken layout passes both and fails Visual. A blended verdict lets a passing axis hide a failing one.
+The skill never merges or re-ranks the axes. Each one reports under its own heading and gets its own gate status, so the report never names a single winner. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that matches the spec on paper but breaks a caller fails Correctness. Code that is correct and conventional but renders with clipped text fails Visual. A blended verdict lets a passing axis hide a failing one.
 
 ## When to reach for it
 
@@ -12,50 +12,69 @@ Type `/code-review`, or the agent reaches for it automatically when you ask to r
 
 | Your situation | Reach for |
 | --- | --- |
-| A diff exists and you want to know if it is built right *and* is the right thing | `code-review` |
-| You want bugs hunted in the diff: null paths, races, off-by-one | Claude Code's own built-in review, not this one (see the name clash below) |
+| A diff exists and you want to know if it is built right, is the right thing, and works | `code-review` |
+| You want the findings fixed and re-reviewed until the gate passes | [review-loop](review-loop.md), which runs this skill each round |
+| You want to see the change actually work, not read it | [prove](prove.md) |
 | Nothing is written yet and you want it written test-first | [tdd](tdd.md) |
-| A whole spec needs building, review included | [implement](implement.md), which calls this skill itself |
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](improve-codebase-architecture.md) |
 | Something is broken and you do not know why | [diagnosing-bugs](diagnosing-bugs.md) |
 
-You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails in front of you instead of inside the sub-agents.
+You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails in front of you instead of inside the subagents.
 
 ## Prerequisites
 
-The Standards axis needs nothing. It reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing.
+Standards and Correctness need nothing. Standards reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing.
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
 1. An explicit spec path from you or a calling skill.
-2. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc.
+2. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc that [setup-skills](setup-skills.md) writes.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature name.
 4. Asking you.
 
-Only tracker lookup depends on the tracker doc that [setup-skills](setup-skills.md) writes. With no spec at all, the skill skips the Spec sub-agent and reports "no spec available". If you supply an unreadable path, it reports that problem instead of choosing a different spec.
+With no spec at all, the Spec axis is skipped and the report says "no spec available". If you supply an unreadable path, it reports that problem instead of choosing a different spec.
 
-The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped entirely. A surface map in the doc is optional. With none, the sub-agent works out the surfaces from the diff. The axis also needs a model with vision. With no vision, or if the capture fails, it reports "unavailable" rather than a failure.
+The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped. It also needs a [model](../ai-coding-terms.md#model) with vision; with none, or if the capture fails, it reports "unavailable" rather than a failure.
+
+Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the session's own model, so no map is needed. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)).
 
 ## The axes
 
-| | Standards | Spec | Visual (with a capture hook) |
-| --- | --- | --- | --- |
-| Question | Is it built right? | Is it the right thing? | Does it still look right? |
-| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec | Images of the surfaces the diff touches, captured by the repo's hook |
-| Reports | Documented breaches (can be hard), and smells (always judgement calls) | Missing or partial requirements, scope creep, requirements implemented wrongly | Advisory findings: alignment, spacing, overlap, clipping, palette, contrast, legibility, general brokenness |
-| Every finding cites | The standards file and the rule, or the named smell plus the hunk | The line of the spec | The surface, a severity, and the image it reasoned from |
+| | Standards | Spec | Correctness | Visual |
+| --- | --- | --- | --- | --- |
+| Question | Is it built right? | Is it the right thing? | Does it work as intended? | Does it still look right? |
+| Applies | always | when a spec is available | always | when the repo has a capture hook |
+| Gating | yes | yes | yes | no, advisory |
+| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec | The diff, the code around it, and every caller | Images of the surfaces the diff touches |
+| blocker | Breach of a standard that says "must" | Requirement missing, partial, or wrong | The intended case is wrong | Surface broken for its user |
+| should | Any other documented-standard breach | Scope creep | A real bug callers will hit within the intent | A defect a user will notice |
+| nit | Every baseline smell | (none) | Rare cases, polish, code the intent does not need | Polish |
 
-This design exists to avoid a generic review skill that does not know your standards. Such a skill flags what is deliberate in your codebase and misses the invariants your codebase depends on. So the repo's own documentation is the [primary source](../ai-coding-terms.md#primary-source) on the Standards axis, and **the repo always overrides**.
+Every finding carries a stable id (`correctness-2`), a severity, a location, the claim, and a suggested fix. The mapping from finding to severity is fixed per axis, so the same finding grades the same way in every round and on every reviewer model. The **gate** is simple: no open blocker or should on any gating axis. Nits never hold a change back.
 
-The **smell baseline** sits under the repo's standards. It is twelve code smells from chapter 3 of Fowler's _Refactoring_: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Each is a labelled heuristic ("possible Feature Envy"), never a hard violation. Each states what the smell is and how to fix it, so a finding comes with a fix attached rather than only a complaint. The Standards axis skips anything your linter already enforces.
+The repo's own documentation is the [primary source](../ai-coding-terms.md#primary-source) on the Standards axis, and **the repo always overrides**. Under it sits the **smell baseline**: twelve code smells from chapter 3 of Fowler's _Refactoring_ (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). Each is a labelled heuristic that comes with its fix, and each is always a nit.
 
-The Visual axis is **reference-free** and **advisory**. There is no golden image, no pixel comparison, and no approval step: the sub-agent looks at the captured images and judges them with its own vision. A judgement like that is a lead rather than a test, so its findings never gate the build.
+Correctness holds the change to the **smallest change** that meets its intent. It hunts bugs and broken callers, and it flags code, guards, or tests the intent does not need rather than asking for more. It asks for a test only when it can name the realistic regression the test would catch.
+
+Visual is **reference-free** and **advisory**: no golden image, no pixel comparison. The subagent judges the captured images with its own vision, which makes a finding a lead rather than a test, so it never gates by default.
+
+## Axes are files
+
+Each axis is one Markdown file with a fixed header: its `name`, when it `applies`, whether it is `gating`, and the `max-words` cap on its reviewer's reply. The body holds the brief and the severity mapping. The built-ins live in the skill's `axes/` folder; your repo adds its own under `docs/agents/review-axes/`. A repo axis with a built-in's name replaces it, so a UI-heavy repo can ship its own `visual.md` with `gating: true`.
 
 ## Common questions
 
 **After every issue, or once at the end?**
 
-Both work, and the skill does not decide for you. Per-issue keeps each diff small enough that the Spec axis has one clear spec to check against, which is the mode `implement` uses. Batching to the end of a branch catches interactions between issues that the per-issue passes each miss. If you are unsure, review per issue and run one final pass against the branch point.
+Both work, and the skill does not decide for you. Per-issue keeps each diff small enough that the Spec axis has one clear spec to check against. Reviewing the whole branch catches interactions between issues that the per-issue passes each miss. If you are unsure, review per issue and run one final pass against the branch point.
+
+**Why doesn't it fix what it finds?**
+
+It is a single read-only pass by design: its report is a verdict on one commit. Fixing, re-reviewing only what changed, and stopping at a round budget belong to [review-loop](review-loop.md), which calls this skill each round.
+
+**How do I add a security or accessibility review?**
+
+Add a file under `docs/agents/review-axes/` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill.
 
 **Does it review my uncommitted work?**
 
@@ -63,21 +82,21 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 ## It's working if
 
-- It refuses to start on a bad ref or an empty diff, before any sub-agent is spawned.
-- The report arrives as separate blocks under `## Standards` and `## Spec`, plus `## Visual` when the repo has a capture hook, not one merged list.
-- Every Standards finding names either a rule in one of your repo's files or one of the twelve smells, with the hunk quoted; every Spec finding quotes a line of the spec.
-- The closing summary gives a worst issue per axis and declines to pick an overall winner.
-- With no spec available, the Spec block says so instead of listing requirements it inferred from the code.
-- A failed capture shows up as Visual "unavailable", a diff with nothing visual to check says "no visual risk, nothing captured", and Visual findings are labelled advisory instead of blocking anything.
+- It refuses to start on a bad ref or an empty diff, before any subagent is spawned.
+- The report arrives as separate blocks, one per axis that ran (`## Standards`, `## Spec`, `## Correctness`, plus `## Visual` with a capture hook, plus your repo's axes), not one merged list.
+- Every finding has an id like `standards-3`, a severity of blocker, should, or nit, and a suggested fix; every baseline smell is a nit.
+- The report ends with a gate line per axis and an overall `Gate: pass` or `Gate: fail`, never a ranking of one axis against another.
+- With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
+- A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
 
 ## Where it fits
 
-`code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-issue → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
+`code-review` is the review pass inside the build chain's review step: [review-loop](review-loop.md) runs it each round, and [implement](implement.md) and [implement-spec](implement-spec.md) both close out through that loop. It also stands alone on any branch or PR you point it at, for one read-only verdict.
 
-- [implement](implement.md) calls this skill after building an issue. [implement-spec](implement-spec.md) reviews the whole integration branch and rechecks fixes in a scratch build.
-- [retro](retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads.
+- [review-loop](review-loop.md) runs it round after round, fixing agreed findings in between.
+- [prove](prove.md) is its counterpart: proof shows the change working, review reads whether it is right.
+- [retro](retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check, the `CODING_STANDARDS.md` rule, or the repo axis that catches it next time.
 - [pr](pr.md) writes the pull request body once the reviewed work goes up.
 - [to-spec](to-spec.md) and [to-issue](to-issue.md) produce the document the Spec axis checks against, so a vague spec makes that axis vague.
-- [improve-codebase-architecture](improve-codebase-architecture.md) is the whole-codebase counterpart, because this skill only looks at one diff.
 
 [which-skill](which-skill.md) routes across the whole set when you are unsure which skill the situation wants.

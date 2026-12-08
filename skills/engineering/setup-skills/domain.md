@@ -20,6 +20,8 @@ Single-context repo (most repos):
 ├── docs/adr/
 │   ├── 0001-event-sourced-orders.md
 │   └── 0002-postgres-for-write-model.md
+├── docs/specs/
+│   └── 2026-03-14-order-refunds.md
 └── src/
 ```
 
@@ -37,6 +39,16 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         ├── GLOSSARY.md
         └── docs/adr/
 ```
+
+## Specs
+
+A spec whose home is Git lives at:
+
+```
+docs/specs/<YYYY-MM-DD>-<slug>.md
+```
+
+`<YYYY-MM-DD>` is the day the spec is written and `<slug>` a short kebab-case name for the feature. The spec is committed on the feature's integration branch, so it ships and is reviewed with the code.
 
 ## Use the glossary's vocabulary
 

@@ -1,5 +1,3 @@
 interface:
   display_name: "Ship Feature"
-  short_description: "Take one idea to a reviewed integration branch"
-policy:
-  allow_implicit_invocation: false
+  short_description: "Align on a feature, then build it unattended to its endpoint"

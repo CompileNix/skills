@@ -24,6 +24,8 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 Every new commit message follows [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[(scope)][!]: <description>`, using a type from `TYPES` in [.githooks/commit-msg](./.githooks/commit-msg), which enforces this. Fix a rejected message rather than bypassing the hook with `--no-verify`. Commits from before this rule stay as they are.
 
+Run `python3 .agents/check-skills.py` before every commit; [.githooks/pre-commit](./.githooks/pre-commit) runs it too. It checks the rules above mechanically (each skill's `agents/openai.yaml` and invocation flags, README groups, docs pages, em-dashes, review-axis headers; its docstring lists them) and exits non-zero on any failure. Fix what it reports rather than bypassing the hook. When you change the checker, run its tests: `python3 -m unittest discover -s .agents -p 'test_*.py'`.
+
 [`.agents/wiki/`](./.agents/wiki/index.md) is this repo's wiki parent for `chief-of-staff`: one goal wiki per goal at `.agents/wiki/<YYYY-MM-DD>-<goal-slug>/`, listed one line each in the registry `.agents/wiki/index.md`. It is a dated historical record, not a description of the present: add a new dated claim and mark the old one superseded, never rewrite an old claim to match today's code, and cite code claims as `CompileNix/skills@<sha>`. Its pages follow this repo's prose rules, the no-em-dash rule included. Run `python3 .agents/wiki/lint.py` before every commit that touches it; it exits non-zero on a mechanical failure.
 
 Two facts about running subagents on this repo, promoted from that wiki on 2026-11-18:

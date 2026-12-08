@@ -2,27 +2,41 @@
 
 ## What it does
 
-`to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)**. By default it publishes a single issue on your configured tracker. Give it an explicit output path to keep the spec local instead.
+`to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)** and writes it to its **spec home**: a scratch file outside the repo, a dated file in Git, or one [issue](../ai-coding-terms.md#issue) on your tracker.
 
 It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones.
 
 ## When to reach for it
 
-You invoke this by typing `/to-spec`; the [agent](../ai-coding-terms.md#agent) won't reach for it on its own.
+Type `/to-spec`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when a task fits: you ask for a settled design to be written up as a spec, or a [ship-feature](ship-feature.md) run reaches its spec step.
 
-Reach for it when the build is too big for one agent [session](../ai-coding-terms.md#session) and must be split across several. That is the whole trigger:
+Reach for it when the build is too big for one agent [session](../ai-coding-terms.md#session) and must be split across several, or when you want the decisions kept beside the code:
 
 | Where you are | What to run |
 | --- | --- |
 | You haven't decided anything yet | [grill-with-docs](grill-with-docs.md) first |
 | Decided, and the work fits one [context window](../ai-coding-terms.md#context-window) | [implement](implement.md): skip the spec |
-| Decided, and the work spans several sessions | `/to-spec`, then [to-issue](to-issue.md) |
-| You want a local spec without publishing an issue | `/to-spec` with an explicit output path, then [implement-spec](implement-spec.md) with that file |
+| Decided, and you want the whole feature built and shipped | [ship-feature](ship-feature.md), which calls `to-spec` for you |
+| Decided, and the work spans several sessions | `/to-spec`, then [to-issue](to-issue.md) or [implement-spec](implement-spec.md) |
 | A [wayfinder](wayfinder.md) map has cleared | `/to-spec #<map_issue>` |
 
 ## Prerequisites
 
-Publishing to a tracker requires [setup-skills](setup-skills.md) to configure the tracker and triage labels. Writing to an explicit file needs no tracker setup. Use an external scratch path for working documents you intend to keep out of Git.
+The tracker home needs the tracker and triage labels configured; when they are missing, `to-spec` runs `setup-skills` itself first. Scratch and Git homes need no setup.
+
+## Spec homes
+
+Name the home when you invoke it. Otherwise it takes the default from the run defaults [setup-skills](setup-skills.md) wrote, and with none, scratch.
+
+| Home | Where it lands | Pick it when |
+| --- | --- | --- |
+| **scratch** | An explicit path outside the repo; in a run, the run directory | The spec is a working document for this build only |
+| **git** | `docs/specs/<YYYY-MM-DD>-<slug>.md`, or the pattern your domain doc layout sets, left uncommitted | The spec should ship and be reviewed with the code |
+| **tracker** | One issue labelled `ready-for-agent`, holding the spec only | Your team plans work in the tracker |
+
+A Git spec is written but never committed by `to-spec`. [implement-spec](implement-spec.md) commits it as the first commit on the integration branch, so the spec and the code it describes land in one merge.
+
+A tracker spec publishes the spec and nothing else. In a `ship-feature` run the build plans its issues unattended and keeps them in the run directory, so nothing you never reviewed lands on a shared tracker; by hand, [to-issue](to-issue.md) splits the spec into tracker issues when you want them.
 
 ## The spec is a decision record
 
@@ -45,7 +59,7 @@ Often you should. The spec is worth its step only on multi-session work. Its val
 Give it the main map issue, `/to-spec #<map_issue>`, not the individual decision issues. [wayfinder](wayfinder.md) produces decisions spread across a map, not deliverables. `to-spec` collapses them into one document you can build from. If you loop the map straight into `/implement`, you lose that step.
 
 **Do I keep the spec frozen once issues start, or let the agent rewrite it?**
-Nothing keeps it in sync. In practice it is a snapshot of what you knew at that moment, and it goes out of date the first time implementation teaches you something. Treat it as disposable after the work ships. Your `GLOSSARY.md` and ADRs are the files meant to last. If you learn something during implementation that should last, put it there, not in an edited spec.
+Outside a run, nothing keeps it in sync: it is a snapshot of what you knew at that moment, and it goes out of date the first time implementation teaches you something. Inside a [ship-feature](ship-feature.md) run, a design change updates the spec on the branch, and only with your approval. Either way, your `GLOSSARY.md` and ADRs are the files meant to last. If you learn something during implementation that should last, put it there.
 
 **My work is a refactor or a module boundary, not a feature. Does the template fit?**
 Less well, and this is a known limitation. The template relies heavily on user stories, which do not fit architectural work. You end up writing stories nobody asked for around decisions that are really about interfaces and invariants. Use the implementation-decisions and testing-decisions sections instead. Record the lasting architectural decisions as ADRs through [grill-with-docs](grill-with-docs.md), not in the spec.
@@ -54,7 +68,7 @@ Less well, and this is a known limitation. The template relies heavily on user s
 No to both. It reads and follows the ADRs for the area it touches, but it does not link them. It also does not search the tracker for overlapping issues before it writes, so a spec can duplicate work that someone already filed, and nothing warns you. If the area is busy, search the tracker yourself first.
 
 **`/to-issue` couldn't read my spec: it kept truncating.**
-A tracker issue may not return a very large spec in full, and there is no local copy to use instead. To fix this, do not [clear](../ai-coding-terms.md#clearing) or [compact](../ai-coding-terms.md#compaction) between `/to-spec` and `/to-issue`. Run them in the same window, and `/to-issue` never has to fetch the spec again.
+A tracker issue may not return a very large spec in full, and outside a run the tracker home keeps no local copy. To fix this, do not [clear](../ai-coding-terms.md#clearing) or [compact](../ai-coding-terms.md#compaction) between `/to-spec` and `/to-issue`. Run them in the same window, and `/to-issue` never has to fetch the spec again. A scratch or Git home avoids the problem entirely.
 
 ## It's working if
 
@@ -66,10 +80,11 @@ A tracker issue may not return a very large spec in full, and there is no local 
 
 ## Where it fits
 
-`to-spec` is a step in the main build chain, but only on the multi-session branch of it:
+`to-spec` is a step in the main build chain, on its multi-session branch and in every `ship-feature` run:
 
 ```txt
-grill-with-docs → to-spec → to-issue → implement → code-review → retro
+ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
-Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [ship-feature](ship-feature.md) passes a file straight to the build. [which-skill](which-skill.md) routes you.
+Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a spec into tracker issues when you drive the chain by hand, or [implement-spec](implement-spec.md) builds from a spec in any home, which is how [ship-feature](ship-feature.md) uses it after its alignment phase. [which-skill](which-skill.md) routes you.

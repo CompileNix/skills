@@ -19,16 +19,20 @@ This is about **operative** instructions: a skill's own steps telling the agent 
 
 The Skill tool takes one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`Call the Skill tool twice, for "grilling" and "domain-modeling"`), not "call it with X and Y," which reads as a single call taking both.
 
-This whole convention only holds when the named skill is **model-invoked**. A user-invoked skill can never be reached this way, full stop: per the invariant above, no other skill can call it, including by naming it to the Skill tool. When a step's precondition is a user-invoked skill (e.g. `setup-skills`), phrase it as an instruction for the human to act on: "tell the user to run `/setup-skills`", never as a Skill tool call.
+This whole convention only holds when the named skill is **model-invoked**. A user-invoked skill can never be reached this way, full stop: per the invariant above, no other skill can call it, including by naming it to the Skill tool. When a step needs a user-invoked skill (e.g. `retro`), phrase it as an instruction for the human to act on: "tell the user to run `/retro`", never as a Skill tool call.
 
 ## Orchestrators
 
-An **orchestrator** is a user-invoked skill whose job is to run other skills' workflows toward a goal, without the human typing each one. `chief-of-staff` coordinates a long-running goal; `ship-feature` runs a single feature. An orchestrator is the single exception to the invariant above: it may follow a sibling user-invoked skill's `SKILL.md` as a **procedure**, reading it at its path relative to the orchestrator's own directory (`../retro/SKILL.md`), and may hand that path to the subagents it dispatches.
+An **orchestrator** is a skill whose job is to run other skills' workflows toward a goal, without the human typing each one.
+
+A model-invoked orchestrator needs no exception. `ship-feature` runs a single feature by calling each stage through the Skill tool (`grill-with-docs`, `to-spec`, then `implement-spec`, which calls `prove`, `review-loop`, `pr`, and `babysit-pr` in turn), which works because every stage it reaches is model-invoked. Build an orchestrator this way whenever its stages can be model-invoked.
+
+A user-invoked orchestrator is the single exception to the invariant above. `chief-of-staff`, which coordinates a long-running goal, runs `retro` and `to-issue`, which are user-invoked, so no Skill tool call can reach them. It may follow a sibling skill's `SKILL.md` as a **procedure**, user-invoked or not, reading it at its path relative to the orchestrator's own directory (`../retro/SKILL.md`), and may hand that path to the subagents it dispatches.
 
 - The human already reached the procedure by invoking the orchestrator and handing it the goal. The orchestrator lists every procedure it runs, by path, so the human can see what that hands over.
 - A procedure is followed, never fired: the orchestrator never names it to the Skill tool.
 - The orchestrator and each procedure it reads sit in the same bucket, so the relative path resolves both in a clone and in a flat install.
-- Every skill that is not an orchestrator keeps the invariant in full.
+- Every other skill keeps the invariant in full, model-invoked orchestrators included.
 
 ## Passive vs active domain work
 

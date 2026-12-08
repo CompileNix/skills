@@ -4,15 +4,15 @@
 
 `which-skill` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](../ai-coding-terms.md#session) that has run long), and it names the skill or the sequence of skills that fits, plus where the human decisions in that sequence sit.
 
-It recommends and stops. It does not grill, write a [spec](../ai-coding-terms.md#spec), open a file or fire the skill it just named; what you get back is the next thing to type, and you type it. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
+It recommends and stops. It does not grill, write a [spec](../ai-coding-terms.md#spec), open a file or fire the skill it just named; what you get back is the next thing to run, and you decide whether to run it. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
 
 ## When to reach for it
 
-You invoke this by typing `/which-skill`; the agent won't reach for it on its own.
+Type `/which-skill`, or the agent reaches for it automatically when you ask which skill or flow fits, where to start, or what to do with a long session's context.
 
 | Your situation | What the router gives back |
 | --- | --- |
-| An idea, and no idea where to start | [ship-feature](ship-feature.md) for a multi-session scratch build, or the short route for a small change |
+| An idea, and no idea where to start | [ship-feature](ship-feature.md) to take it from design to a reviewed branch or PR in one run, or the short route through [implement](implement.md) for a small change |
 | Bugs and requests arriving from other people | The [triage](triage.md) on-ramp, and why [issues](../ai-coding-terms.md#issue) you generated yourself don't belong on it |
 | Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](../productivity/grill-me.md) or [grill-with-docs](grill-with-docs.md) turns on whether you are in a working directory; [grill-with-docs](grill-with-docs.md) or [wayfinder](wayfinder.md) turns on whether the effort fits one session |
 | A long session and a decision about the [context](../ai-coding-terms.md#context) | The ordered tree over the five options at a phase boundary |
@@ -22,18 +22,18 @@ You invoke this by typing `/which-skill`; the agent won't reach for it on its ow
 
 The router names skills; it does not install them. Everything it points at has to be installed for the recommendation to be actionable, and it only knows the promoted skills in this repo.
 
-The tracker routes assume [setup-skills](setup-skills.md) has configured an issue tracker. [ship-feature](ship-feature.md) and the explicit file modes of [to-spec](to-spec.md) and [implement-spec](implement-spec.md) can run without one.
+The tracker routes assume [setup-skills](setup-skills.md) has configured an issue tracker. [ship-feature](ship-feature.md), [to-spec](to-spec.md), and [implement-spec](implement-spec.md) run without one when the spec lives in scratch or Git.
 
 ## Flows, not skills
 
 The skill's leading word is **flow**, a path *through* the skills rather than a single skill. When you name your situation, the router places you at a step on a flow. That is a different answer from "here is the skill that matches your keywords". There are six kinds of route, and the skill itself describes them in full:
 
-- **The main flow**, idea to ship. [ship-feature](ship-feature.md) runs grilling, spec, build, and review with working documents in scratch. Use [to-issue](to-issue.md) when you want to publish and work tracker issues. A prototype can settle questions that need runnable code. For work that fits one context window, go straight from grilling to [implement](implement.md). [retro](retro.md) can feed what the build taught back into the agent's environment.
+- **The main flow**, idea to ship. [ship-feature](ship-feature.md) is the one-command path: an attended alignment (run settings, a survey of the code, grilling, spec and seams, testing grant), then an unattended build through [implement-spec](implement-spec.md) that plans its own task graph, proves, reviews, files the PR, and babysits it to the endpoint you chose. The same stages still run by hand: use [to-issue](to-issue.md) when you want to publish and work tracker issues, and for work that fits one context window go straight from grilling to [implement](implement.md). A prototype can settle questions that need runnable code. [retro](retro.md) can feed what the build taught back into the agent's environment.
 - **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
 - **Long-running goals**, a goal spanning many tasks and hours, where [chief-of-staff](chief-of-staff.md) turns one session into a coordinator that drives the main flow for you and improves the environment as it goes.
 - **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](improve-codebase-architecture.md) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
-- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run.
-- **A vocabulary layer underneath**, the two references the other skills pull in when the words rather than the process are the problem.
+- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run. Three main-flow stages also stand alone on any change: [prove](prove.md) shows it working, [review-loop](review-loop.md) reviews and fixes it until the gate passes, and [babysit-pr](babysit-pr.md) carries its PR through CI and review bots.
+- **A reference layer underneath**: the two vocabularies the other skills pull in when the words rather than the process are the problem, and [model-map](model-map.md), which says which model runs each kind of delegated work.
 
 ## The phase boundary
 
@@ -51,7 +51,7 @@ People often get two of these wrong, which is why the router gives the order and
 
 ## It's working if
 
-- It ends by naming what to type and stops there, instead of starting the work itself.
+- It ends by naming what to run and stops there, instead of starting the work itself.
 - The route it gives back mentions where to clear or compact context and where you are expected to review, not just a list of skill names.
 - Where two skills are close, it says which one and why the other is wrong for you.
 - Any claim it makes about another skill's behaviour shows up in the trace as it reading that skill's `SKILL.md`.
@@ -59,6 +59,6 @@ People often get two of these wrong, which is why the router gives the order and
 
 ## Where it fits
 
-`which-skill` is a **standalone router** that sits over the whole set. It is never a step in a chain. It points into every chain, and the other docs pages link back to it so none of them has to redraw the graph. From here you most often land on [grill-with-docs](grill-with-docs.md), the head of the main flow, or [triage](triage.md), the on-ramp for work that arrived rather than work you started.
+`which-skill` is a **standalone router** that sits over the whole set. It is never a step in a chain. It points into every chain, and the other docs pages link back to it so none of them has to redraw the graph. From here you most often land on [ship-feature](ship-feature.md), the one-command main flow, on [grill-with-docs](grill-with-docs.md), its first stage when you drive it by hand, or on [triage](triage.md), the on-ramp for work that arrived rather than work you started.
 
 It is a [secondary source](../ai-coding-terms.md#secondary-source) over the skills it describes. Where the router and a `SKILL.md` disagree, the `SKILL.md` is right.

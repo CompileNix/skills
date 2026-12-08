@@ -1,45 +1,133 @@
 ---
 name: implement-spec
-description: "Implement a spec on one integration branch, using supplied issues or deriving a task graph from a scratch spec."
-disable-model-invocation: true
+description: "Build a whole spec to its Endpoint on one integration branch: implement its issues (supplied, or a task graph planned from the spec) solo or in parallel worktrees, prove the assembled feature, run the review loop, then publish and babysit the PR. Use when the user wants a spec or a set of issues with blocking edges built in one run, or when a ship-feature run hands over its aligned run for the build."
 ---
 
-You have been provided a spec. Choose the input mode before doing any work:
+You take an approved spec to its **Endpoint** in a **Run**, and you ask only for what you were not handed. A ship-feature run hands over every setting its **Alignment phase** settled, so you own the **Build phase** from the first step and never check in. Run on your own, you close the Alignment phase yourself with one attended settings round (step 2), then own the Build phase the same way. The goal is the entire spec implemented on one **Integration branch**, proved end to end, passing the review gate, and published as the Endpoint says.
 
-- **Supplied issues:** Use the issues and their existing blocking edges. If they live on the configured tracker, keep the tracker’s publication and closure workflow, including a configured local markdown tracker. If tracker configuration is missing, tell the user to run `/setup-skills`. Read the spec from the tracker or file the caller supplied. Do not generate replacement issues.
-- **Scratch build:** Use a local spec file with no supplied issues, or resume an existing scratch run. Read [Scratch runs](scratch-runs.md) before writing or delegating. The absolute run directory holds the spec, task graph, progress, and review. No tracker setup or publication is required.
+The issues are not a list of steps. They are a **task graph** with blocking edges, so there is always a **frontier** of issues whose blockers have all landed and which are ready to build. The build plans the graph itself at its start (step 3); the user sees it as a note, not a question.
 
-The goal is the entire spec implemented on a single **integration branch**, with each issue resolved according to its input mode.
+You are the **Coordinator**. Delegate all hands-on work (exploring, planning, implementing, debugging, resolving conflicts, proving, fixing) to subagents, each started with a fresh context window and briefed by **context pointers** (absolute paths to the spec, the issue, notes, commits) rather than pasted context. Dispatch every subagent on the model its **Role** resolves to, by the routes the `model-map` skill gives (call the Skill tool with it); in a run, use the resolved map in the run record. Run implementers in the background where the harness allows. You yourself only merge clean candidates, keep the run record, call the skills named below, and talk to the user.
 
-The issues are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of issues which are ready to be grabbed.
+## Inputs
 
-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
-
-Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, issues, research notes, and previous commits. Don't duplicate information already available via pointers.
-
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+- **The spec**, and one input mode:
+  - **Supplied issues:** issues with blocking edges, on the configured tracker or handed over by the caller. Use them and their edges; never generate replacements. On a tracker, keep its closure workflow; if the tracker config is missing, call the Skill tool with `setup-skills`.
+  - **Scratch build:** a spec with no issues, whose graph is planned in step 3. A **tracker spec home** is a scratch build too: only the spec lives on the tracker, and the build's issues stay in the run directory, unpublished.
+- **The run directory:** the caller's, or a new one. Read [Scratch runs](scratch-runs.md) before writing or delegating; it holds the run record, the notes index, the bookkeeping rules, and the working-document rules.
+- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, and the domain-doc handoff. Every handed-over setting is settled: use it as given.
 
 ## Steps
 
-1. Read the spec and issues to understand the task graph. For new scratch runs, use the slicing rules in [Scratch runs](scratch-runs.md). Reuse an approved graph on resume. Record agreed test seams in implementer briefs so workers can use the user’s existing answers; bring any new seam back to the user.
+### 1. Open the run
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the issues - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
+Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering everything the caller handed over and marking each setting as handed over. When the handover leaves step 2 nothing to settle, as in every ship-feature run, also set the phase to `build`. On resume, reuse every recorded approval, setting, resolved role, and planned graph, and reconcile in-flight work before dispatching anything.
 
-3. Create the integration branch and record its starting commit as the fixed point for review. For a scratch build, initialize or resume the run record and land any caller-supplied glossary and ADR changes on the integration branch before dispatch. For supplied tracker issues, keep the existing draft PR rule: open one after the first merge if the tracker closes work through PRs or the user requests one, with the applicable tracker closing references.
+### 2. Settle what was not handed over (attended)
 
-4. Use a fresh **implementer subagent** for each issue, each in its own worktree on its own branch. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting; if the harness used the wrong base, start from the right one while preserving existing work;
-   - receives the exact spec, issue, and agreed seams; use absolute paths for local files and verify workers can access them;
-   - calls the Skill tool with `tdd` to build the issue;
-   - for scratch builds, follows the commit checks in [Scratch runs](scratch-runs.md);
-   - incorporates the integration branch tip before reporting done and reports its commit SHA.
+Skip this step when every setting below was handed over or is already recorded, as in every ship-feature run. Otherwise the user is present, and this round settles everything the build could need from them.
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a fresh **merger subagent**. Serialize integration merges. For scratch builds, check incoming commits and record the pending merge before it happens and the issue’s completion immediately after it lands, as described in [Scratch runs](scratch-runs.md).
+Present the missing settings in one round in the grilling format, numbered, each with its recommended answer so the user can accept in a word or change one. Show every setting you ask about, defaults included; nothing is silently assumed:
 
-6. If this changes the **frontier** of available issues, kick off more **implementer subagents** to work on the new issues. This allows for maximum concurrency.
+1. **Seams**: as the spec records them, or proposed here at the highest seams the codebase offers.
+2. **Endpoint**: reviewed branch, ready PR, or merged.
+3. **Spec home** and the spec's location: the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes it, call the Skill tool with `to-spec` for the new home, then show the round again. When the old home was the tracker, the spec issue already published there stays: say so, and offer to close it.
+4. **Testing grant**: the test methods this spec's proof needs, which proof may then use even where the repo says to ask first, within the limits every grant keeps (call the Skill tool with `prove` for its Testing grant section before you propose the grant).
+5. **Model map**: call the Skill tool with `model-map` and resolve every role, checking each route; show each role with its resolved model, effort, and layer, and flag every unreachable role and ask how to resolve it. Any change the user makes becomes the run override.
 
-7. Once all issues are complete, call the Skill tool with `code-review` in a clean checkout of the integration branch, passing the fixed point and the spec source (an absolute path for a file). For supplied issues, fix the findings in a fresh **implementer subagent** and land the fixes. For scratch builds, apply the bounded review policy in [Scratch runs](scratch-runs.md), including landing each fix before reviewing again and recording the verdict against the reviewed SHA.
+Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint and a grant listing exactly the methods the spec's proof needs. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
 
-8. For supplied issues, retain tracker closeout: if a draft PR exists, rewrite its body (keeping its closing references), comment the review reports on it and mark it ready. Otherwise, resolve each issue according to the configured tracker and report the integration branch. For scratch builds, follow the publication gate in [Scratch runs](scratch-runs.md) and report the branch, run directory, and final review status.
+Record the approvals, the resolved map with each role's route, and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
 
-9. Clean up completed **implementer subagent** worktrees once their work is reachable from the integration branch. Keep any worktree with pending or unmerged work and report it. Leave the scratch run directory in place.
+### 3. Plan the graph (unattended)
+
+Skip this step on a proof start (it has no graph: its integration branch is the feature's existing branch, based at its merge-base with the default branch) and when the record already holds a planned graph.
+
+Dispatch a fresh `plan`-role subagent with pointers to `spec.md`, the approved seams, the run directory's `notes/index.md`, and [Scratch runs](scratch-runs.md). It:
+
+- reads `notes/index.md` and the notes it needs, so the plan reuses what alignment learned;
+- plans the graph: a scratch build by the slicing rules in [Scratch runs](scratch-runs.md), writing the issue files under `<run directory>/issues/`; supplied issues by their existing edges;
+- picks the **build shape**: **solo** when the graph is one issue or a linear chain, **parallel** when a frontier is wider than one;
+- lists the **gaps** per issue: what an implementer needs to know that neither the spec nor a note answers, marking each gap the graph itself depends on;
+- reports a graph question the spec and the notes cannot answer instead of guessing it.
+
+Dispatch one fresh `explore`-role subagent per gap, and none when there are no gaps. Each saves one note under `notes/` and adds its line to `notes/index.md`, as [Scratch runs](scratch-runs.md) says. Wait for the notes on the gaps the graph depends on, then have a `plan`-role subagent finish the graph with them; every other gap's note need only exist before its issue starts. Pass each note's path to the implementers of the issues it serves.
+
+Check that every blocking edge names an issue and the graph has no cycle. A graph question that the spec and every note leave open is a blocker. Record the graph, the build shape, and the gaps with their notes, then post them to the user as a non-blocking FYI (one line per issue with its blockers, then the shape) and carry on in the same turn without waiting for a reply.
+
+### 4. Start the build
+
+Create the integration branch from the base and record the base SHA as the fixed point for proof and review. Its first commit holds the domain-doc handoff (glossary entries, ADRs, product docs settled during alignment), plus the spec file at its repo path when the spec home is git (`to-spec` left it uncommitted there). Follow the repo's commit conventions and the commit checks in [Scratch runs](scratch-runs.md). With nothing to hand off and no git spec, the branch starts at the base.
+
+A ship-feature run that starts from code already on a branch records that branch as the integration branch, with its base and no issues to build. Keep both, put the handoff commit (if any) on the branch's tip, and go straight to step 7.
+
+### 5. Build the frontier
+
+Take the build shape per frontier:
+
+- **Solo:** while the frontier holds one issue and no other implementer is active, one fresh `implement`-role subagent builds it directly in the integration worktree, on the integration branch. No merge follows.
+- **Parallel:** for a wider frontier, one fresh `implement`-role subagent per frontier issue, each in its own worktree on its own branch, started in the background.
+
+Each implementer:
+
+- confirms its worktree is based on the integration branch before starting; if the harness used the wrong base, starts from the right one while preserving existing work;
+- receives the exact spec, issue, agreed seams, and the notes serving its issue by absolute path (verify the worker can read them);
+- calls the Skill tool with `tdd` to build the issue test-first at the agreed seams; a seam outside them comes back to you rather than being invented;
+- follows the commit checks in [Scratch runs](scratch-runs.md);
+- in parallel shape, merges the integration branch tip into its branch before reporting done, then reports its commit SHA.
+
+### 6. Land each issue
+
+- **Solo:** verify the worker's commits are on the integration tip, then record the issue as landed.
+- **Parallel:** land candidates one at a time, as [Scratch runs](scratch-runs.md) says (history check, pending record, ancestry check). Merge a clean candidate yourself with an ancestry-preserving merge. A merge that conflicts is aborted and handed to a fresh `merge`-role subagent in the integration worktree.
+
+Whenever the frontier changes, dispatch the next implementers at once. Repeat steps 5 and 6 until every issue has landed.
+
+### 7. Prove
+
+Dispatch a fresh `prove`-role subagent that calls the Skill tool with `prove`, briefed with pointers to the run directory, `spec.md`, the base SHA, the integration tip to prove, and the Testing grant in the run record. Record its verdict and evidence folder against the proved SHA.
+
+- Every claim proved: go to step 8.
+- A **failed** claim comes back as a Proof finding (`P<n>`, blocker). Record it in the review loop's ledger: pass it as a seed finding to the first review-loop call, or append it as open to an existing ledger.
+- An **unprovable** claim is a blocker question.
+
+### 8. Review
+
+Call the Skill tool with `review-loop`, passing the base SHA as the fixed point, the run directory's `spec.md` as the spec source, the run directory, the resolved Model map, and any Proof findings as seeds. It keeps the ledger at `<run directory>/ledger.md` and dispatches fix workers itself.
+
+When the loop passes but its fixes changed behaviour since the proved SHA, go back to step 7 on the new tip; a new Proof finding resumes the loop on the same ledger and budget. The **gate** passes when the review verdict covers the integration tip, as `review-loop`'s verdict says, and the proof covers it too, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it).
+
+### 9. Publish to the Endpoint
+
+Before any push, run the history check in [Scratch runs](scratch-runs.md) against the base. If the branch has no changes against the base, report that instead of publishing.
+
+| Endpoint | Gate passed | Gate failed |
+| --- | --- | --- |
+| **Reviewed branch** | Push nothing. Report the branch. | Push nothing. Report the open findings with both sides. |
+| **Ready PR** | Call the Skill tool twice: first with `pr` to push the gated commit and file the PR ready, then with `babysit-pr` (the PR, Endpoint ready PR, the run directory) until the PR is ready or waits only for human approval. Never merge. | File it through `pr` as a draft listing the open findings with both sides, then ask the blocker question. Never mark it ready or merge it. |
+| **Merged** | As ready PR, passing `babysit-pr` the merged Endpoint. | As ready PR. |
+
+Once the PR is filed, `babysit-pr` owns the gate on the PR's head, including when a fix or a rebase needs review and proof again. The gate fails when the review loop ends failed (budget exhausted, a dispute unresolved, a fix that cannot land) or proof cannot pass. Pass `pr` the Endpoint, the spec home, the latest `verification.md` from the proof folder, the gate result (with the ledger's open findings when it failed), and, for supplied tracker issues, the closing references the tracker uses. Record the PR reference and its state.
+
+### 10. Close out
+
+- For supplied tracker issues without a PR that closes them, resolve each issue as the tracker doc says.
+- Remove implementer worktrees whose work is reachable from the integration tip. Keep and report any with pending or unmerged work. Leave the run directory in place.
+- Report: the Endpoint reached (or the blocker), the integration branch and tip SHA, the run directory, the planned graph and build shape, the proof summary with its SHA, the review verdict with rounds used, the PR link and state (open and unmerged, or merged with its merge commit), follow-ups from the ledger, the decisions you took without asking, and the risks that remain.
+
+## Staying active
+
+Nobody prompts the run again once your turn ends, so stay active from the first dispatch to the Endpoint. End a turn only while something is set to wake you (a background subagent, `babysit-pr`'s watcher), with a blocker question, or with the final report. While CI or review bots run, wait through `babysit-pr`'s watcher, never by ending the turn without one.
+
+## Blockers
+
+Ask only when the build cannot continue alone:
+
+- proof is impossible (an unprovable claim, a gated method missing from the grant);
+- the gate cannot pass and you cannot fix it;
+- the next step is outside the grant or the limits every grant keeps (call the Skill tool with `prove` for them), closes a PR, or force-pushes any branch other than this run's PR branch;
+- an ambiguity that changes the result, including a graph question the spec and notes cannot answer and a spec that needs to change (update it on the branch, and the approved hash in the record, only with the user's approval);
+- another PR makes this one obsolete;
+- a role's model became unreachable.
+
+Decide everything else yourself and list those decisions in the report. Ask through the harness's question tool, never in a plain message, after releasing any PR watch (`unwatch_pull_request` in T3 Code): the PR link if there is one, what blocks the run, what you tried, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave any PR open and unmerged (a draft while the gate has not passed), and lead the final report with the question.

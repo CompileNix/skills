@@ -1,104 +1,117 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?), plus a Visual axis when the repo advertises a visual-capture hook. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, and Visual, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Review of the changes since a fixed point the user supplies, along two axes:
+One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent, and reports its findings under its own heading, never merged or reranked against another axis.
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+This skill reviews and reports; it never edits, commits, or pushes, and it runs exactly one pass. Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
-A third axis joins them when the repo advertises a visual-capture hook (step 4):
+## Axes
 
-- **Visual**: does the rendered UI still look right?
+Each axis is one Markdown file. The built-ins live in [axes/](./axes/) beside this file:
 
-The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+| Axis | Question | Applies | Gating |
+| --- | --- | --- | --- |
+| [standards](./axes/standards.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
+| [spec](./axes/spec.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
+| [correctness](./axes/correctness.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
+| [visual](./axes/visual.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
 
-Only tracker lookups require tracker setup. An explicit spec file takes precedence and needs no issue tracker.
+A repo adds its own axes as `docs/agents/review-axes/<axis>.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`).
+
+Every axis file, built-in or repo, has this shape:
+
+- **Frontmatter:** `name` (lowercase, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), and `max-words` (the cap on the reviewer's reply).
+- **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
+
+## Findings
+
+Every finding carries one severity from one scale:
+
+- **blocker**: the intended case is wrong.
+- **should**: a real problem callers will hit, within scope.
+- **nit**: everything else.
+
+Each axis's `## Severity` section maps its own kinds of finding onto this scale; that mapping is fixed, so the same finding grades the same way across rounds and reviewer models. The **gate** is: no blocker or should open on any gating axis. Advisory axes report findings but never hold the gate.
+
+A finding is one line, with a stable id made of the axis name and a number:
+
+```
+<axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+```
 
 ## Process
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Whatever the user or caller said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If none was given, ask for it.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the parallel sub-agents.
+Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty before going further. A bad ref or an empty diff fails here, not inside the parallel subagents. Record the reviewed commit (`git rev-parse HEAD`, plus "with uncommitted changes" when the tree is dirty); the report is a verdict on that commit only.
 
-### 2. Identify the spec source
+### 2. Identify the spec and the intent
 
 Look for the originating spec, in this order:
 
-1. An explicit spec path supplied by the user or calling skill. Resolve it to an absolute path and verify that each reviewer can read it. If the path is unreadable, report the error instead of substituting another spec.
-2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc when configured. If a tracker lookup is needed but the tracker is not configured, tell the user to run `/setup-skills` or supply a spec file.
+1. An explicit spec path supplied by the user or caller. Resolve it to an absolute path and verify that each reviewer can read it. If the path is unreadable, report the error instead of substituting another spec.
+2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc when configured. If a tracker lookup is needed but the tracker is not configured, call the Skill tool with `setup-skills`, or ask the user for a spec file.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+4. Ask the user where the spec is. If there isn't one, the Spec axis is skipped as "no spec available".
 
-### 3. Identify the standards sources
+Then write the **intent** in one or two sentences: what the change sets out to do and what is out of scope, taken from the spec, else from the commit messages and what the user said. Every reviewer gets it.
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+### 3. Discover the axes
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+Read the frontmatter of every file in [axes/](./axes/) and in the repo's `docs/agents/review-axes/` (when it exists). Apply overrides by `name`. For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+### 4. Resolve each reviewer's model
 
-Each smell reads *what it is* → *how to fix*; match it against the diff:
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, else your own model. Call the Skill tool with `model-map` and resolve and dispatch as it says, including effort and what to do when a model is unreachable. A caller that passes an already-resolved map (a run, or `review-loop`) has it used as given.
 
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+### 5. Dispatch the reviewers in parallel
 
-### 4. Identify the visual-capture hook
+Issue one subagent per applying axis, all together, in the foreground, each started with a fresh context window on its resolved model. Each prompt holds:
 
-A repo **advertises a hook** when it documents one: a `docs/agents/visual-review.md`, or an equivalent doc its `AGENTS.md` points to, that names a capture command. A surface map, a core set, and judging guidance are optional in that doc. With a hook, the **Visual** sub-agent joins Standards and Spec in step 5. Without one, the axis is skipped and the report has no `## Visual` block.
+```
+Review only: do not edit, commit, push, or start subagents.
+Repo: <absolute path>. Fixed point: <sha>. Reviewed commit: <sha>.
+Diff: git diff --merge-base <fixed-point>; untracked: git ls-files --others --exclude-standard (read them).
+Commits: <git log list>.
+Intent: <intent>. Out of scope: <out of scope>.
+Axis: read <absolute path of the axis file> and follow its Inputs, Brief, and Severity.
+<axis-specific inputs: the spec's absolute path or contents for spec>
+<later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
+Grade every finding with the axis's Severity mapping only. Reply in under <max-words> words, one line per finding:
+<axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+or "no findings".
+```
 
-### 5. Spawn the sub-agents in parallel
+A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
 
-Issue the sub-agent calls together, in the foreground, and aggregate the reports they return.
+### 6. Report
 
-**Standards sub-agent prompt** should include:
+Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
-- Both diff commands and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 
-**Spec sub-agent prompt** should include:
+End with `## Gate`, one line per axis:
 
-- Both diff commands and the commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- gating, **pass**: no open blocker or should; give the nit count.
+- gating, **fail**: the blocker and should counts, and the worst finding's id.
+- gating, **unavailable**: the reviewer failed or could not run; the gate cannot pass on it.
+- advisory: the counts and worst finding, labelled advisory. "unavailable" and "no visual risk" on an advisory axis are never red.
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-**Visual sub-agent prompt** (only with a hook from step 4) should include:
-
-- The diff command and commit list.
-- The path to the repo's visual-review doc.
-- The brief: "Select the surfaces the diff touches, using the visual-review doc's surface map and core set where it has them and the diff itself where it doesn't. If the change carries no visual risk, capture nothing and report 'no visual risk, nothing captured'. Otherwise run the doc's capture command and judge the resulting images **reference-free**: each image on its own, with your own vision. Report advisory findings: per finding, the surface, what looks off (alignment / spacing / overlap / clipping / palette / contrast / legibility / general brokenness), a severity, and the image you reasoned from. If you have no vision or the capture fails, report 'unavailable' and stop. Under 400 words."
-
-### 6. Aggregate
-
-Present the reports under `## Standards`, `## Spec`, and (when a hook exists) `## Visual` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_). Visual findings are **advisory**: note that they never gate the build, and that "unavailable" and "no visual risk" are never a red result.
-
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+Close with `Gate: pass` when every applying gating axis passes (skipped axes do not count; an unavailable one fails it), otherwise `Gate: fail`, and the reviewed commit.
 
 ## Why separate axes
 
 A change can pass one axis and fail another:
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-- Code that is correct and conventional but renders wrong (overlap, clipped text, a broken layout) → **Standards pass, Spec pass, Visual fail.**
+- Code that follows every standard but implements the wrong thing: **Standards pass, Spec fail.**
+- Code that does exactly what the issue asked but breaks the project's conventions: **Spec pass, Standards fail.**
+- Code that matches the spec on paper but breaks a caller or the intended case: **Spec pass, Correctness fail.**
+- Code that is correct and conventional but renders wrong (overlap, clipped text, a broken layout): **Visual fail** with everything else passing.
 
 Reporting them separately stops one axis from masking another.

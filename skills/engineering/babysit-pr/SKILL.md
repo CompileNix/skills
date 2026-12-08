@@ -1,0 +1,102 @@
+---
+name: babysit-pr
+description: "Babysit an open PR or merge request on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge: fix real findings with proof, answer the rest in writing, and merge only when the endpoint says so. Use when the user asks to babysit, watch, or monitor a PR, when a freshly filed PR should reach ready or merged, or when a ship-feature run publishes its PR."
+---
+
+To **babysit** a PR is to carry it from filed to its **Endpoint**'s gate without the user: wait for CI and review bots, act on what they report, keep the branch current with its base, and stop the moment the gate passes or only a human can move it further. Babysitting adds nothing the goal does not need: every fix is a real finding, proved, and every other ask is answered and left as a follow-up.
+
+## Inputs
+
+- **The PR:** a URL or number, or the open PR whose source branch is the current branch.
+- **The Endpoint:** **ready PR** (stop at the gate, never merge) or **merged** (merge once the gate passes). Standalone, the endpoint is ready PR unless the user explicitly asked for the merge. A ship-feature run passes its endpoint.
+- **In a run:** the run directory, for the Ledger, the proof evidence, and the resolved Model map.
+
+Pick one route for every forge operation and keep it: T3 Code's PR tools (`pull_request_read`, `pull_request_respond`, `pull_request_update`, `pull_request_merge`, `ci_logs`, `ci_rerun`) when the session has them, otherwise the forge's CLI chosen from the host in `git remote get-url origin`: `gh` for GitHub, `glab` for GitLab, self-hosted included. Look up exact flags with the CLI's `--help`.
+
+## The loop
+
+Repeat until a stop in [Stopping](#stopping) applies:
+
+1. **Read the PR** on its latest head: the head SHA, its checks, every comment, review, and thread, the draft state, and mergeability (T3 Code: `pull_request_read` with `checks`, `threads`, `comments`; `gh pr view --json` and `gh pr checks`; `glab mr view --output json` and `glab mr note list`).
+2. **Act** on what is newer than the latest push, per [Acting](#acting). Done when every such check failure and comment is fixed, answered, or recorded as a blocker.
+3. **Catch up with the base,** per [Base branch](#base-branch).
+4. **Push** the fixes and the rebase together, if anything changed.
+5. **Check the gate.** Passes, or only human approval remains: go to [Stopping](#stopping). Otherwise [wait](#waiting) and start again at step 1 when it wakes you.
+
+On a ready-PR endpoint, before the first wait and again before each push, make sure nothing can merge the PR behind the user: disable auto-merge (`gh pr merge --disable-auto`; GitLab: `glab api --method POST projects/:id/merge_requests/<iid>/cancel_merge_when_pipeline_succeeds`) and take it out of any merge queue or merge train. Report each such change. When you cannot prevent an automatic merge, that is a blocker.
+
+## Waiting
+
+The forge's own watch facility does the waiting, so nothing here needs a bespoke watcher script, a hand-written polling or `sleep` loop, or a "still waiting" message. When a wake brings nothing to act on, end the turn without a message.
+
+**In T3 Code** (the session has `watch_pull_request`):
+
+- Handle the existing checks and comments first, then call `watch_pull_request` and end the turn. Pass `until: "checks"` on a ready-PR endpoint and `until: "merged"` on a merged one. T3 Code wakes you on a failed check, passed required checks, a new comment or review, a conflict, or a merge or close. The watch stays on across wakes: call it once.
+- A wake is news, never a merge decision: read the PR and check the gate yourself. Conflicts wake you, a branch that is merely behind does not, so step 3 checks the base on every pass.
+- Only the thread that owns the PR watches it. A delegated child (a fix worker, a reviewer, any `delegate_task` child) never calls `watch_pull_request`.
+- Call `unwatch_pull_request` before any handoff, final report, or question: a watched thread stays in Working and out of the user's inbox. A merge or close ends the watch on its own.
+- On GitHub, a watch that stops because it "could not read" the PR usually means the GraphQL rate limit is spent: check `gh api rate_limit --jq .resources.graphql`, wait for its `reset` with one background command, then watch again once.
+
+**Elsewhere,** run the forge CLI's watch as one background command, started after each push, so its exit wakes you (in Claude Code: the Bash tool's background mode):
+
+- GitHub: `gh pr checks <number> --watch`
+- GitLab: `glab ci status --branch <source branch> --wait`
+
+When it exits, read the new comments and reviews (step 1). A review bot that reports as a check is covered by the watch; one that only comments is read once when the checks finish and is not waited for beyond that.
+
+## Acting
+
+Act only on checks and comments newer than the latest push; older ones were handled or are stale against the code.
+
+- **Verify every finding against the source** before changing code. A bot is often wrong; grade what holds up with the Finding scale (blocker, should, nit).
+- **Fix** blockers and shoulds within the PR's goal, and every CI failure the repository causes, with the smallest change that works; prefer the fix that deletes or narrows code. In a run, record each one in the run's Ledger (id `PR<n>`) and hand it to a fresh `implement`-role fix worker, started with a fresh context window, the way the review loop does.
+- **Re-review and prove each fix before pushing it.** A fix that changes behaviour invalidates the review verdict and the proof. When a ledger exists (a run's, or one the caller names), call the Skill tool with `review-loop` on that ledger, its fixed point, and its remaining budget, so the new commits get reviewed; then call the Skill tool with `prove` on the commit it ends on. With no ledger, call the Skill tool with `prove` on the new commit. A comment-only or doc-only fix needs neither. Commit a new test only under the keep rule of the `prove` skill this step calls.
+- **Decline** nits and asks outside the goal (tests the testing bar does not call for, guards for edge cases that do not matter, extra integration or compatibility, small performance costs) with a written reason, citing the testing bar for test asks, and list them as follow-ups. Review rounds grow a PR one cheap-looking fix at a time; the PR stays at the size the goal needs.
+- **Tell repository failures from infrastructure flakes.** Read the failing log (`ci_logs`, `gh run view --log-failed`, `glab ci trace <job>`). A failure the code causes is fixed. A flake (a runner lost, a network or registry timeout, a rate limit, a job unrelated to the diff) is re-run once (`ci_rerun`, `gh run rerun --failed`, `glab ci retry <job>`); one that fails the same way again is a gate you cannot pass alone, so a blocker.
+- **A human reviewer's request** gets the same verification. A change request you decline stays open, and only the reviewer can clear it, so it holds the gate: report it rather than wait on it.
+
+### Replies
+
+Answer every finding you decline or dispute with a reply on its thread that gives the reason. Before posting the first one, call the Skill tool with `pr` for its AI note rules: every reply is posted unattended, so it ends with the unattended note (`_Note: AI-generated._`, or the German variant in a German thread), and no reply or commit names a model or harness. Post through `pull_request_respond` with the thread's id, `gh api` against the review comment's replies endpoint, or `glab mr note create <iid> --reply <discussion id>`. Resolve a bot's thread once answered or fixed; a human's thread stays open for its author. Post nothing when nothing changed.
+
+## Base branch
+
+On every pass, `git fetch` and check whether the PR's base tip is an ancestor of its head. When it is not (the PR is behind) or the forge reports a conflict, rebase the PR's branch onto the base. In a run, a conflicting rebase goes to a fresh `merge`-role subagent, started with a fresh context window. Whether the rebase changed behaviour is `prove`'s re-prove rule (call the Skill tool with `prove`). One that did is handled like a fix that changes behaviour: re-review, then prove. One that did not keeps both the proof and the review verdict valid on the rebased head. Before the push, make sure no working document (run notes, scratch spec, proof evidence) entered the commits since the base, then push with `git push --force-with-lease`. Force-push only this PR's own branch; any other branch is a blocker question.
+
+## Stopping
+
+The **gate** passes when all of this holds on the latest head:
+
+- the required checks are green (GitLab: the head pipeline succeeded);
+- review bots have finished, and each of their findings is fixed or answered;
+- no human review still requests changes;
+- the branch is up to date with its base and the forge reports it mergeable;
+- the PR is not a draft;
+- when a run directory exists, proof covers the head, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it); without one, proof is not part of the gate;
+- when a ledger exists, its review verdict passed and covers the head.
+
+Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
+
+| State | When | Do |
+| --- | --- | --- |
+| Ready | The gate passes on a ready-PR endpoint | Leave the PR open and unmerged |
+| Waiting for approval | Only a human approval (or a human's open change request) stands between the PR and the gate | Confirm that is the actual blocker, then stop |
+| Merged | The gate passes on a merged endpoint | Merge, per [Merging](#merging) |
+| Blocked | The gate cannot pass and you cannot fix it, or the next step is outside your grant | Ask, per [Asking](#asking) |
+| Obsolete | Another PR makes this one redundant | Stop babysitting and ask; close the PR only when closing was explicitly authorized |
+
+A draft PR never passes the gate here: babysitting never marks it ready.
+
+### Merging
+
+Only on the merged endpoint. On a ready-PR endpoint, never merge, enable auto-merge, enter a merge queue, or push to the base branch.
+
+Right before the merge, `git fetch` and read the PR again: the head must be the SHA the gate passed on, and no base commit that landed since the last green run may touch this PR's files (if one does, rebase per [Base branch](#base-branch), push, and wait for green again). Merge with the repo's method (its allowed merge methods and its recently merged PRs show which), pinned to that head: `pull_request_merge` with `expectedHeadSha`, `gh pr merge --match-head-commit <sha>`, or `glab mr merge <iid> --sha <sha>`. Merge through branch protection as configured, never with `--admin` or another bypass. When the repo uses a merge queue or merge train, stay until the forge reports the PR merged.
+
+### Asking
+
+Ask through the harness's question tool, never in a plain message: put the PR link, what blocks it, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave the PR open and unmerged, and lead the final report with the question.
+
+### Report
+
+The PR link, the final head SHA, the state from the table (with the merge commit when merged), the proof and the SHA it covers, each finding fixed or declined with the follow-ups, any auto-merge or queue change you made, and the risks that remain. Say whether the PR is still open and unmerged.

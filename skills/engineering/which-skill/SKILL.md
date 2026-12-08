@@ -1,22 +1,28 @@
 ---
 name: which-skill
-description: Ask which skill or flow fits your situation. A router over the skills in this repo.
-disable-model-invocation: true
+description: "Route the user to the skill or flow that fits their situation, across every skill in this repo. Use when the user asks which skill, flow, or command to use, where to start with an idea or a goal, or what to do with the context at a phase boundary."
 ---
 
 # Which Skill
 
-You don't remember every skill, so ask.
+Name the skill or flow that fits the user's situation, and where the human decisions on it sit, then stop: the user picks what to run.
 
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
-A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
+A **flow** is a path through the skills. Most paths run along one **main flow**, and three **on-ramps** merge onto it. Everything else is standalone, or a reference layer that runs underneath.
 
 ## The main flow: idea → ship
 
 The route most work travels. You have an idea and want it built.
 
-For one multi-session feature with working documents kept local, use **`/ship-feature`**. It runs `grill-with-docs → to-spec → implement-spec → code-review` from one command and needs no issue tracker. To drive the same scratch stages yourself, give `/to-spec` an explicit output path and pass that spec file to `/implement-spec` without an issue list. Use the tracker path below when you want to publish and work existing issues. For a small change, keep the short path below.
+**One command: `/ship-feature`.** Ask the agent to ship the feature ("ship this feature", "ship it") and it takes it to an **endpoint** in one **run** of two phases:
+
+- **Alignment** (attended): one settings round first approves the endpoint, the **spec home** (scratch, Git, or the tracker), and the **model map**, each shown with its per-repo default. An explorer then surveys the code the feature touches, `/grill-with-docs` settles the design (a design already settled in the conversation is confirmed as a summary instead), with fact-finding and `/research` saved as notes in the run, and `/to-spec` writes the spec and confirms the test seams. Last, the **testing grant** is asked from the finished spec.
+- **Build** (unattended): `/implement-spec` plans the task graph from the spec and the notes, posting it as a note, builds it, then runs `/prove → /review-loop → /pr → /babysit-pr` to the endpoint, asking only for a blocker it cannot resolve.
+
+The endpoint is a reviewed branch, a ready PR (never merged), or a merged PR. "full stop" presets the ready PR and "full send" the merged PR. Code already on a branch for the feature starts the build at proof. It needs no issue tracker unless the spec home is the tracker.
+
+Each stage is its own skill and still runs by hand. The steps below are the same route, driven yourself: reach for them to work published tracker issues one per session, or when you want to stop between stages.
 
 1. **`/grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. (No working directory? Use `/grill-me` instead, covered under Standalone. Both run the same `/grilling` primitive; `grill-with-docs` is the one that leaves a paper trail, which makes it the better of the two whenever a repo is there to leave it in.)
 2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype, bridged by **`/handoff`** in both directions (a prototype lives in its own directory, which is exactly what `/handoff` is for; see Phase boundaries):
@@ -24,20 +30,20 @@ For one multi-session feature with working documents kept local, use **`/ship-fe
    - **`/prototype`** to answer the question with throwaway code,
    - **`/handoff`** back what you learned, and reference it from the original idea thread.
 3. **Branch: is this a multi-session build?**
-   - **Yes** → **`/to-spec`** (turn the thread into a spec), then **`/to-issue`** to split it into tracer-bullet issues, each declaring its **blocking edges**. Then work the issues one of two ways:
+   - **Yes** → **`/to-spec`** (turn the thread into a spec in its spec home), then **`/to-issue`** to split it into tracer-bullet issues, each declaring its **blocking edges**. Then work the issues one of two ways:
      - **`/implement`** per issue, **`/clear`ing context between each one**. On a local tracker that's one file per issue under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any issue whose blockers are done can be grabbed. Each run needs only its issue and the spec, so the last one's context is disposable.
-     - **`/implement-spec`** for the whole spec in one run. It reads the issues as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch**. Reach for it when you'd rather orchestrate the build than drive each issue yourself.
+     - **`/implement-spec`** for the whole spec in one run. It reads the issues as a **task graph** (or derives one from a spec with no issues), builds it solo or across the ready **frontier** in parallel worktrees, and lands everything on one **integration branch**, then carries it to an endpoint. Run on its own, it asks once up front for the settings a `/ship-feature` run would have settled. Reach for it when you'd rather hand off the build than drive each issue yourself.
    - **No** → **`/implement`** right here, in the same context window.
 
-   Either way, the code gets built by driving **`/tdd`** (one red-green slice at a time) and closes out with **`/code-review`**, a review of the diff along Standards and Spec, plus Visual when the repo advertises a visual-capture hook. `/implement` runs both per issue; `/implement-spec` reviews the integration branch. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
+   Either way, the code gets built by driving **`/tdd`** (one red-green slice at a time) and closes out with **`/review-loop`**: rounds of **`/code-review`** along its **review axes** (Standards, Spec, Correctness, plus Visual when the repo advertises a visual-capture hook, and any axes the repo adds), with the findings that hold up fixed in between, until the gate passes. `/implement` runs the loop after each issue; `/implement-spec` first runs **`/prove`** on the integration branch, then the loop. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec; `/code-review`, `/review-loop`, and `/prove` also run on their own (see Standalone).
 
-   When the work goes up as a pull request, **`/pr`** shapes the body: the smallest visual that shows the change, before/after evidence that it works, and a one-way or two-way door call. It's model-invoked, so the agent reaches for it whenever it writes a PR.
+   When the work goes up as a pull request, **`/pr`** writes and files it on GitHub or GitLab: problem first, the smallest visual that shows the change, the verification that it works, and a one-way or two-way door call. **`/babysit-pr`** then carries it through CI and review bots to ready or merged. The agent reaches for both on its own whenever it files a PR or one needs watching.
 
 4. **`/retro`** closes the loop. After a build, and especially one that went sideways, it looks back over the session and suggests changes to the agent's **environment**, not the code: navigation pointers, automated checks, the coding standards `/code-review` enforces, steering files, tooling. Mechanical mistakes become deterministic checks; judgement calls become coding standards. The next build then starts from a better environment.
 
 ### Context hygiene
 
-Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-issue`) so the grilling, spec, and issues all build on the same thinking. Each `/implement` then starts fresh, working from the issue and its spec. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
+Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-issue`) so the grilling, spec, and issues all build on the same thinking. Each `/implement` then starts fresh, working from the issue and its spec. A `/ship-feature` run keeps this shape for you: alignment stays in your session, and the build hands every piece of work to a subagent with a fresh context window. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
 
 The limit on this is the **[smart zone](../../../docs/ai-coding-terms.md#smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-issue`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
 
@@ -69,12 +75,13 @@ Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 
-## Vocabulary underneath
+## Reference layer underneath
 
-Two model-invoked references that run *beneath* the other skills, each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
+Model-invoked references that run *beneath* the other skills, each the single source of truth for what it covers. Reach for the first two directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
 - **`/domain-modeling`**: sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
 - **`/codebase-design`** is the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd` and `/improve-codebase-architecture` both speak it.
+- **`/model-map`** says which model and effort run each **role** of delegated work (explore, plan, implement, merge, prove, review, and each review axis), layered from a run's override over the repo's map and your personal map. `/implement-spec`, `/review-loop`, and `/code-review` pull it in; reach for it directly to see which model does what, or to write a map file.
 
 ## Phase boundaries
 
@@ -90,18 +97,21 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 
 ## Standalone
 
-Off the main flow entirely.
+Off the main flow entirely, except the last three: main-flow stages that also stand alone on any change.
 
 - **`/grill-me`**: the same relentless interview as `/grill-with-docs`, but **stateless**: it saves nothing locally and builds no `GLOSSARY.md`. Reach for it when you are **not working in a working directory** (sharpening a plan, a design, a piece of writing, anything with no repo under it). If you are in a working directory, use `/grill-with-docs` instead: it runs the same interview and leaves a paper trail, so it is strictly the better one.
 - **`/grilling`** is the interview primitive itself: rounds, the frontier, facts are the agent's job and decisions are yours. `/grill-me` and `/grill-with-docs` are the two named ways in, and `/triage`, `/wayfinder` and `/improve-codebase-architecture` all run it internally. Reach for it directly only when you want the interview with no wrapper around it.
 - **`/prototype`** is a small, throwaway program that answers one design question: does this state model feel right, or what should this UI look like. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype itself is kept as a **primary source** on a `prototype/<name>` branch out of main, pointed at from the implementation issue. It's the detour in step 2 of the main flow, but reach for it any time a design question is hard to settle on paper.
-- **`/research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs`, since research feeds the thinking rather than replacing it.
+- **`/research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown note, in scratch notes unless a location is named or implied (a run's `notes/`), and says where. Keep working while it reads. The note it produces is something to take *into* the main flow at `/grill-with-docs`, since research feeds the thinking rather than replacing it.
 - **`/to-questionnaire`** comes in when the thing blocking you isn't in your head or the codebase but in **someone else's**, and it writes them a questionnaire to fill in. It's the inverse of `/grill-me`: instead of interviewing you about the subject, it interviews you about the **send** (who it's going to, what you need back) and aims the questions at the gap. What comes back is material for `/grill-with-docs` or `/to-spec`.
 - **`/wizard`** is for the steps only a **human** can take: provisioning infrastructure, setting up credentials or CI secrets, clicking through an unfamiliar third-party dashboard, running a one-off migration or cutover. It generates an interactive bash script that opens each URL, captures each value, and writes it into `.env` and GitHub secrets, so the procedure stops being something you re-explain to an agent every time. Model-invoked, so the agent reaches for it the moment it hits a wall only you can pass. If the agent could just do it itself, it should; this is for where a human is genuinely in the loop.
 - **`/wait-what`** is the corrective for a message that didn't land. Use it mid-conversation, inside any other skill, and the agent re-pitches what it just said with the context you were missing, in plain English, using the `GLOSSARY.md` vocabulary. It works after the fact; `/grill-with-docs` is the upfront cure, because a shared language agreed early is what stops the jargon arriving at all.
 - **`/teach`**: learn a concept over multiple sessions, using the current directory as a stateful workspace.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
+- **`/prove`** shows a change working with evidence observed in the session (a reproduction before and after, the repo's CI checks, the app actually run, screenshots) and saves it outside the repo for a PR's Verification section. Proof sits beside `/tdd`, never in its place: it leaves evidence, not tests. Reach for it before you review or publish any change you have not yet seen work.
+- **`/review-loop`** reviews any branch with `/code-review`, fixes the findings that hold up, and re-reviews in bounded rounds (3, or 5 for security-class findings) until the gate passes, keeping a **ledger** and sending nits and out-of-scope asks to follow-ups. Reach for `/code-review` instead when you want one read-only verdict and will act on it yourself.
+- **`/babysit-pr`** watches an open PR on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge, fixing real findings with proof and answering the rest in writing. It merges only when you ask for it.
 
 ## Precondition
 
-**`/setup-skills`**: run before a tracker-based flow to configure the issue tracker, triage labels, and doc layout. Custom issue trackers also work. The explicit file path through `/ship-feature`, `/to-spec`, and `/implement-spec` needs no tracker setup.
+**`/setup-skills`**: run before a tracker-based flow to configure the issue tracker, triage labels, and doc layout (including where Git-tracked specs go). Custom issue trackers also work. Its optional sections record a repo's run defaults (endpoint, spec home, testing grant) and model map, which a `/ship-feature` run proposes: the endpoint, spec home, and model map in its settings round, the testing grant once the spec is written. A scratch or Git spec home through `/ship-feature`, `/to-spec`, and `/implement-spec` needs no tracker setup. `/to-spec` and `/implement-spec` run `/setup-skills` themselves when they need a tracker and find none configured.

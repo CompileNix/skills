@@ -1,7 +1,6 @@
 ---
 name: setup-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
-disable-model-invocation: true
+description: "Configure a repo for the engineering skills: issue tracker, triage labels, domain doc layout and spec path, and optionally its run defaults and model map. Use when a skill finds the repo's tracker or label config missing, or the user wants to set up a repo for the skills, switch its issue tracker, or set its default run settings or models."
 ---
 
 # Setup Skills
@@ -10,7 +9,9 @@ Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Domain docs**: where `GLOSSARY.md`, ADRs, and Git-tracked specs live, and the consumer rules for reading them
+- **Run defaults** (optional): the endpoint, spec home, and testing grant a `ship-feature` run proposes
+- **Model map** (optional): which model does which role in this repo's delegated work
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -24,10 +25,12 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
 - `docs/adr/` and any `src/*/docs/adr/` directories
+- An existing home for specs or design docs (`docs/specs/`, `docs/rfcs/`, `docs/design/`), and its file naming
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
+- How this repo's changes get proved: a CLI to run, a web app with a dev server, a UI that needs a browser or screenshots. This seeds Section D's testing grant.
 
 ### 2. Present findings and ask
 
@@ -62,12 +65,25 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
+The layout also records the **spec path**, where a spec whose home is Git is committed. Default to `docs/specs/<YYYY-MM-DD>-<slug>.md` and write it without asking. Ask only when exploration found an existing spec or design-doc folder: then propose that folder and its naming as the pattern.
+
+**Section D: Run defaults.** Optional. Records the settings a `ship-feature` run proposes in its alignment phase, so the user accepts them in a word. Propose:
+
+- **Endpoint**: ready PR (alternatives: reviewed branch, merged)
+- **Spec home**: scratch (alternatives: git, tracker; tracker only when Section A configured one)
+- **Testing grant**: the test methods exploration showed this repo's changes need (run the app or command, a local dev server, browser automation, computer use, screenshots)
+
+Call the Skill tool with `prove` for the limits every grant keeps (its Testing grant section); leave anything beyond them out even if asked, and say why. On **skip**, write nothing: runs then recommend the same endpoint and spec home and a grant derived from each spec.
+
+**Section E: Model map.** Optional. Records which model each role uses in this repo, above the user's personal map at `~/.config/agents/model-map.md`. Recommend **skip** unless the user names a repo-specific need (for example a vision-capable model for `review.visual`). Collect only the roles the user wants to pin, each as `<role>: <model>` with an optional effort; the [model-map.md](./model-map.md) seed lists the roles and the line format.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- The contents of `docs/agents/run-defaults.md` and `docs/agents/model-map.md`, each only when its section was not skipped
 
 Let them edit before writing.
 
@@ -98,8 +114,18 @@ The block:
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+[one-line summary of layout: "single-context" or "multi-context", and the spec path]. See `docs/agents/domain.md`.
+
+### Run defaults
+
+[one-line summary: endpoint, spec home, granted test methods]. See `docs/agents/run-defaults.md`.
+
+### Model map
+
+[one-line summary of the pinned roles]. See `docs/agents/model-map.md`.
 ```
+
+Include `### Run defaults` and `### Model map` only when their sections were not skipped.
 
 On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
 
@@ -113,10 +139,12 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout
+- [domain.md](./domain.md): domain doc consumer rules + layout, with the spec path filled in
+- [run-defaults.md](./run-defaults.md): run defaults (only if Section D ran)
+- [model-map.md](./model-map.md): repo model map (only if Section E ran)
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
 ### 5. Done
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, add the run defaults or model map later, or restart from scratch.

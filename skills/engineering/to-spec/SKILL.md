@@ -1,12 +1,19 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker or write it to an explicitly supplied path."
-disable-model-invocation: true
+description: "Synthesize the current conversation into a spec (problem, user stories, implementation and testing decisions) without a new interview, and write it to its spec home: scratch, a Git path, or the issue tracker. Use when the user wants a settled design or conversation turned into a spec or PRD, or when a ship-feature run reaches its spec step."
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+This skill takes the current conversation context and codebase understanding and produces a spec. Synthesize what you already know; the deciding is done, so ask the user nothing beyond the seam check in step 2.
 
-Choose the output before starting. If the caller supplies an output path, use file mode: resolve it to an absolute path and use no tracker or triage labels. Otherwise use tracker mode as before: if the tracker and triage label vocabulary were not provided, tell the user to run `/setup-skills`.
+## Spec home
+
+Choose the **spec home** before starting, taking the first that applies: the home the caller or user named (a bare output path means scratch at that path), the `Spec home` in `docs/agents/run-defaults.md`, then **scratch**.
+
+| Home | Where the spec goes |
+| --- | --- |
+| **scratch** | The explicit path supplied, resolved to an absolute path; in a `ship-feature` run, `<run directory>/spec.md`. Standalone with no path: `<scratch root>/specs/<repo>-<YYYY-MM-DD>-<slug>.md`, under the scratch root named in the user's agent instructions. If none is named, ask once and suggest `/var/tmp/agents/<harness>`. |
+| **git** | The spec path pattern in the `Specs` section of `docs/agents/domain.md`, filled in with today's date and a short kebab-case slug; with no such section, `docs/specs/<YYYY-MM-DD>-<slug>.md`. Relative to the root of the current checkout. |
+| **tracker** | One issue on the tracker in `docs/agents/issue-tracker.md`, holding the spec only, labelled `ready-for-agent` (or that role's label in `docs/agents/triage-labels.md`, when the file exists). If the tracker config is missing, call the Skill tool with `setup-skills` to configure the repo, then continue. |
 
 ## Process
 
@@ -16,9 +23,14 @@ Choose the output before starting. If the caller supplies an output path, use fi
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below.
-   - **File mode:** Write only to the supplied path. Confirm before replacing an existing file. Return the absolute path for `implement-spec` and leave the spec uncommitted.
-   - **Tracker mode:** Publish to the configured tracker and apply the `ready-for-agent` triage label. No additional triage is needed.
+3. Write the spec using the template below, to its home:
+   - **Scratch:** Write only to the resolved path. Confirm before replacing an existing file.
+   - **Git:** Write the file and leave it uncommitted and unstaged: `implement-spec` commits it as the first commit on the integration branch. Confirm before replacing an existing file.
+   - **Tracker:** Publish the spec as one issue and apply the `ready-for-agent` label. No additional triage is needed. Publish the spec and nothing else: in a `ship-feature` run the build plans its issues in the run directory and never publishes them.
+
+   In a `ship-feature` run whose home is git or tracker, also write the same content to `<run directory>/spec.md`, the working copy workers and review read.
+
+4. Report the home and the spec's location (absolute path or issue URL), plus the working copy's path when there is one. Done when the full spec exists at its home, and in the working copy when the run needs one.
 
 <spec-template>
 

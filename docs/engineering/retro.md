@@ -61,10 +61,11 @@ The input is different. [improve-codebase-architecture](improve-codebase-archite
 
 ## Where it fits
 
-`retro` is the last step of the main chain, where you review how the chain went:
+`retro` is the last step of the main chain, where you review how the chain went, whether you drove it by hand or a `ship-feature` run did:
 
 ```txt
-grill-with-docs → to-spec → to-issue → implement → code-review → retro
+ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
 Run it after a build worth learning from, in the same session or pointed at that session's log. You can skip it after a smooth build.
