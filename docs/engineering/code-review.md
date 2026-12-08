@@ -27,12 +27,12 @@ The Standards axis needs nothing. It reads whatever the repo documents (`CODING_
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc.
-2. A path you pass in as an argument.
+1. An explicit spec path from you or a calling skill.
+2. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature name.
 4. Asking you.
 
-Step 1 depends on the tracker doc, which [setup-skills](setup-skills.md) writes. Without it the axis still works if you hand it a path. With no spec at all, the skill skips the Spec sub-agent and the report says "no spec available" rather than inventing requirements.
+Only tracker lookup depends on the tracker doc that [setup-skills](setup-skills.md) writes. With no spec at all, the skill skips the Spec sub-agent and reports "no spec available". If you supply an unreadable path, it reports that problem instead of choosing a different spec.
 
 The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped entirely. A surface map in the doc is optional. With none, the sub-agent works out the surfaces from the diff. The axis also needs a model with vision. With no vision, or if the capture fails, it reports "unavailable" rather than a failure.
 
@@ -74,7 +74,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 `code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-issue → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
 
-- [implement](implement.md) is the closest neighbour. It drives the build and calls this skill as its own closing review before committing. [implement-spec](implement-spec.md) does the same once, over the whole integration branch.
+- [implement](implement.md) calls this skill after building an issue. [implement-spec](implement-spec.md) reviews the whole integration branch and rechecks fixes in a scratch build.
 - [retro](retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads.
 - [pr](pr.md) writes the pull request body once the reviewed work goes up.
 - [to-spec](to-spec.md) and [to-issue](to-issue.md) produce the document the Spec axis checks against, so a vague spec makes that axis vague.

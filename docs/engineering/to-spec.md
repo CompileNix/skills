@@ -2,7 +2,7 @@
 
 ## What it does
 
-`to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)**, and publishes it to your issue tracker as a single issue.
+`to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)**. By default it publishes a single issue on your configured tracker. Give it an explicit output path to keep the spec local instead.
 
 It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones.
 
@@ -17,11 +17,12 @@ Reach for it when the build is too big for one agent [session](../ai-coding-term
 | You haven't decided anything yet | [grill-with-docs](grill-with-docs.md) first |
 | Decided, and the work fits one [context window](../ai-coding-terms.md#context-window) | [implement](implement.md): skip the spec |
 | Decided, and the work spans several sessions | `/to-spec`, then [to-issue](to-issue.md) |
+| You want a local spec without publishing an issue | `/to-spec` with an explicit output path, then [implement-spec](implement-spec.md) with that file |
 | A [wayfinder](wayfinder.md) map has cleared | `/to-spec #<map_issue>` |
 
 ## Prerequisites
 
-`to-spec` publishes the spec as an issue, so [setup-skills](setup-skills.md) must first configure a tracker and the triage-label vocabulary for this repo. Either kind of tracker works: a real tracker like GitHub, or local markdown files under `.scratch/`, which work with no extra setup.
+Publishing to a tracker requires [setup-skills](setup-skills.md) to configure the tracker and triage labels. Writing to an explicit file needs no tracker setup. Use an external scratch path for working documents you intend to keep out of Git.
 
 ## The spec is a decision record
 
@@ -71,4 +72,4 @@ A tracker issue may not return a very large spec in full, and there is no local 
 grill-with-docs → to-spec → to-issue → implement → code-review → retro
 ```
 
-Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions that this skill only records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) cuts the spec into tracer-bullet issues for [implement](implement.md) to build. When you're unsure which skill or flow fits, [which-skill](which-skill.md) routes you.
+Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [idea-to-ship](idea-to-ship.md) passes a file straight to the build. [which-skill](which-skill.md) routes you.

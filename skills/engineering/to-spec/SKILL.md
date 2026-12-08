@@ -1,12 +1,12 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Turn the current conversation into a spec and publish it to the project issue tracker or write it to an explicitly supplied path."
 disable-model-invocation: true
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-skills`.
+Choose the output before starting. If the caller supplies an output path, use file mode: resolve it to an absolute path and use no tracker or triage labels. Otherwise use tracker mode as before: if the tracker and triage label vocabulary were not provided, tell the user to run `/setup-skills`.
 
 ## Process
 
@@ -16,7 +16,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below.
+   - **File mode:** Write only to the supplied path. Confirm before replacing an existing file. Return the absolute path for `implement-spec` and leave the spec uncommitted.
+   - **Tracker mode:** Publish to the configured tracker and apply the `ready-for-agent` triage label. No additional triage is needed.
 
 <spec-template>
 
