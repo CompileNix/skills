@@ -8,7 +8,7 @@ It is **[stateful](../ai-coding-terms.md#stateful)**. Every other grilling skill
 
 ## When to reach for it
 
-You invoke this by typing `/grill-with-docs`, and the agent won't reach for it on its own.
+Type `/grill-with-docs`, or the agent reaches for it automatically when a task fits: you ask it to grill or stress-test a design in a repo, or a [ship-feature](ship-feature.md) run starts with the design still open.
 
 Reach for it at the start of a change, in a repo, when the plan is still fuzzy and the words for the thing are not settled yet. It is the single-session tool. Which grilling skill you want depends on what is in front of you:
 
@@ -66,4 +66,4 @@ The skill's closing message is often open-ended, which is a known problem. In th
 grill-with-docs → to-spec → to-issue → implement → code-review → retro
 ```
 
-It comes before anything is written down as a spec. It produces the shared understanding and settled vocabulary that [to-spec](to-spec.md) then synthesises without interviewing you again. Its close neighbours are [grill-me](../productivity/grill-me.md), the same interview with no repo and no files, and [domain-modeling](domain-modeling.md), the glossary-and-ADR discipline it drives; both use the [grilling](../productivity/grilling.md) primitive for the interview. Upstream of it, [wayfinder](wayfinder.md) charts efforts too large for one session and can hand parts of the map back down to it. When you're unsure which skill or flow fits, [which-skill](which-skill.md) routes you.
+It comes before anything is written down as a spec, and it opens the alignment phase of a [ship-feature](ship-feature.md) run. It produces the shared understanding and settled vocabulary that [to-spec](to-spec.md) then synthesises without interviewing you again. Its close neighbours are [grill-me](../productivity/grill-me.md), the same interview with no repo and no files, and [domain-modeling](domain-modeling.md), the glossary-and-ADR discipline it drives; both use the [grilling](../productivity/grilling.md) primitive for the interview. Upstream of it, [wayfinder](wayfinder.md) charts efforts too large for one session and can hand parts of the map back down to it. When you're unsure which skill or flow fits, [which-skill](which-skill.md) routes you.
