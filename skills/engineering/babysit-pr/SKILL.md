@@ -72,7 +72,7 @@ The **gate** passes when all of this holds on the latest head:
 - no human review still requests changes;
 - the branch is up to date with its base and the forge reports it mergeable;
 - the PR is not a draft;
-- inside a run (a run directory or a ledger exists), proof covers the head, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it); standalone, proof is not part of the gate;
+- when a run directory exists, proof covers the head, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it); without one, proof is not part of the gate;
 - when a ledger exists, its review verdict passed and covers the head.
 
 Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
@@ -91,7 +91,7 @@ A draft PR never passes the gate here: babysitting never marks it ready.
 
 Only on the merged endpoint. On a ready-PR endpoint, never merge, enable auto-merge, enter a merge queue, or push to the base branch.
 
-Right before the merge, `git fetch` and read the PR again: the head must be the SHA the gate passed on, and no base commit that landed since the last green run may touch this PR's files (if one does, rebase, push, and wait for green again). Merge with the repo's method (its allowed merge methods and its recently merged PRs show which), pinned to that head: `pull_request_merge` with `expectedHeadSha`, `gh pr merge --match-head-commit <sha>`, or `glab mr merge <iid> --sha <sha>`. Merge through branch protection as configured, never with `--admin` or another bypass. When the repo uses a merge queue or merge train, stay until the forge reports the PR merged.
+Right before the merge, `git fetch` and read the PR again: the head must be the SHA the gate passed on, and no base commit that landed since the last green run may touch this PR's files (if one does, rebase per [Base branch](#base-branch), push, and wait for green again). Merge with the repo's method (its allowed merge methods and its recently merged PRs show which), pinned to that head: `pull_request_merge` with `expectedHeadSha`, `gh pr merge --match-head-commit <sha>`, or `glab mr merge <iid> --sha <sha>`. Merge through branch protection as configured, never with `--admin` or another bypass. When the repo uses a merge queue or merge train, stay until the forge reports the PR merged.
 
 ### Asking
 

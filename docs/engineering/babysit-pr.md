@@ -19,7 +19,7 @@ Type `/babysit-pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it a
 
 ## The gate, and where it stops
 
-The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. Inside a run (a run directory or a review ledger exists), [proof](prove.md) must cover the head too, and so must a passing review verdict when that ledger exists; outside one, proof is not part of the gate. Where it stops depends on the endpoint:
+The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. When a run directory exists, [proof](prove.md) must cover the head too, and when a review ledger exists, so must a passing review verdict; without a run directory, proof is not part of the gate. Where it stops depends on the endpoint:
 
 | Endpoint | When the gate passes |
 | --- | --- |

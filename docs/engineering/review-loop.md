@@ -30,7 +30,7 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Early stop | A round that returns only nits ends the loop as a pass |
 | No new round | Comment-only or doc-only fixes and declined nits never trigger one |
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |
-| Verdict | Tied to the commit reviewed; any later change beyond comments or docs needs the gate to pass again |
+| Verdict | Tied to the commit reviewed; it survives comment-only or doc-only changes and a clean rebase, as [prove](prove.md) defines it, and any other change needs the gate to pass again |
 
 The agent may also re-grade a finding against its own axis's fixed severity mapping: a Correctness reviewer calling a rare edge case a blocker gets it graded as the nit it is, and the ledger records the change.
 
