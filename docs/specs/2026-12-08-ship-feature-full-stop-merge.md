@@ -14,7 +14,7 @@ The user wants both: this repo's grilling and spec discipline for a strong share
 
 ## Solution
 
-A `ship-feature` **Run** has two phases. In the attended **Alignment phase** the user and the **Coordinator** settle everything that needs the user: the design (grilling with docs), the spec and where it lives, the test seams, the task graph, and the run settings (**Endpoint**, spec home, **Testing grant**, **Model map** overrides), each shown with its per-repo default so the user can accept in a word. The unattended **Build phase** then implements, proves, reviews, publishes, and babysits without checking in, and interrupts only for a blocker it cannot resolve, through the harness's question tool.
+A `ship-feature` **Run** has two phases. In the attended **Alignment phase** the user and the **Coordinator** settle everything that needs the user: first the run settings (**Endpoint**, spec home, **Model map** overrides), each shown with its per-repo default so the user can accept in a word; then the design (grilling with docs, grounded in exploration and research notes), the spec, and the test seams; last the **Testing grant** the spec's proof needs. The unattended **Build phase** then plans the task graph, implements, proves, reviews, publishes, and babysits without checking in, and interrupts only for a blocker it cannot resolve, through the harness's question tool.
 
 The run starts wherever the work stands: a design already settled in the conversation skips to a summary and the settings, and code already on a branch starts the build at proof. "full stop" and "full send" are presets for the ready-PR and merged endpoints.
 
