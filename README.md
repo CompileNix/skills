@@ -24,11 +24,9 @@ Skills for daily code work.
 **User-invoked**
 
 - **[which-skill](./skills/engineering/which-skill/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
-- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[ship-feature](./skills/engineering/ship-feature/SKILL.md)**: Take one idea from grilling to a reviewed integration branch, with working documents in external scratch.
-- **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the conversation into a spec for the configured issue tracker or an explicit file path.
 - **[to-issue](./skills/engineering/to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
 - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of issues, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
 - **[implement-spec](./skills/engineering/implement-spec/SKILL.md)**: Build a whole spec on one integration branch and review it. Use existing issues or derive a task graph from a scratch spec.
@@ -39,6 +37,8 @@ Skills for daily code work.
 **Model-invoked**
 
 - **[setup-skills](./skills/engineering/setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout and spec path, optional run defaults and model map). Run once per repo before using the other engineering skills.
+- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
+- **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the conversation into a spec in its spec home: scratch, a Git path from the domain doc layout, or the configured issue tracker.
 - **[prototype](./skills/engineering/prototype/SKILL.md)**: Build a throwaway prototype to answer a design question, either a single shareable HTML file for state/logic questions, or several radically different UI variations toggleable from one route.
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
 - **[research](./skills/engineering/research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
@@ -47,7 +47,8 @@ Skills for daily code work.
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**: Shared discipline and vocabulary for designing deep modules: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface.
 - **[prove](./skills/engineering/prove/SKILL.md)**: Prove that a change works with evidence observed in the session (a reproduction before and after, CI checks, the app actually run), saved outside the repo and summarized for a PR's Verification section.
 - **[code-review](./skills/engineering/code-review/SKILL.md)**: One read-only review pass over the diff since a fixed point along pluggable axes: **Standards** (the repo's coding standards plus a Fowler smell baseline), **Spec** (the originating issue or spec), **Correctness** (bugs, broken callers, mismatch with intent), and an advisory **Visual** axis when the repo advertises a visual-capture hook, plus any axes the repo adds. Each axis runs in its own parallel subagent, grades its findings blocker, should, or nit, and reports side by side with its gate status.
-- **[pr](./skills/engineering/pr/SKILL.md)**: The shape a pull request body should take: a summary as the smallest visual that makes the change clear, before/after evidence that it works, and a merge-danger call (one-way or two-way door, plus blast radius).
+- **[pr](./skills/engineering/pr/SKILL.md)**: Write and file a pull request on GitHub or GitLab: a problem-first opening, a summary as the smallest visual that makes the change clear, verification that it works, and a merge-danger call (one-way or two-way door, plus blast radius), ending with the AI note.
+- **[babysit-pr](./skills/engineering/babysit-pr/SKILL.md)**: Babysit an open PR on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge, fixing real findings with proof, answering the rest in writing, and merging only when asked.
 - **[wizard](./skills/engineering/wizard/SKILL.md)**: Generate an interactive bash wizard that walks a human through steps only they can perform: provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover.
 
 ### Productivity
