@@ -17,7 +17,7 @@ Settle the note's absolute path before you dispatch, taking the first that appli
 
 1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
 2. Write the findings to a single Markdown file at the settled path, citing each claim's source.
-3. When the file lands in a run's `notes/` directory, or any directory holding an `index.md`, add one line to that `index.md` (creating it in a run's `notes/` if missing): the question the note answers, then the file.
+3. When the file lands in a run's `notes/` directory, or a directory the caller names as a notes directory, add one line to its `index.md` (creating it if missing): the question the note answers, then the file. Any other directory gets no index line, even one that holds an `index.md`.
 4. Report the file's absolute path, and the index line if it added one.
 
 ## Finish

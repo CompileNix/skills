@@ -37,17 +37,12 @@ The run starts wherever the work stands, so you never repeat yourself:
 
 ## How alignment runs
 
-Alignment asks for what the run needs in the order the run needs it, so nothing is dispatched on a model you have not approved and nothing is granted before the spec says what proof needs:
+Alignment asks you for each thing at the point the run first needs it:
 
-1. **The opener**: one question on its own, naming where the work stands (and the preset, if you gave one) and asking whether you want a run.
-2. **The settings round**: one round with every setting and its recommended answer, so you accept in a word:
-   - **Endpoint**: reviewed branch (nothing pushed), ready PR (filed after the gate passes, babysat, never merged), or merged. "full stop" and "full send" preset it to ready PR and merged.
-   - **Spec home**: scratch (the run directory), git (committed first on the integration branch), or tracker (the spec alone is published there; the build's issues stay in the run directory).
-   - **Model map**: which [model](../ai-coding-terms.md#model) does each kind of work (explore, plan, implement, merge, prove, review), with a warning for any it cannot reach. See [model-map](model-map.md).
-3. **The survey**: an explorer reads the part of the codebase the feature touches before the first grilling question, so the questions start from the code as it is.
-4. **The design**: the grilling, a summary to confirm, or a confirmation of what the branch is for, depending on where the work stands. Fact-finding during the grilling, and [research](research.md) for anything that needs a primary source, runs in the background on the explore model.
-5. **The spec**, written by [to-spec](to-spec.md) in its home, with the test seams confirmed.
-6. **The testing grant**, asked last because only the finished spec says what proof needs: the test methods proof may use without asking (running the app, a dev server, browser automation, computer use, screenshots), for this run only, within the limits [prove](prove.md#the-testing-grant) sets.
+| You are asked for | When, and why then |
+| --- | --- |
+| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), and which [model](../ai-coding-terms.md#model) does each kind of work ([model-map](model-map.md)) | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
+| The testing grant: the test methods proof may use without asking, for this run only, within the limits [prove](prove.md#the-testing-grant) sets | Last, once [to-spec](to-spec.md) has written the spec, because only the finished spec says what proof needs |
 
 The defaults come from your repo's run defaults, or from ready PR, scratch, and a grant of exactly what the spec's proof needs.
 

@@ -79,7 +79,7 @@ Ask for the **Testing grant** once, from the finished spec, as one question in t
 
 Before handing over, check that nothing left in the spec, the notes, or the conversation needs the user's decision; settle any such question with them now.
 
-Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant, the resolved Model map with any run override and each role's route, and the domain-doc handoff. Every setting is handed over, so `implement-spec` asks nothing again. The handover ends the Alignment phase.
+Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset if any, the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant, the resolved Model map with any run override and each role's route, and the domain-doc handoff. Every setting is handed over, so `implement-spec` asks nothing again. The handover ends the Alignment phase.
 
 From there `implement-spec` owns the run to the Endpoint: it plans the task graph, builds, proves, runs the review loop, publishes, babysits, and writes the final report. The user hears from the run only through a note or a blocker question, as `implement-spec` says.
 

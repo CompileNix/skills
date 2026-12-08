@@ -15,13 +15,13 @@ You are the **Coordinator**. Delegate all hands-on work (exploring, planning, im
   - **Supplied issues:** issues with blocking edges, on the configured tracker or handed over by the caller. Use them and their edges; never generate replacements. On a tracker, keep its closure workflow; if the tracker config is missing, call the Skill tool with `setup-skills`.
   - **Scratch build:** a spec with no issues, whose graph is planned in step 3. A **tracker spec home** is a scratch build too: only the spec lives on the tracker, and the build's issues stay in the run directory, unpublished.
 - **The run directory:** the caller's, or a new one. Read [Scratch runs](scratch-runs.md) before writing or delegating; it holds the run record, the notes index, the bookkeeping rules, and the working-document rules.
-- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, and the domain-doc handoff. Every handed-over setting is settled: use it as given.
+- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, and the domain-doc handoff. Every handed-over setting is settled: use it as given.
 
 ## Steps
 
 ### 1. Open the run
 
-Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering everything the caller handed over and marking each setting as handed over. On resume, reuse every recorded approval, setting, resolved role, and planned graph, and reconcile in-flight work before dispatching anything.
+Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering everything the caller handed over and marking each setting as handed over. When the handover leaves step 2 nothing to settle, as in every ship-feature run, also set the phase to `build`. On resume, reuse every recorded approval, setting, resolved role, and planned graph, and reconcile in-flight work before dispatching anything.
 
 ### 2. Settle what was not handed over (attended)
 
