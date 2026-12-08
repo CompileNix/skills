@@ -27,11 +27,11 @@ The session that drives a **Run**: it holds the conversation with the user, disp
 _Avoid_: orchestrator (that names the skill, not the session running it)
 
 **Alignment phase**:
-The attended first part of a **Run**, in which every decision that needs the user is made: the design, the spec, the test seams, the task graph, and the run's settings (**Endpoint**, **Model map** overrides, **Testing grant**).
+The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design, the spec, and the test seams, and last the **Testing grant** the spec's **Proof** needs. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
 _Avoid_: planning phase
 
 **Build phase**:
-The unattended second part of a **Run**, which implements, proves, reviews, and publishes the feature, interrupting the user only for a blocker it cannot resolve alone.
+The unattended second part of a **Run**, which plans the task graph, implements, proves, reviews, and publishes the feature, interrupting the user only for a blocker it cannot resolve alone.
 _Avoid_: execution phase, AFK mode
 
 **Endpoint**:

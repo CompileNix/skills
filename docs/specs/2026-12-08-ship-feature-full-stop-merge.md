@@ -2,6 +2,8 @@
 
 Source for the borrowed ideas: `t3dotgg/tstack@1a1d7b0` (`full-stop`, `full-send`, `sol-loop`, `file-pr`, `babysit-pr`, `council`, `leaving-pr-comments`).
 
+**Amended 2026-12-08 (alignment rework), approved by the user:** run settings come first in alignment and the testing grant last; the task graph moves into the unattended build; exploration and research happen during alignment and are reused by the build, which explores only the gaps; a tracker home publishes the spec only. The sections below are edited in place to match; "Exploration and research" is new.
+
 ## Problem Statement
 
 `ship-feature` builds a feature well but slowly. The user has to stay near the session: the run stops for seam confirmation, graph approval, and the PR, and nothing after the review proves the assembled feature actually works. A PR, when requested, stays a draft and nobody watches its CI or review bots. Every subagent runs on whatever model the harness picks, so the user cannot put a cheap model on mechanical work or a strong one on review. The review has a fixed set of axes written inline, so adding one (security, accessibility) means editing the skill, and its gate (Spec findings or hard Standards violations) has no severity scale, so it cannot tell a real bug from a nit or stop review rounds from growing the change.
@@ -33,11 +35,14 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 7. As a developer with code already on a branch, I want the run to start the build at proof, so that a finished change can still be proved, reviewed, and shipped.
 8. As a developer, I want to choose where the spec lives (scratch, Git, or the issue tracker) per run, so that each feature gets the record it deserves.
 9. As a developer, I want a Git-tracked spec committed first on the integration branch at a dated path, so that the spec ships and gets reviewed with the code.
-10. As a developer, I want a tracker-home spec to publish its issues too, so that the tracker shows the whole build.
+10. As a developer, I want a tracker-home spec to publish only the spec, with the build's issues kept in scratch, so that nothing I never reviewed lands on a shared tracker.
 11. As a developer, I want to confirm the test seams once during alignment, so that implementers never have to ask.
-12. As a developer, I want to approve the task graph and its build shape during alignment, so that the build never waits for me.
+12. As a developer, I want the build to plan the task graph and its build shape itself, posting them as a note at handoff and listing them in the final report, so that alignment spends my time only on decisions that need me.
 13. As a developer, I want to pick the endpoint (reviewed branch, ready PR, merged PR) per run, so that each run stops where I need it to.
-14. As a developer, I want to grant, once and explicitly, the test methods proof will need (run the app, a dev server, browser automation, computer use, screenshots), so that the unattended build can prove the feature without asking.
+14. As a developer, I want to be asked the run settings (endpoint, spec home, model map) before the grilling starts, so that the run is configured before anything is dispatched on a model.
+14a. As a developer, I want a separate one-question opener that names the detected start and preset, so that a misfired trigger costs one dismissed question.
+14b. As a developer, I want an exploration survey of the touched area before the first grilling question, and grilling's fact-finding and research saved as indexed notes in the run, so that the grilling is grounded and the build reuses what alignment learned.
+14c. As a developer, I want to grant, once and explicitly at the end of alignment, the test methods proof will need (run the app, a dev server, browser automation, computer use, screenshots), so that the unattended build can prove the feature without asking.
 15. As a developer, I want the testing grant to never cover production changes, data deletion, or harness approval prompts, so that unattended runs stay safe.
 16. As a developer, I want each repo to store default run settings, so that alignment shows them and I accept with one word.
 17. As a developer, I want alignment to show every setting even when defaults exist, so that nothing is silently assumed.
@@ -121,7 +126,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 
 ### Skill set
 
-- **Kept and reworked:** `ship-feature` (orchestrator), `grill-with-docs`, `to-spec`, `implement-spec` (build phase owner), `code-review` (one review pass), `pr` (now files PRs too), `implement` (closes out with `review-loop`), `setup-skills` (new optional sections), `which-skill` (router).
+- **Kept and reworked:** `ship-feature` (orchestrator), `grilling` (fact-finding on a caller-named role and notes directory; amended 2026-12-08), `research` (writes to scratch notes by default and states where; amended 2026-12-08), `grill-with-docs`, `to-spec`, `implement-spec` (build phase owner), `code-review` (one review pass), `pr` (now files PRs too), `implement` (closes out with `review-loop`), `setup-skills` (new optional sections), `which-skill` (router).
 - **New, model-invoked, usable standalone:** `prove` (proof rules, testing grant semantics, evidence), `review-loop` (review, fix, re-review with ledger, budget, and scope rule), `babysit-pr` (forge-neutral PR watching and fixing), `model-map` (the Model map's roles, layers, file format, and dispatch; added 2026-12-08).
 - tstack's `file-pr` folds into `pr`. tstack's `council` and `sol-loop` are not adopted: there is no cross-model review, only a per-role and per-axis reviewer model. `leaving-pr-comments`' attribution callout is not adopted; the AI note replaces it.
 - `chief-of-staff` is not touched: it still follows `implement-spec` as a procedure, which remains valid.
@@ -136,9 +141,9 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 ### Run shape (`ship-feature`)
 
 - **Adaptive start:** detect where the work stands. Open design → grill with docs. Design settled in the conversation → present a summary for confirmation. Code already on a branch for this feature → confirm intent and settings, then the build starts at proof (with a spec synthesized from the conversation and the diff).
-- **Alignment phase**, in order: grill with docs (unless skipped as above); synthesize the spec via `to-spec` in the chosen home; confirm seams; the `plan` role proposes the task graph and build shape; one settings round in the grilling format showing each setting with its resolved default (endpoint, spec home, testing grant, model map resolved per role); the user approves graph and settings together. Nothing in the build phase may need a decision that alignment could have taken.
+- **Alignment phase**, in order (amended 2026-12-08): (1) an opener, one question naming the detected start and preset and confirming the run; (2) one settings round in the grilling format with each setting's resolved default (endpoint, spec home, model map resolved per role); (3) an `explore`-role survey of the touched area on the approved model, into the run's notes, which the grilling waits for; (4) grill with docs (unless skipped as above), with fact-finding and research into the notes; (5) the spec via `to-spec` in the chosen home, which confirms the seams; (6) the testing grant, asked once from the finished spec; (7) handoff of everything settled to `implement-spec`. Nothing in the build phase may need a decision that alignment could have taken.
 - **Presets:** "full stop" sets the ready-PR endpoint and "full send" the merged endpoint; each skips only the endpoint question.
-- **Build phase:** hand the run directory to `implement-spec`, which owns it to the endpoint.
+- **Build phase:** hand the run directory and every approved setting to `implement-spec`, which owns it to the endpoint. `implement-spec` asks only for what it was not handed: nothing in a ship-feature run, everything when run on its own.
 - **Blockers:** asked only through the harness's question tool, with full context and a recommended option. Ask only when the build cannot continue alone: proof impossible, gate cannot pass and cannot be fixed, a step outside the grant (production, data deletion, outside the repo, closing a PR, force-pushing another branch), an ambiguity that changes the result, or an obsoleting PR. With no question tool or no answer: take the safe path (leave any PR open and unmerged, as a draft if the gate has not passed) and lead the final report with the question.
 - **Resume:** supplying a run directory resumes it, as today, with the recorded settings and resolved model map.
 
@@ -149,7 +154,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 
 ### Spec homes (`to-spec`)
 
-- Three homes: **scratch** (an explicit path in the run directory; default), **git** (a repo path from the domain doc layout, default `docs/specs/<YYYY-MM-DD>-<slug>.md`, configurable to another pattern), **tracker** (publish spec and issues to the configured tracker with the `ready-for-agent` label).
+- Three homes: **scratch** (an explicit path in the run directory; default), **git** (a repo path from the domain doc layout, default `docs/specs/<YYYY-MM-DD>-<slug>.md`, configurable to another pattern), **tracker** (publish the spec only to the configured tracker; the build's issues stay in the run directory; amended 2026-12-08).
 - A git-tracked spec is written uncommitted by `to-spec`; `implement-spec` commits it as the first commit on the integration branch together with the domain-doc handoff. If the design changes during the build, the spec is updated on the branch, and the approved content hash in the run record is updated by the coordinator only with the user's approval.
 - The run directory always holds a `spec.md` working copy for workers and review.
 - ADR 0006 records this and replaces ADR 0004.
@@ -162,10 +167,20 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 - **Dispatch:** a role whose model the harness's native subagent tool can run uses it; otherwise T3 Code's `delegate_task`; otherwise alignment reports the role as unreachable and asks. Never substitute silently.
 - The format and resolution live in the model-invoked `model-map` skill, which the skills that resolve or dispatch a role (`implement-spec`, `review-loop`, `code-review`) reach through the Skill tool (amended 2026-12-08; it was to live with `implement-spec`).
 
+### Exploration and research (added 2026-12-08)
+
+- Notes live in the run directory's `notes/`, each indexed by one line in `notes/index.md` (the question it answers, then the file).
+- After the settings round, `ship-feature` dispatches an `explore`-role survey of the area the feature touches; the first grilling round waits for it.
+- During the grilling, fact-finding subagents run on the `explore` role and save their findings as notes. `grilling` itself stays generic: it uses a role and a notes directory only when its caller names them.
+- When a grilling question needs primary-source facts (external APIs, specifications, library behaviour), `ship-feature` calls `research` in the background on the `explore` role, writing into `notes/`.
+- `research` standalone writes to `<scratch root>/notes/<repo>-<YYYY-MM-DD>-<slug>.md` unless a location is named or clearly implied by context, and always ends by stating where it wrote.
+- Findings that matter beyond the run move into the spec, glossary, or ADRs; notes themselves are never committed.
+- In the build, the `plan` role reads `notes/index.md`, lists the gaps per issue, and dispatches `explore` only for those (nothing when there are none).
+
 ### Build (`implement-spec`)
 
-- Both input modes stay: supplied issues (tracker home or a caller's issues) and scratch build. Scratch-run bookkeeping (run record, pending-merge ancestry checks, working documents kept out of Git) stays, extended with the settings, model map, ledger, and proof evidence.
-- **Build shape** chosen by the `plan` role and approved at alignment: one issue or a linear chain → **solo** (implementers work sequentially in the integration worktree, no merges); a frontier wider than one → parallel implementer worktrees for that frontier. The coordinator merges clean candidates itself; a conflicting merge goes to a fresh `merge`-role subagent.
+- Both input modes stay: supplied issues (a caller's issues) and scratch build (including a tracker spec home, whose issues stay in scratch). Scratch-run bookkeeping (run record, pending-merge ancestry checks, working documents kept out of Git) stays, extended with the settings, model map, ledger, and proof evidence.
+- **Task graph and build shape** planned unattended by the `plan` role at the start of the build (amended 2026-12-08), posted as a non-blocking note at handoff, recorded in the run record, and listed in the final report; a graph question the spec and notes cannot answer becomes a blocker. Build shape: one issue or a linear chain → **solo** (implementers work sequentially in the integration worktree, no merges); a frontier wider than one → parallel implementer worktrees for that frontier. The coordinator merges clean candidates itself; a conflicting merge goes to a fresh `merge`-role subagent.
 - Implementers keep calling the Skill tool with `tdd` at the agreed seams, with fresh context windows and context-pointer briefs.
 - After every issue lands: `prove` on the integration tip, then `review-loop`, then publication per endpoint. Proof failures enter the ledger as blockers and go to fix workers like review findings.
 - **Endpoints:** reviewed branch (no push); ready PR (open a real PR after the gate, babysit until the merge gate passes or only human approval remains, never merge); merged (same, then merge with the repo's method through branch protection, never `--admin` or bypasses, fetching and re-checking the PR right before).
@@ -244,6 +259,6 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 
 ## Further Notes
 
-- The run that builds this spec uses the current `ship-feature`; the new flow first applies to the next run.
+- The run that builds this spec uses the current `ship-feature`; the new flow first applies to the next run. The 2026-12-08 alignment rework was itself aligned settings-first, dogfooding its own change.
 - tstack's skills were read at `t3dotgg/tstack@1a1d7b0`; nothing is vendored, the ideas are rewritten in this repo's voice and rules.
 - The AI note text comes from the user's work Jira skill, which appends it as an own final italic line in the operation's language.
