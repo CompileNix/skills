@@ -72,4 +72,4 @@ A tracker issue may not return a very large spec in full, and there is no local 
 grill-with-docs → to-spec → to-issue → implement → code-review → retro
 ```
 
-Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [idea-to-ship](idea-to-ship.md) passes a file straight to the build. [which-skill](which-skill.md) routes you.
+Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [ship-feature](ship-feature.md) passes a file straight to the build. [which-skill](which-skill.md) routes you.

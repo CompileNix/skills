@@ -62,4 +62,4 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 grill-with-docs → to-spec → to-issue → implement-spec → retro
 ```
 
-Its neighbours are [to-issue](to-issue.md), which provides issues in tracker mode, and [code-review](code-review.md), which reviews the integration branch. [idea-to-ship](idea-to-ship.md) drives the scratch mode from design through review. [which-skill](which-skill.md) maps both routes.
+Its neighbours are [to-issue](to-issue.md), which provides issues in tracker mode, and [code-review](code-review.md), which reviews the integration branch. [ship-feature](ship-feature.md) drives the scratch mode from design through review. [which-skill](which-skill.md) maps both routes.
