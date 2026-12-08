@@ -2,9 +2,9 @@
 
 ## What it does
 
-`research` answers a question by reading the sources that own the answer, then leaves a cited Markdown file in the repo. It works only from **[primary sources](../ai-coding-terms.md#primary-source)**: official docs, source code, specs, first-party APIs. It follows every claim back to the source that owns it, so it will not repeat a blog post's account of an API when the API's own docs are reachable.
+`research` answers a question by reading the sources that own the answer, then leaves a cited Markdown note and tells you where it wrote it. It works only from **[primary sources](../ai-coding-terms.md#primary-source)**: official docs, source code, specs, first-party APIs. It follows every claim back to the source that owns it, so it will not repeat a blog post's account of an API when the API's own docs are reachable.
 
-It does not answer you in the conversation. The output is a file, written where the repo already keeps such notes, with a link on each claim. You get a document you can react to, hand to another agent, or throw away, rather than an answer that is gone when the [session](../ai-coding-terms.md#session) ends.
+It does not answer you in the conversation. The output is a file outside the repository by default, with a link on each claim. You get a document you can react to, hand to another agent, or throw away, rather than an answer that is gone when the [session](../ai-coding-terms.md#session) ends.
 
 ## When to reach for it
 
@@ -28,7 +28,17 @@ The reading runs as a **background agent**. You keep working while it follows ea
 
 Nothing stops the background agent from spawning another background agent of its own. This is the skill's best-documented problem.
 
-The repo decides where the file goes, not the skill. It follows whatever convention already exists for notes. If there is none, it picks a sensible place and tells you where. It writes one file per run.
+It writes one file per run and always ends by naming where that file is. The place is settled before the reading starts:
+
+| Situation | Where the note goes |
+| --- | --- |
+| You or a calling skill name a location | There |
+| The context clearly implies one (a [ship-feature](ship-feature.md) run's `notes/`, a branch [wayfinder](wayfinder.md) set up for the findings) | There |
+| Neither | `<scratch root>/notes/<repo>-<YYYY-MM-DD>-<slug>.md`, under the scratch root in your agent instructions (it asks once if there is none) |
+
+A note dropped into a directory with an `index.md`, as a run's `notes/` has, gets one line there: the question it answers, then the file. That index is how later workers in a run find what alignment already learned instead of reading it all again. A calling skill can also name the model the reading runs on, through its model map's role; a `ship-feature` run uses its `explore` role.
+
+Notes are working documents, never committed. A finding that outlives the question belongs in a spec, the glossary, or an ADR.
 
 ## Common questions
 
@@ -40,10 +50,10 @@ You can, and a two-line prompt saying exactly that was the practice this skill r
 
 - Your own session keeps going. If you are sitting watching it read, the delegation didn't happen.
 - Exactly one new background task appears. A second one with a near-identical name is the nesting bug.
-- One new Markdown file shows up, in the folder the repo already uses for notes, and the agent tells you the path.
+- One new Markdown file shows up outside the repo (or where you asked for it), and the agent's last line names its path.
 - Every claim in it carries a link, and following two at random lands you on an official doc, a spec, or the source file itself, not on someone's write-up of it.
 - You can make the decision you were stuck on from the file alone, without going back to the sources yourself.
 
 ## Where it fits
 
-`research` is a reach-for-it-anytime standalone. It feeds the thinking skills and is not a step in the build chain. You take its file *into* the flow. [grilling](../productivity/grilling.md) and [grill-with-docs](grill-with-docs.md) ask sharper questions when they already have the facts, and [to-spec](to-spec.md) can synthesise against it. [wayfinder](wayfinder.md) is the one skill that invokes it directly. It resolves each research issue on its map with a `/research` subagent. For the whole map, see [which-skill](which-skill.md).
+`research` is a reach-for-it-anytime standalone. It feeds the thinking skills and is not a step in the build chain. You take its file *into* the flow. [grilling](../productivity/grilling.md) and [grill-with-docs](grill-with-docs.md) ask sharper questions when they already have the facts, and [to-spec](to-spec.md) can synthesise against it. Two skills invoke it directly: [wayfinder](wayfinder.md) resolves each research issue on its map with a `/research` subagent, and [ship-feature](ship-feature.md) runs it in the background when a grilling question needs primary-source facts, writing into the run's notes. For the whole map, see [which-skill](which-skill.md).
