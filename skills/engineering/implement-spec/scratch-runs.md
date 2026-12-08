@@ -12,8 +12,9 @@ Every build keeps its working state in one **run directory** under the user's sc
 | `run.md` | The run record (below) | The coordinator only |
 | `alignment.md` | A ship-feature run's alignment progress, before `run.md` exists | `ship-feature` |
 | `spec.md` | The working copy of the spec that workers, proof, and review read | `to-spec` in a ship-feature run; otherwise copy the supplied spec here once and leave the original alone |
-| `issues/` | One file per issue of a scratch build | The coordinator |
-| `notes/` | Exploration notes and other worker notes | Subagents |
+| `issues/` | One file per issue of a scratch build | The `plan` role; the coordinator updates their status |
+| `notes/` | Exploration, research, and other worker notes, from alignment and the build | Subagents |
+| `notes/index.md` | One line per note: the question it answers, then the file | Each note's writer, as it saves the note |
 | `ledger.md` | The review loop's ledger, Proof findings included | `review-loop`, and the coordinator for Proof findings |
 | `proof/<short SHA>/` | Proof evidence and `verification.md`, one folder per proved commit | `prove` |
 
@@ -22,10 +23,10 @@ Every build keeps its working state in one **run directory** under the user's sc
 `run.md` is the source of truth for the run's progress. Only the coordinator updates it, replacing it atomically after each state change. It stores:
 
 - **Identity:** the canonical Git common directory, the origin remote, the integration branch, the base SHA (the fixed point for proof and review), the current phase.
-- **Settings as approved:** the Endpoint, the spec home and the spec's location (repo path or issue reference), the Testing grant's method list, the agreed seams, the build shape, the spec's approved content hash.
-- **The resolved Model map:** per role, the model, effort, layer, and route, as the `model-map` skill says.
+- **Settings as approved:** the start (a proof start's branch) and any preset, the Endpoint, the spec home and the spec's location (repo path or issue reference), the Testing grant's method list, the agreed seams, the spec's approved content hash. Mark each setting as handed over by the caller (every setting of a ship-feature run) or approved in `implement-spec`'s own settings round, so a resume never asks for it again.
+- **The resolved Model map:** per role, the model, effort, layer, and route, as the `model-map` skill says, including any run override.
 - **Domain-doc handoff:** the checkout and paths of the glossary, ADR, and product-doc changes (and a git spec) waiting for the integration branch's first commit, or that commit once it exists.
-- **The approved graph** and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference once published.
+- **The planned graph:** the build shape, whether the plan note was posted to the user, the gaps with their notes, and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference for a supplied tracker issue.
 - **Proof:** per proved SHA, the verdict and its evidence folder.
 - **Review:** the ledger path, and the review loop's verdict with the SHA it covers.
 - **PR:** its reference, head SHA, and state (draft, ready, merged), and whether a watch is on.
@@ -34,13 +35,13 @@ Report the run directory's path, so a later session can resume it.
 
 ## Resume
 
-Verify the Git common directory. If initialization never finished, complete it from the recorded spec and domain-doc handoff; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded approvals, settings, and resolved map; a recorded route that no longer works is a blocker. Reuse the recorded graph, reconciling in-flight work before dispatching again: never start another worker for an issue while an earlier one is active or its changes are unreconciled. Reuse a proof or review verdict only for the SHA it covers. An existing ledger resumes the review loop with its budget, and an existing PR is updated and babysat rather than filed again.
+Verify the Git common directory. If initialization never finished, complete it from the recorded spec and domain-doc handoff; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded approvals, settings (handed over or approved), and resolved map; a recorded route that no longer works is a blocker. Reuse the recorded graph, reconciling in-flight work before dispatching again: never start another worker for an issue while an earlier one is active or its changes are unreconciled. Reuse a proof or review verdict only for the SHA it covers. An existing ledger resumes the review loop with its budget, and an existing PR is updated and babysat rather than filed again.
 
 ## Task graph
 
 - Write one issue per file in `issues/`, with an ID, deliverable, acceptance criteria, blocking IDs, and status. Prefer tracer bullets: narrow end-to-end slices that fit one fresh context window and can be verified independently. Put prefactoring first. For a wide mechanical refactor that cannot land in vertical slices, use expand-contract: introduce the new form, migrate in green batches, then remove the old form after all migrations. If the batches cannot be green independently, make all batches prerequisites of a final integration and verification issue.
 - Confirm every dependency refers to an issue and there are no cycles. An issue is ready when all its blockers have landed. The issue files describe the work; the run record says what landed.
-- If the spec changes after approval, pause for reconciliation rather than reusing the old graph or verdicts. A git-home spec is updated on the integration branch, and the recorded hash changes only with the user's approval.
+- If the spec changes after the settings are approved, pause for reconciliation rather than reusing the old graph or verdicts. A git-home spec is updated on the integration branch, and the recorded hash changes only with the user's approval.
 
 ## Landing
 

@@ -13,7 +13,7 @@ Choose the **spec home** before starting, taking the first that applies: the hom
 | --- | --- |
 | **scratch** | The explicit path supplied, resolved to an absolute path; in a `ship-feature` run, `<run directory>/spec.md`. Standalone with no path: `<scratch root>/specs/<repo>-<YYYY-MM-DD>-<slug>.md`, under the scratch root named in the user's agent instructions. If none is named, ask once and suggest `/var/tmp/agents/<harness>`. |
 | **git** | The spec path pattern in the `Specs` section of `docs/agents/domain.md`, filled in with today's date and a short kebab-case slug; with no such section, `docs/specs/<YYYY-MM-DD>-<slug>.md`. Relative to the root of the current checkout. |
-| **tracker** | One issue on the tracker in `docs/agents/issue-tracker.md`, labelled `ready-for-agent` (or that role's label in `docs/agents/triage-labels.md`, when the file exists). If the tracker config is missing, call the Skill tool with `setup-skills` to configure the repo, then continue. |
+| **tracker** | One issue on the tracker in `docs/agents/issue-tracker.md`, holding the spec only, labelled `ready-for-agent` (or that role's label in `docs/agents/triage-labels.md`, when the file exists). If the tracker config is missing, call the Skill tool with `setup-skills` to configure the repo, then continue. |
 
 ## Process
 
@@ -26,7 +26,7 @@ Check with the user that these seams match their expectations.
 3. Write the spec using the template below, to its home:
    - **Scratch:** Write only to the resolved path. Confirm before replacing an existing file.
    - **Git:** Write the file and leave it uncommitted and unstaged: `implement-spec` commits it as the first commit on the integration branch. Confirm before replacing an existing file.
-   - **Tracker:** Publish the spec as one issue and apply the `ready-for-agent` label. No additional triage is needed. Publish only the spec: its issues are split from it afterwards.
+   - **Tracker:** Publish the spec as one issue and apply the `ready-for-agent` label. No additional triage is needed. Publish the spec and nothing else: in a `ship-feature` run the build plans its issues in the run directory and never publishes them.
 
    In a `ship-feature` run whose home is git or tracker, also write the same content to `<run directory>/spec.md`, the working copy workers and review read.
 

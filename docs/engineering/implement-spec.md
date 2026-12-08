@@ -2,9 +2,9 @@
 
 ## What it does
 
-`implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it holds the settings round that closes the alignment phase, then runs the whole build phase; it also runs on its own from existing issues or a spec file.
+`implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It is built to run [AFK](../ai-coding-terms.md#afk). Every decision that needs you (the task graph, the build shape, the test seams, the endpoint, the testing grant, which model does which role) is taken before the first implementer starts, so afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. Every decision that needs you (the test seams, the endpoint, the spec home, the testing grant, which model does which role) is taken before the build starts; slicing the spec into a task graph needs none of them, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
 
 ## When to reach for it
 
@@ -14,11 +14,16 @@ Type `/implement-spec`, or the [agent](../ai-coding-terms.md#agent) reaches for 
 | --- | --- |
 | An idea still being designed, which you want shipped end to end | [ship-feature](ship-feature.md), which runs this as its build phase |
 | A spec, split into issues with blocking edges, that you want landed in one run | `/implement-spec` |
-| A spec file with no issues yet | `/implement-spec` with the spec path; it derives the graph in scratch |
+| A spec file with no issues yet | `/implement-spec` with the spec path; it plans the graph in scratch |
 | One issue at a time, in your own [context window](../ai-coding-terms.md#context-window), [clearing](../ai-coding-terms.md#clearing) between issues | [implement](implement.md) |
 | A change already built, which you only want proved, reviewed, or babysat | [prove](prove.md), [review-loop](review-loop.md), or [babysit-pr](babysit-pr.md) |
 
-Before the build it holds one settings round, in a `ship-feature` run and on its own alike: the graph and build shape, seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word. Whatever a `ship-feature` run already settled (the spec home, the seams, a preset endpoint) shows up there as settled.
+What it asks depends on who started it:
+
+| Started by | Settings round |
+| --- | --- |
+| A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
+| You, on its own | One attended round before the build: seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word |
 
 ## Prerequisites
 
@@ -36,6 +41,12 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
 Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+
+## The plan is a note, not a question
+
+Once the settings are in, a planner subagent slices the spec into the task graph and picks the build shape, unattended. It first reads the run's notes index, so the exploration and research done during alignment are reused instead of repeated, and it sends explorers only after the **gaps** no note answers. You get the graph and shape as a message while the build carries on; the final report lists them again. A graph question that the spec and notes cannot answer is the one planning case that stops to ask you.
+
+With a tracker spec home, only the spec lives on the tracker. The issues stay in the run directory, so nothing you never reviewed lands on a shared tracker.
 
 ## After the last issue lands
 
@@ -68,7 +79,8 @@ The review loop ended failed (budget exhausted, a dispute unresolved, a fix that
 ## It's working if
 
 - A linear chain builds on the integration branch with no worktrees or merges; several implementers run at once only where the graph is wider than one.
-- After the setup round, the only questions you see are blockers, each with a recommended option.
+- In a `ship-feature` run, no settings question comes from it; on its own, one settings round. After that the only questions you see are blockers, each with a recommended option.
+- A message lists the task graph and build shape at the start of the build without waiting for you, and the final report repeats them.
 - Every issue's trace shows `tdd` running, with a failing test before the code.
 - The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
 - A ready-PR run ends with the PR open and unmerged, ready or waiting only for your approval, and a report naming its head, proof, and remaining risks.

@@ -32,9 +32,11 @@ Name the home when you invoke it. Otherwise it takes the default from the run de
 | --- | --- | --- |
 | **scratch** | An explicit path outside the repo; in a run, the run directory | The spec is a working document for this build only |
 | **git** | `docs/specs/<YYYY-MM-DD>-<slug>.md`, or the pattern your domain doc layout sets, left uncommitted | The spec should ship and be reviewed with the code |
-| **tracker** | One issue labelled `ready-for-agent` | Your team plans work in the tracker |
+| **tracker** | One issue labelled `ready-for-agent`, holding the spec only | Your team plans work in the tracker |
 
 A Git spec is written but never committed by `to-spec`. [implement-spec](implement-spec.md) commits it as the first commit on the integration branch, so the spec and the code it describes land in one merge.
+
+A tracker spec publishes the spec and nothing else. In a `ship-feature` run the build plans its issues unattended and keeps them in the run directory, so nothing you never reviewed lands on a shared tracker; by hand, [to-issue](to-issue.md) splits the spec into tracker issues when you want them.
 
 ## The spec is a decision record
 
@@ -85,4 +87,4 @@ ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
-Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [implement-spec](implement-spec.md) builds from a scratch or Git spec, which is how [ship-feature](ship-feature.md) uses it in its alignment phase. [which-skill](which-skill.md) routes you.
+Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a spec into tracker issues when you drive the chain by hand, or [implement-spec](implement-spec.md) builds from a spec in any home, which is how [ship-feature](ship-feature.md) uses it after its alignment phase. [which-skill](which-skill.md) routes you.
