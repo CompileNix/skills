@@ -2,7 +2,7 @@
 
 ## What it does
 
-`implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. It is the build phase of a [ship-feature](ship-feature.md) run, and it also runs on its own from existing issues or a spec file.
+`implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it holds the settings round that closes the alignment phase, then runs the whole build phase; it also runs on its own from existing issues or a spec file.
 
 It is built to run [AFK](../ai-coding-terms.md#afk). Every decision that needs you (the task graph, the build shape, the test seams, the endpoint, the testing grant, which model does which role) is taken before the first implementer starts, so afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
 

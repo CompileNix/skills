@@ -122,7 +122,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 ### Skill set
 
 - **Kept and reworked:** `ship-feature` (orchestrator), `grill-with-docs`, `to-spec`, `implement-spec` (build phase owner), `code-review` (one review pass), `pr` (now files PRs too), `implement` (closes out with `review-loop`), `setup-skills` (new optional sections), `which-skill` (router).
-- **New, model-invoked, usable standalone:** `prove` (proof rules, testing grant semantics, evidence), `review-loop` (review, fix, re-review with ledger, budget, and scope rule), `babysit-pr` (forge-neutral PR watching and fixing).
+- **New, model-invoked, usable standalone:** `prove` (proof rules, testing grant semantics, evidence), `review-loop` (review, fix, re-review with ledger, budget, and scope rule), `babysit-pr` (forge-neutral PR watching and fixing), `model-map` (the Model map's roles, layers, file format, and dispatch; added 2026-12-08).
 - tstack's `file-pr` folds into `pr`. tstack's `council` and `sol-loop` are not adopted: there is no cross-model review, only a per-role and per-axis reviewer model. `leaving-pr-comments`' attribution callout is not adopted; the AI note replaces it.
 - `chief-of-staff` is not touched: it still follows `implement-spec` as a procedure, which remains valid.
 
@@ -160,7 +160,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 - **Layers, most specific first:** the run's override → the repo map at `docs/agents/model-map.md` (written by an optional `setup-skills` section) → the personal map at `~/.config/agents/model-map.md` → the coordinator's own model. `review.<axis>` resolves before `review` within each layer.
 - **Format** (both files): a Markdown list, one line per role: `- <role>: <model> [effort: <level>]`, with the model named as the harness or T3 Code's model catalog reports it, optionally prefixed by its provider.
 - **Dispatch:** a role whose model the harness's native subagent tool can run uses it; otherwise T3 Code's `delegate_task`; otherwise alignment reports the role as unreachable and asks. Never substitute silently.
-- The skill doc describing the format and resolution lives with `implement-spec` and is referenced by `ship-feature`, `review-loop`, and `code-review`.
+- The format and resolution live in the model-invoked `model-map` skill, which the skills that resolve or dispatch a role (`implement-spec`, `review-loop`, `code-review`) reach through the Skill tool (amended 2026-12-08; it was to live with `implement-spec`).
 
 ### Build (`implement-spec`)
 
@@ -196,7 +196,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
   - budget: 3 rounds, 5 when security, permissions, auth, data loss, or concurrency findings stay open with evidence; stop early when a round returns only nits; comment-only or doc-only fixes and declined nits need no new round;
   - later rounds review the changes since the last round plus the open ids, and mark each old id resolved or still open;
   - a dispute open after two replies, or an exhausted budget, ends the loop as failed with both sides recorded;
-  - verdicts are recorded against the reviewed SHA; a changed tip invalidates a passing verdict.
+  - verdicts are recorded against the reviewed SHA; a changed tip invalidates a passing verdict, except that a clean rebase keeps both the proof and the review verdict valid while CI must pass again on the new head; any non-trivial conflict resolution, or new base commits touching the PR's files, invalidates both (amended 2026-12-08).
 - ADR 0007 records the axis-file design.
 
 ### PR filing (`pr`)

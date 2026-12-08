@@ -83,7 +83,7 @@ Fix only these findings on <branch> in <repo>, then commit. Do not push or start
 Findings: <id, severity, file:line, claim, suggested fix> per line. Intent: <intent>.
 Make the smallest fix for the case that happened; prefer deleting or narrowing code over a new lock, cache, helper, option, or guard.
 Verify each fix (a repro, a throwaway test, or a runtime check) and delete throwaway tests after.
-Keep a test only under the keep rule of the prove skill (call the Skill tool with prove); never for a nit.
+Keep a test only under the keep rule of the `prove` skill (call the Skill tool with `prove`); never for a nit.
 Run the repo's checks. Follow its commit conventions. Report per id: fixed in <sha> with the evidence, or cannot fix and why.
 ```
 
@@ -102,7 +102,7 @@ The budget is 3 rounds. Extend it to 5 once, recording the reason, when a securi
 
 ## Verdict
 
-Write the verdict into the ledger against the commit it covers. A passing verdict holds for that commit, for any later commit whose changes since are comment-only or doc-only, and across a rebase that `prove`'s re-prove rule says leaves proof valid; any other change to the tip invalidates it, and the gate must pass again on the new tip. Push nothing during the loop; standalone, push afterwards only if the user asked to push or update the PR.
+Write the verdict into the ledger against the commit it covers. A passing verdict holds for that commit, for any later commit whose changes since are comment-only or doc-only, and across a rebase that the re-prove rule of the `prove` skill says leaves proof valid (call the Skill tool with `prove` for it); any other change to the tip invalidates it, and the gate must pass again on the new tip. Push nothing during the loop; standalone, push afterwards only if the user asked to push or update the PR.
 
 Report:
 

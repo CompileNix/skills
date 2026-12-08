@@ -9,7 +9,7 @@ Name the skill or flow that fits the user's situation, and where the human decis
 
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
-A **flow** is a path through the skills. Most paths run along one **main flow**, and three **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
+A **flow** is a path through the skills. Most paths run along one **main flow**, and three **on-ramps** merge onto it. Everything else is standalone, or a reference layer that runs underneath.
 
 ## The main flow: idea → ship
 
@@ -75,7 +75,7 @@ Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 
-## Vocabulary underneath
+## Reference layer underneath
 
 Model-invoked references that run *beneath* the other skills, each the single source of truth for what it covers. Reach for the first two directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
