@@ -28,7 +28,7 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
 3. **Gather the evidence.** Run each method yourself and save what you saw in the [evidence folder](#evidence): the command and its output, before and after, screenshots. Each claim ends **proved**, **failed** (the evidence shows it broken), or **unprovable** (no method available to you could observe it).
 
-4. **Settle temporary tests.** Keep a temporary test only when it clears the repo's testing bar (with no written bar: it guards a realistic user-facing regression that types, lint, and existing tests miss) and sits at an agreed seam, as `tdd` requires of every kept test. Delete every other one before anything is committed; its red and green output stays in the evidence folder.
+4. **Settle temporary tests.** Keep a temporary test only when it clears the repo's testing bar (with no written bar: it guards a realistic user-facing regression that types, lint, and existing tests miss). Delete every other one before anything is committed; its red and green output stays in the evidence folder.
 
 5. **Report the verdict.** Every claim proved: the change is proved at that commit. Otherwise:
    - each **failed** claim is a blocker finding: id `P<n>`, axis Proof, severity blocker, the claim, where it fails, and the evidence path. In a run, hand these to the coordinator for the ledger, where they go to fix workers like review findings;
@@ -69,4 +69,9 @@ Keep secrets, tokens, and private data out of saved output; redact them in the f
 
 ## Re-prove
 
-Proof covers the final diff, so it is tied to the SHA it ran on. After any fix that changes behaviour, or a merge or rebase that resolves a meaningful conflict, prove again on the new commit: the claims the change touches, plus the CI checks. A summary proved at an older SHA still holds only while every commit since it is comment-only or doc-only.
+Proof covers the final diff, so it is tied to the SHA it ran on. Prove again on the new commit (the claims the change touches, plus the CI checks) after:
+
+- any fix that changes behaviour;
+- a merge or rebase whose result changes behaviour: any non-trivial conflict resolution, or new base commits that touch the change's files.
+
+A summary proved at an older SHA still holds while every commit since it is comment-only or doc-only, and across a clean rebase onto base commits that touch none of the change's files.

@@ -1,13 +1,13 @@
 ---
 name: implement-spec
-description: "Build a whole spec to its Endpoint on one integration branch: implement its issues (supplied, or a task graph derived from the spec) solo or in parallel worktrees, prove the assembled feature, run the review loop, then publish and babysit the PR. Use when the user wants a spec or a set of issues with blocking edges built in one run, or when a ship-feature run reaches its build phase."
+description: "Build a whole spec to its Endpoint on one integration branch: implement its issues (supplied, or a task graph derived from the spec) solo or in parallel worktrees, prove the assembled feature, run the review loop, then publish and babysit the PR. Use when the user wants a spec or a set of issues with blocking edges built in one run, or when a ship-feature run hands over its written spec for planning and the build."
 ---
 
 You own the **Build phase** of a **Run**: from an approved spec to its **Endpoint**, without checking in. The goal is the entire spec implemented on one **Integration branch**, proved end to end, passing the review gate, and published as the Endpoint says.
 
 The issues are not a list of steps. They are a **task graph** with blocking edges, so there is always a **frontier** of issues whose blockers have all landed and which are ready to build.
 
-You are the **Coordinator**. Delegate all hands-on work (exploring, implementing, debugging, resolving conflicts, proving, fixing) to subagents, each started with a fresh context window and briefed by **context pointers** (absolute paths to the spec, the issue, notes, commits) rather than pasted context. Dispatch every subagent on the model its **Role** resolves to, by the routes in [Model map](model-map.md); in a run, use the resolved map in the run record. Run implementers in the background where the harness allows. You yourself only merge clean candidates, keep the run record, call the skills named below, and talk to the user.
+You are the **Coordinator**. Delegate all hands-on work (exploring, implementing, debugging, resolving conflicts, proving, fixing) to subagents, each started with a fresh context window and briefed by **context pointers** (absolute paths to the spec, the issue, notes, commits) rather than pasted context. Dispatch every subagent on the model its **Role** resolves to, by the routes the `model-map` skill gives (call the Skill tool with it); in a run, use the resolved map in the run record. Run implementers in the background where the harness allows. You yourself only merge clean candidates, keep the run record, call the skills named below, and talk to the user.
 
 ## Inputs
 
@@ -16,21 +16,31 @@ You are the **Coordinator**. Delegate all hands-on work (exploring, implementing
   - **Scratch build:** a spec with no issues. The graph is derived from it in step 2.
   - A **tracker spec home** in a ship-feature run starts as a scratch build whose approved issues you publish in step 2, then works them as supplied issues.
 - **The run directory:** the caller's, or a new one. Read [Scratch runs](scratch-runs.md) before writing or delegating; it holds the run record, the bookkeeping rules, and the working-document rules.
-- **The approved plan and settings:** the task graph, the **build shape**, the agreed test seams, the Endpoint, the spec home, the **Testing grant**, and the resolved Model map. A ship-feature run hands them over approved in its run record. Otherwise step 2 gets them approved.
+- **What alignment already settled:** a ship-feature run hands over its run directory with the spec's working copy, the start (a proof start names the feature's existing branch), any preset Endpoint, the spec home and location, the approved seams, the spec's content hash, and the domain-doc handoff. Step 2 settles the rest (task graph, **build shape**, Endpoint, **Testing grant**, resolved Model map) in one approval round.
 
 ## Steps
 
 ### 1. Open the run
 
-Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says. On resume, reuse every recorded approval, setting, and resolved role, and reconcile in-flight work before dispatching anything.
+Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering whatever the caller already settled. On resume, reuse every recorded approval, setting, and resolved role, and reconcile in-flight work before dispatching anything.
 
 ### 2. Plan and approve (only when the record lacks an approved plan)
 
+This step is still the **Alignment phase**: the user is present, and it settles everything the build could need from them.
+
+- Call the Skill tool with `model-map` and resolve every role (no run override yet), checking each route. An unreachable `plan` model is asked about now, before anything is dispatched on it.
 - Optionally dispatch an `explore`-role subagent for the codebase or external docs the issues need. It saves Markdown notes under the run directory's `notes/`; pass their paths to later workers.
-- Dispatch a `plan`-role subagent to propose the graph (scratch build: by the slicing rules in [Scratch runs](scratch-runs.md); supplied issues: their existing edges) and the build shape: **solo** when the graph is one issue or a linear chain, **parallel** when a frontier is wider than one.
-- Resolve the Model map per [Model map](model-map.md), and check every role's route.
-- Present everything in one round, numbered, each item with its recommended answer so the user can accept in a word: graph and build shape, seams, Endpoint, spec home, Testing grant, the resolved map with any unreachable role. Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint and a grant listing the methods the spec's proof needs. Recommend the spec home the spec already has: tracker for a tracker issue, git for an uncommitted file at the repo's spec path, otherwise scratch.
-- Record the approvals and the spec's content hash.
+- Dispatch a `plan`-role subagent to propose the graph (scratch build: by the slicing rules in [Scratch runs](scratch-runs.md), writing the issue files under `<run directory>/issues/`; supplied issues: their existing edges) and the build shape: **solo** when the graph is one issue or a linear chain, **parallel** when a frontier is wider than one. Check every blocking edge names an issue and the graph has no cycle. A proof start has no graph: its integration branch is the feature's existing branch, based at its merge-base with the default branch.
+- Present everything in one round in the grilling format, numbered, each item with its recommended answer so the user can accept in a word or change one. Show every setting, defaults included; nothing is silently assumed:
+  1. **Task graph and build shape**: one line per issue with its blockers, then solo or parallel (proof start: the branch and its base).
+  2. **Seams**: as approved, or proposed here when nobody approved them yet.
+  3. **Endpoint**: reviewed branch, ready PR, or merged; a preset one is shown as set.
+  4. **Spec home** and the spec's location: as the caller settled it; otherwise the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes the home of a spec `to-spec` wrote in this run, call the Skill tool with `to-spec` again for the new home, then show the round again.
+  5. **Testing grant**: the test methods this spec's proof needs, which proof may then use even where the repo says to ask first, within the limits the `prove` skill sets for every grant.
+  6. **Model map**: each role with its resolved model, effort, and layer; flag every unreachable role and ask how to resolve it. Any change the user makes becomes the run override.
+
+  Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint and a grant listing exactly the methods the spec's proof needs. A correction is applied and the round shown again. Done when the user has approved the graph and every setting together, and you know of no ambiguity in the spec that would change the result.
+- Record the approvals, the resolved map with each role's route, and the spec's content hash, and set the phase to `build`.
 
 From here on, ask only blocker questions (see [Blockers](#blockers)).
 
@@ -88,7 +98,7 @@ Before any push, run the history check in [Scratch runs](scratch-runs.md) agains
 | **Ready PR** | Call the Skill tool with `pr` to push the gated commit and file the PR ready, then with `babysit-pr` (the PR, Endpoint ready PR, the run directory) until the PR is ready or waits only for human approval. Never merge. | File it through `pr` as a draft listing the open findings with both sides, then ask the blocker question. Never mark it ready or merge it. |
 | **Merged** | As ready PR, with `babysit-pr` on the merged Endpoint: it merges through branch protection once the gate passes. | As ready PR. |
 
-The gate fails when the review loop ends failed (budget exhausted, a dispute unresolved, a fix that cannot land) or proof cannot pass. Pass `pr` the Endpoint, the spec home, the latest `verification.md` from the proof folder, the gate result (with the ledger's open findings when it failed), and, for supplied tracker issues, the closing references the tracker uses. Record the PR reference and its state.
+The gate holds on the PR's head, not only on the commit first filed: `babysit-pr` lets the merge gate pass only while the review verdict and the proof both cover the head, and after a fix that changes behaviour it re-runs `review-loop` on this run's ledger and budget, and `prove`, before the gate can pass again. The gate fails when the review loop ends failed (budget exhausted, a dispute unresolved, a fix that cannot land) or proof cannot pass. Pass `pr` the Endpoint, the spec home, the latest `verification.md` from the proof folder, the gate result (with the ledger's open findings when it failed), and, for supplied tracker issues, the closing references the tracker uses. Record the PR reference and its state.
 
 ### 9. Close out
 
@@ -106,7 +116,7 @@ Ask only when the build cannot continue alone:
 
 - proof is impossible (an unprovable claim, a gated method missing from the grant);
 - the gate cannot pass and you cannot fix it;
-- the next step is outside the grant: production, deleting data, anything outside the repository, closing a PR, force-pushing any branch other than this run's PR branch;
+- the next step is outside the grant (whose limits the `prove` skill sets), closes a PR, or force-pushes any branch other than this run's PR branch;
 - an ambiguity that changes the result, including a spec that needs to change (update it on the branch, and the approved hash in the record, only with the user's approval);
 - another PR makes this one obsolete;
 - a role's model became unreachable.

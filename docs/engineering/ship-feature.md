@@ -37,12 +37,12 @@ The run starts wherever the work stands, so you never repeat yourself:
 
 ## The settings round
 
-Alignment ends with one round showing the task graph and every setting, each with its recommended answer, so you accept in a word:
+Alignment ends with one round, held by [implement-spec](implement-spec.md) just before it builds, showing the task graph and every setting, each with its recommended answer, so you accept in a word:
 
 - **Task graph and build shape**: solo on the integration branch for a single issue or a linear chain, parallel worktrees only where the graph is wider than one.
 - **Endpoint**: reviewed branch (nothing pushed), ready PR (filed after the gate passes, babysat, never merged), or merged. "full stop" and "full send" preset it to ready PR and merged.
-- **Spec home**: scratch (the run directory), git (committed first on the integration branch), or tracker (published with its issues). It is asked just before the spec is written and shown again here.
-- **Testing grant**: the test methods proof may use without asking (running the app, a dev server, browser automation, computer use, screenshots), for this run only. It never covers production, deleting data, or the harness's own approval prompts.
+- **Spec home**: scratch (the run directory), git (committed first on the integration branch), or tracker (published with its issues). It is asked just before the spec is written and shown again here; changing it here writes the spec again in the new home.
+- **Testing grant**: the test methods proof may use without asking (running the app, a dev server, browser automation, computer use, screenshots), for this run only, within the limits [prove](prove.md#the-testing-grant) sets.
 - **Model map**: which [model](../ai-coding-terms.md#model) does each kind of work (explore, plan, implement, merge, prove, review), with a warning for any it cannot reach.
 
 The defaults come from your repo's run defaults, or from ready PR, scratch, and a grant of exactly what the spec's proof needs.

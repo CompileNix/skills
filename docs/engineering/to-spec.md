@@ -20,6 +20,10 @@ Reach for it when the build is too big for one agent [session](../ai-coding-term
 | Decided, and the work spans several sessions | `/to-spec`, then [to-issue](to-issue.md) or [implement-spec](implement-spec.md) |
 | A [wayfinder](wayfinder.md) map has cleared | `/to-spec #<map_issue>` |
 
+## Prerequisites
+
+The tracker home needs the tracker and triage labels configured; when they are missing, `to-spec` runs `setup-skills` itself first. Scratch and Git homes need no setup.
+
 ## Spec homes
 
 Name the home when you invoke it. Otherwise it takes the default from the run defaults [setup-skills](setup-skills.md) wrote, and with none, scratch.
@@ -31,10 +35,6 @@ Name the home when you invoke it. Otherwise it takes the default from the run de
 | **tracker** | One issue labelled `ready-for-agent` | Your team plans work in the tracker |
 
 A Git spec is written but never committed by `to-spec`. [implement-spec](implement-spec.md) commits it as the first commit on the integration branch, so the spec and the code it describes land in one merge.
-
-## Prerequisites
-
-The tracker home needs the tracker and triage labels configured; when they are missing, `to-spec` runs `setup-skills` itself first. Scratch and Git homes need no setup.
 
 ## The spec is a decision record
 

@@ -32,7 +32,7 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |
 | Verdict | Tied to the commit reviewed; any later change beyond comments or docs needs the gate to pass again |
 
-The agent may also re-grade a finding against its axis's fixed severity mapping: a reviewer calling a rare edge case a blocker gets it graded as the nit it is, and the ledger records the change.
+The agent may also re-grade a finding against its own axis's fixed severity mapping: a Correctness reviewer calling a rare edge case a blocker gets it graded as the nit it is, and the ledger records the change.
 
 ## Common questions
 

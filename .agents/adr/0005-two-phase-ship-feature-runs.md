@@ -9,4 +9,4 @@ A `ship-feature` **Run** splits into an attended **Alignment phase** and an unat
 
 ## Consequences
 
-The **Testing grant** lets **Proof** use methods a repo would otherwise ask about first (running the app, browser automation, computer use), for that run only. It never covers production changes, data deletion, or a harness approval prompt.
+The **Testing grant** lets **Proof** use methods a repo would otherwise ask about first (running the app, browser automation, computer use), for that run only. It never covers production changes, data deletion, anything outside the repository, or a harness approval prompt.

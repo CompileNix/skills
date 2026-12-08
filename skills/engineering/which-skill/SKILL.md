@@ -77,10 +77,11 @@ Not feature work, just upkeep.
 
 ## Vocabulary underneath
 
-Two model-invoked references that run *beneath* the other skills, each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
+Model-invoked references that run *beneath* the other skills, each the single source of truth for what it covers. Reach for the first two directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
 - **`/domain-modeling`**: sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
 - **`/codebase-design`** is the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd` and `/improve-codebase-architecture` both speak it.
+- **`/model-map`** says which model and effort run each **role** of delegated work (explore, plan, implement, merge, prove, review, and each review axis), layered from a run's override over the repo's map and your personal map. `/implement-spec`, `/review-loop`, and `/code-review` pull it in; reach for it directly to see which model does what, or to write a map file.
 
 ## Phase boundaries
 

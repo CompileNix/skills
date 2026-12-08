@@ -29,4 +29,4 @@ Test methods proof may use in a run without asking first, even where this repo's
 - run the app or command under test
 - start a local dev server
 
-The grant never covers production changes, data deletion, or harness approval prompts.
+Whatever this list says, the grant stays within the limits the `prove` skill sets for every testing grant.

@@ -50,7 +50,7 @@ Act only on checks and comments newer than the latest push; older ones were hand
 
 - **Verify every finding against the source** before changing code. A bot is often wrong; grade what holds up with the Finding scale (blocker, should, nit).
 - **Fix** blockers and shoulds within the PR's goal, and every CI failure the repository causes, with the smallest change that works; prefer the fix that deletes or narrows code. In a run, record each one in the run's Ledger (id `PR<n>`) and hand it to a fresh `implement`-role fix worker, started with a fresh context window, the way the review loop does.
-- **Prove each fix before pushing it:** call the Skill tool with `prove` on the new commit whenever the fix changes behaviour. A comment-only or doc-only fix needs no new proof. Commit a new test only if it clears the repo's testing bar.
+- **Re-review and prove each fix before pushing it.** A fix that changes behaviour invalidates the review verdict and the proof. When a ledger exists (a run's, or one the caller names), call the Skill tool with `review-loop` on that ledger, its fixed point, and its remaining budget, so the new commits get reviewed; then call the Skill tool with `prove` on the commit it ends on. With no ledger, call `prove` on the new commit. A comment-only or doc-only fix needs neither. Commit a new test only if it clears the repo's testing bar.
 - **Decline** nits and asks outside the goal (tests the testing bar does not call for, guards for edge cases that do not matter, extra integration or compatibility, small performance costs) with a written reason, citing the testing bar for test asks, and list them as follow-ups. Review rounds grow a PR one cheap-looking fix at a time; the PR stays at the size the goal needs.
 - **Tell repository failures from infrastructure flakes.** Read the failing log (`ci_logs`, `gh run view --log-failed`, `glab ci trace <job>`). A failure the code causes is fixed. A flake (a runner lost, a network or registry timeout, a rate limit, a job unrelated to the diff) is re-run once (`ci_rerun`, `gh run rerun --failed`, `glab ci retry <job>`); one that fails the same way again is a gate you cannot pass alone, so a blocker.
 - **A human reviewer's request** gets the same verification. A change request you decline stays open, and only the reviewer can clear it, so it holds the gate: report it rather than wait on it.
@@ -61,7 +61,7 @@ Answer every finding you decline or dispute with a reply on its thread that give
 
 ## Base branch
 
-On every pass, `git fetch` and check whether the PR's base tip is an ancestor of its head. When it is not (the PR is behind) or the forge reports a conflict, rebase the PR's branch onto the base. In a run, a conflicting rebase goes to a fresh `merge`-role subagent. A rebase that resolves a meaningful conflict means proving again, as above. Before the push, make sure no working document (run notes, scratch spec, proof evidence) entered the commits since the base, then push with `git push --force-with-lease`. Force-push only this PR's own branch; any other branch is a blocker question.
+On every pass, `git fetch` and check whether the PR's base tip is an ancestor of its head. When it is not (the PR is behind) or the forge reports a conflict, rebase the PR's branch onto the base. In a run, a conflicting rebase goes to a fresh `merge`-role subagent, started with a fresh context window. Whether the rebase changed behaviour is `prove`'s re-prove rule (call the Skill tool with `prove`). One that did is handled like a fix that changes behaviour: re-review, then prove. One that did not keeps both the proof and the review verdict valid on the rebased head. Before the push, make sure no working document (run notes, scratch spec, proof evidence) entered the commits since the base, then push with `git push --force-with-lease`. Force-push only this PR's own branch; any other branch is a blocker question.
 
 ## Stopping
 
@@ -71,7 +71,8 @@ The **gate** passes when all of this holds on the latest head:
 - review bots have finished, and each of their findings is fixed or answered;
 - no human review still requests changes;
 - the branch is up to date with its base and the forge reports it mergeable;
-- the PR is not a draft, and proof covers the head.
+- the PR is not a draft, and proof covers the head;
+- when a ledger exists, its review verdict passed and covers the head.
 
 Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
 

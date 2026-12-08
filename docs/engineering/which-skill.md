@@ -33,7 +33,7 @@ The skill's leading word is **flow**, a path *through* the skills rather than a 
 - **Long-running goals**, a goal spanning many tasks and hours, where [chief-of-staff](chief-of-staff.md) turns one session into a coordinator that drives the main flow for you and improves the environment as it goes.
 - **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](improve-codebase-architecture.md) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
 - **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run. Three main-flow stages also stand alone on any change: [prove](prove.md) shows it working, [review-loop](review-loop.md) reviews and fixes it until the gate passes, and [babysit-pr](babysit-pr.md) carries its PR through CI and review bots.
-- **A vocabulary layer underneath**, the two references the other skills pull in when the words rather than the process are the problem.
+- **A reference layer underneath**: the two vocabularies the other skills pull in when the words rather than the process are the problem, and [model-map](model-map.md), which says which model runs each kind of delegated work.
 
 ## The phase boundary
 

@@ -68,7 +68,7 @@ Read the frontmatter of every file in [axes/](./axes/) and in the repo's `docs/a
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the [model map](../implement-spec/model-map.md) gives role `review.<axis>`, else `review`, else your own model. Resolve and dispatch per that doc, which also covers effort and what to do when a model is unreachable. A caller that passes an already-resolved map (a run, or `review-loop`) has it used as given.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, else your own model. Call the Skill tool with `model-map` and resolve and dispatch as it says, including effort and what to do when a model is unreachable. A caller that passes an already-resolved map (a run, or `review-loop`) has it used as given.
 
 ### 5. Dispatch the reviewers in parallel
 

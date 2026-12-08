@@ -18,7 +18,7 @@ Type `/implement-spec`, or the [agent](../ai-coding-terms.md#agent) reaches for 
 | One issue at a time, in your own [context window](../ai-coding-terms.md#context-window), [clearing](../ai-coding-terms.md#clearing) between issues | [implement](implement.md) |
 | A change already built, which you only want proved, reviewed, or babysat | [prove](prove.md), [review-loop](review-loop.md), or [babysit-pr](babysit-pr.md) |
 
-Run on its own, it asks once up front for what a `ship-feature` run would have settled already: the graph and build shape, seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word.
+Before the build it holds one settings round, in a `ship-feature` run and on its own alike: the graph and build shape, seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word. Whatever a `ship-feature` run already settled (the spec home, the seams, a preset endpoint) shows up there as settled.
 
 ## Prerequisites
 

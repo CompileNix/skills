@@ -27,7 +27,7 @@ Type `/prove`, or the agent reaches for it automatically when a task fits: you a
 | Failed | Evidence shows it broken | A blocker finding goes back to whoever owns the change; `prove` fixes nothing itself |
 | Unprovable | No available method could observe it | A blocker: no proof means no confidence, so it asks rather than guesses |
 
-Proof is tied to a commit. A fix that changes behaviour, or a rebase that resolves a real conflict, means proving again on the new commit, so the summary always describes what is actually shipped.
+Proof is tied to a commit. A fix that changes behaviour means proving again on the new commit, and so does a rebase that changes behaviour: a non-trivial conflict resolution, or new base commits that touch the change's files. A clean rebase onto unrelated base changes keeps the proof. Either way, the summary describes what is actually shipped.
 
 ## The testing grant
 
@@ -36,7 +36,7 @@ Many repos ask the agent to check before running the app, driving a browser, or 
 ## Common questions
 
 **It wrote a test to prove the fix, then deleted it. Why?**
-A temporary test that fails before and passes after is good proof, but most such tests are not worth keeping. One survives only if it clears the repo's testing bar and sits at a seam you agreed, the same rule [tdd](tdd.md) follows. Its red and green output stays in the evidence folder, and the Verification summary says `Tests kept: none`.
+A temporary test that fails before and passes after is good proof, but most such tests are not worth keeping. One survives only if it clears the repo's testing bar. Its red and green output stays in the evidence folder, and the Verification summary says `Tests kept: none`.
 
 **Where does the evidence go?**
 Outside every worktree, so it can never be committed by accident: in a run, under the run directory; on its own, under the scratch root named in your agent instructions (it asks once if there is none).

@@ -21,4 +21,4 @@ Find bugs, broken callers, and mismatch with intent. Skip style unless it hides 
 
 - **blocker**: the intended case is wrong: the change fails at what it set out to do.
 - **should**: a real bug that callers will hit within the intent, including a caller the change breaks.
-- **nit**: everything else: other paths, rare cases, small performance costs, extra compatibility, and code the intent does not need.
+- **nit**: everything else: other paths, rare cases, small performance costs, extra compatibility, code the intent does not need, and a bare "add a test" that the repo's testing bar does not call for.

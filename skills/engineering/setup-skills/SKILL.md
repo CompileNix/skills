@@ -73,7 +73,7 @@ The layout also records the **spec path**, where a spec whose home is Git is com
 - **Spec home**: scratch (alternatives: git, tracker; tracker only when Section A configured one)
 - **Testing grant**: the test methods exploration showed this repo's changes need (run the app or command, a local dev server, browser automation, computer use, screenshots)
 
-The grant never covers production changes, data deletion, or harness approval prompts; leave those out even if asked, and say why. On **skip**, write nothing: runs then recommend the same endpoint and spec home and a grant derived from each spec.
+Call the Skill tool with `prove` for the limits every grant keeps (its Testing grant section); leave anything beyond them out even if asked, and say why. On **skip**, write nothing: runs then recommend the same endpoint and spec home and a grant derived from each spec.
 
 **Section E: Model map.** Optional. Records which model each role uses in this repo, above the user's personal map at `~/.config/agents/model-map.md`. Recommend **skip** unless the user names a repo-specific need (for example a vision-capable model for `review.visual`). Collect only the roles the user wants to pin, each as `<role>: <model>` with an optional effort; the [model-map.md](./model-map.md) seed lists the roles and the line format.
 

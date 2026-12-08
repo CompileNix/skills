@@ -10,6 +10,7 @@ Every build keeps its working state in one **run directory** under the user's sc
 | Path | Contents | Written by |
 | --- | --- | --- |
 | `run.md` | The run record (below) | The coordinator only |
+| `alignment.md` | A ship-feature run's alignment progress, before `run.md` exists | `ship-feature` |
 | `spec.md` | The working copy of the spec that workers, proof, and review read | `to-spec` in a ship-feature run; otherwise copy the supplied spec here once and leave the original alone |
 | `issues/` | One file per issue of a scratch build | The coordinator |
 | `notes/` | Exploration notes and other worker notes | Subagents |
@@ -22,7 +23,7 @@ Every build keeps its working state in one **run directory** under the user's sc
 
 - **Identity:** the canonical Git common directory, the origin remote, the integration branch, the base SHA (the fixed point for proof and review), the current phase.
 - **Settings as approved:** the Endpoint, the spec home and the spec's location (repo path or issue reference), the Testing grant's method list, the agreed seams, the build shape, the spec's approved content hash.
-- **The resolved Model map:** per role, the model, effort, layer, and route, as [Model map](model-map.md) says.
+- **The resolved Model map:** per role, the model, effort, layer, and route, as the `model-map` skill says.
 - **Domain-doc handoff:** the checkout and paths of the glossary, ADR, and product-doc changes (and a git spec) waiting for the integration branch's first commit, or that commit once it exists.
 - **The approved graph** and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference once published.
 - **Proof:** per proved SHA, the verdict and its evidence folder.

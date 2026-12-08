@@ -1,6 +1,9 @@
-# Model map
+---
+name: model-map
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>) through the layered Model map, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review), when the user asks which model does which work, or when writing a model-map file."
+---
 
-The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Read this doc whenever you resolve the map (a run's alignment, a standalone `code-review` or `review-loop`) or dispatch a subagent for a role.
+The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review` or `review-loop`) or dispatch a subagent for a role.
 
 ## Roles
 

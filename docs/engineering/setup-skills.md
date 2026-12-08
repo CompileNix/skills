@@ -65,7 +65,7 @@ The run defaults and the model map never decide anything on their own. A run's a
 | **Testing grant** | methods proof may use without asking: run the app, a dev server, browser automation, computer use, screenshots | the methods each spec's proof needs |
 | **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>` | your personal map at `~/.config/agents/model-map.md`, then the coordinator's own model |
 
-The grant never covers production changes, data deletion, or harness approval prompts, whatever the file says. The repo map sits between a run's override and your personal map, so it is the place for a repo's own need, such as a vision-capable model reviewing the Visual axis.
+Whatever the file says, the grant keeps the limits [prove](prove.md#the-testing-grant) sets. The repo map sits between a run's override and your personal map, so it is the place for a repo's own need, such as a vision-capable model reviewing the Visual axis.
 
 ## It's working if
 

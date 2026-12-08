@@ -36,7 +36,7 @@ With no spec at all, the Spec axis is skipped and the report says "no spec avail
 
 The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped. It also needs a [model](../ai-coding-terms.md#model) with vision; with none, or if the capture fails, it reports "unavailable" rather than a failure.
 
-Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the session's own model, so no map is needed. A repo or personal map lets you put, say, a vision-capable model on Visual (see [setup-skills](setup-skills.md)).
+Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the session's own model, so no map is needed. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)).
 
 ## The axes
 
