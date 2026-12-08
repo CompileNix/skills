@@ -1,7 +1,6 @@
 ---
 name: grill-with-docs
-description: A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.
-disable-model-invocation: true
+description: "Relentlessly interview the user about a plan or design for a change in this repo until it is settled, recording resolved terms in GLOSSARY.md and hard-to-reverse decisions as ADRs as they land. Use when the user wants to grill, stress-test, or sharpen a design against the codebase before building it, or when a ship-feature run starts with an open design."
 ---
 
 Call the Skill tool twice, for "grilling" and "domain-modeling".
