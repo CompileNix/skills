@@ -40,6 +40,8 @@ With a tracker spec home and issues not yet on the tracker, publish each approve
 
 Create the integration branch from the base and record the base SHA as the fixed point for proof and review. Its first commit holds the domain-doc handoff (glossary entries, ADRs, product docs settled during alignment), plus the spec file at its repo path when the spec home is git (`to-spec` left it uncommitted there). Follow the repo's commit conventions and the commit checks in [Scratch runs](scratch-runs.md). With nothing to hand off and no git spec, the branch starts at the base.
 
+A ship-feature run that starts from code already on a branch records that branch as the integration branch, with its base and no issues to build. Keep both, put the handoff commit (if any) on the branch's tip, and go straight to step 6.
+
 ### 4. Build the frontier
 
 Take the build shape per frontier:
