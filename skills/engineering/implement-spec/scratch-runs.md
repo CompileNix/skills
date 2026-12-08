@@ -1,27 +1,54 @@
 # Scratch runs
 
-## Inputs and record
+Every build keeps its working state in one **run directory** under the user's scratch root, outside every Git worktree, so workers in separate worktrees can read it and nothing in it can be committed by accident.
 
-- For a new run, use the caller’s absolute run directory or create a unique directory under the scratch root named in their agent instructions. If no root is named or supplied, ask once and suggest `/var/tmp/agents/<harness>`. Resolve physical paths and verify the directory is outside Git worktrees before writing. Use a unique run directory even for a repeat of the same feature. If the spec was supplied elsewhere, copy it to `spec.md` once and use that copy for the build and review. Leave the original alone.
-- Use `run.md` as the coordinator’s record. Store the canonical Git common directory, integration branch, base SHA, current phase, approved graph, and any in-flight issue, branch, and candidate SHA. Store each landed issue’s candidate SHA. Record review attempts, their reviewed SHAs and verdicts. Record whether the user requested a PR before dispatch, and record the PR reference once it exists. Only the coordinator updates the record; replace it atomically after each state change. Keep spec and approval decisions in the run directory; report its path so a later session can resume.
-- On resume, verify the Git common directory. If build initialization never finished, complete it from the recorded spec and domain-doc handoff; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded graph, reconciling in-flight work before dispatching again. Record the worker’s issue and branch before dispatch and save its task handle when available. Do not start another worker for an issue while an earlier worker is active or its changes are unreconciled. Run one coordinator per directory.
+## Run directory
 
-## Build and resume
+- For a new run, use the caller's absolute run directory or create a unique one under the scratch root named in the user's agent instructions. If no root is named or supplied, ask once and suggest `/var/tmp/agents/<harness>`. Resolve physical paths and verify the directory is outside every Git worktree before writing. Use a unique directory even for a repeat of the same feature. Run one coordinator per directory.
+- It holds:
 
-- Write one issue per file in `issues/`, with an ID, deliverable, acceptance criteria, blocking IDs, and status. Prefer tracer bullets: narrow end-to-end slices that fit one fresh context window and can be verified independently. Put prefactoring first. For a wide mechanical refactor that cannot land in vertical slices, use expand–contract: introduce the new form, migrate in green batches, then remove the old form after all migrations. If the batches cannot be green independently, make all batches prerequisites of a final integration and verification issue.
-- Present the graph to the user before dispatch and record approval of both the graph and the spec’s content hash. Confirm every dependency refers to an issue, and that there are no cycles. If the spec has changed since approval, pause for reconciliation rather than reusing the old graph or verdict. The issue files describe the work; the run record is the source of truth for progress. An issue is ready when all its blockers have landed. Store exploration notes beside the spec and pass absolute paths to workers.
-- Before a merge, record the candidate SHA as pending. After the merge, verify that the candidate SHA is reachable from the integration tip before recording the issue as landed and updating its issue file. Use ancestry-preserving merges for this check. On resume, use the same ancestry check to reconcile a merge that landed before its status was written. If the candidate did not land, reconcile its branch before retrying. Apply the same pending-merge rule to review fixes.
+| Path | Contents | Written by |
+| --- | --- | --- |
+| `run.md` | The run record (below) | The coordinator only |
+| `spec.md` | The working copy of the spec that workers, proof, and review read | `to-spec` in a ship-feature run; otherwise copy the supplied spec here once and leave the original alone |
+| `issues/` | One file per issue of a scratch build | The coordinator |
+| `notes/` | Exploration notes and other worker notes | Subagents |
+| `ledger.md` | The review loop's ledger, Proof findings included | `review-loop`, and the coordinator for Proof findings |
+| `proof/<short SHA>/` | Proof evidence and `verification.md`, one folder per proved commit | `prove` |
+
+## Run record
+
+`run.md` is the source of truth for the run's progress. Only the coordinator updates it, replacing it atomically after each state change. It stores:
+
+- **Identity:** the canonical Git common directory, the origin remote, the integration branch, the base SHA (the fixed point for proof and review), the current phase.
+- **Settings as approved:** the Endpoint, the spec home and the spec's location (repo path or issue reference), the Testing grant's method list, the agreed seams, the build shape, the spec's approved content hash.
+- **The resolved Model map:** per role, the model, effort, layer, and route, as [Model map](model-map.md) says.
+- **Domain-doc handoff:** the checkout and paths of the glossary, ADR, and product-doc changes (and a git spec) waiting for the integration branch's first commit, or that commit once it exists.
+- **The approved graph** and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference once published.
+- **Proof:** per proved SHA, the verdict and its evidence folder.
+- **Review:** the ledger path, and the review loop's verdict with the SHA it covers.
+- **PR:** its reference, head SHA, and state (draft, ready, merged), and whether a watch is on.
+
+Report the run directory's path, so a later session can resume it.
+
+## Resume
+
+Verify the Git common directory. If initialization never finished, complete it from the recorded spec and domain-doc handoff; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded approvals, settings, and resolved map; a recorded route that no longer works is a blocker. Reuse the recorded graph, reconciling in-flight work before dispatching again: never start another worker for an issue while an earlier one is active or its changes are unreconciled. Reuse a proof or review verdict only for the SHA it covers. An existing ledger resumes the review loop with its budget, and an existing PR is updated and babysat rather than filed again.
+
+## Task graph
+
+- Write one issue per file in `issues/`, with an ID, deliverable, acceptance criteria, blocking IDs, and status. Prefer tracer bullets: narrow end-to-end slices that fit one fresh context window and can be verified independently. Put prefactoring first. For a wide mechanical refactor that cannot land in vertical slices, use expand-contract: introduce the new form, migrate in green batches, then remove the old form after all migrations. If the batches cannot be green independently, make all batches prerequisites of a final integration and verification issue.
+- Confirm every dependency refers to an issue and there are no cycles. An issue is ready when all its blockers have landed. The issue files describe the work; the run record says what landed.
+- If the spec changes after approval, pause for reconciliation rather than reusing the old graph or verdicts. A git-home spec is updated on the integration branch, and the recorded hash changes only with the user's approval.
+
+## Landing
+
+- **Solo:** after the worker reports, verify its commits are reachable from the integration tip, then record the issue as landed with the tip as its candidate SHA.
+- **Parallel:** before a merge, record the candidate SHA as pending. After the merge, verify the candidate is reachable from the integration tip before recording the issue as landed and updating its issue file. Use ancestry-preserving merges so this check works. On resume, the same check reconciles a merge that landed before its status was written. If the candidate did not land, reconcile its branch before retrying.
+- Fixes from the review loop and from babysitting land under the same rules.
 
 ## Keep working documents out of Git
 
-Keep the spec, issue files, notes, handoffs, and review reports outside every worktree. Glossary entries, ADRs, and product documentation required by the feature belong with the code. No repository ignore change is needed.
+The run directory's contents (spec working copy, issue files, notes, ledger, proof evidence, handoffs) stay outside every worktree. Glossary entries, ADRs, product documentation the feature needs, and a git-home spec at its repo path belong with the code. No repository ignore change is needed.
 
-Give commit and merge workers this rule. Before each commit, inspect the staged paths and content for working documents. Before integrating candidate work, inspect paths and diffs across **each incoming commit**, including files later deleted. Repeat that history check against the recorded base before any push or PR update that pushes code. If a working document entered a commit, stop publication and report the offending commit; removing it in a later commit does not clear the check. Preserve unrelated changes and never publish local paths in commit messages, PR bodies, or review comments.
-
-## Review and publication
-
-Use the recorded base SHA and `spec.md` for every review. Record the SHA and attempt before invoking the review, and save its report under `reviews/`. A review passes when the Spec and Standards reports are present for that SHA, there are no Spec findings or hard Standards violations, and the integration tip still matches the reviewed SHA. Smells and Visual findings are advisory. Report a missing or skipped required axis as incomplete, never as a pass.
-
-If blocked, hand the findings to a fresh fix worker and land the fixes before reviewing again. Use at most three attempts for the run, including across resumes. Reuse a completed verdict for an unchanged SHA; an interrupted attempt is incomplete. If a fix cannot land, or the cap is reached without a passing verdict on the current tip, report the remaining findings and keep any requested PR in draft. A changed tip invalidates a prior passing verdict.
-
-Only publish a PR if the recorded user request authorizes one. After the history check, push the exact checked commit without force. Find or create the PR as a draft, reusing an existing draft for the same source and target on resume. Before marking it ready, verify that the forge reports the passing SHA as its current head. Use a head-conditional update if the forge supports it; otherwise verify immediately before and after the update and restore draft status if the head changed. If review is blocked or incomplete, keep the requested PR in draft. Call the Skill tool with `pr` to write the body. Summarize the spec and evidence inline; there is no scratch issue or spec to close. If there are no changes against the base, report that outcome without creating a PR or claiming a review passed.
+Give every worker that commits or merges this rule: before each commit, inspect the staged paths and content for working documents. Before integrating candidate work, inspect paths and diffs across **each incoming commit**, including files later deleted. Repeat that history check against the recorded base before any push, rebase push, or PR update. If a working document entered a commit, stop publication and report the offending commit; removing it in a later commit does not clear the check. Preserve unrelated changes, and never publish local paths in commit messages, PR bodies, or review comments.
