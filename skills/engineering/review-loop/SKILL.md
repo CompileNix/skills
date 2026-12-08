@@ -83,7 +83,7 @@ Fix only these findings on <branch> in <repo>, then commit. Do not push or start
 Findings: <id, severity, file:line, claim, suggested fix> per line. Intent: <intent>.
 Make the smallest fix for the case that happened; prefer deleting or narrowing code over a new lock, cache, helper, option, or guard.
 Verify each fix (a repro, a throwaway test, or a runtime check) and delete throwaway tests after.
-Commit a permanent test only if it clears the repo's testing bar and sits at an agreed seam; never for a nit.
+Keep a test only under the keep rule of the prove skill (call the Skill tool with prove); never for a nit.
 Run the repo's checks. Follow its commit conventions. Report per id: fixed in <sha> with the evidence, or cannot fix and why.
 ```
 
