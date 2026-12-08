@@ -1,10 +1,10 @@
 ---
-name: idea-to-ship
+name: ship-feature
 description: "Take one idea from grilling to a reviewed integration branch, with working documents kept in external scratch."
 disable-model-invocation: true
 ---
 
-# Idea to ship
+# Ship feature
 
 Run `grill-with-docs → to-spec → implement-spec → code-review` for one feature. Keep the spec, issues, notes, and review in one run directory outside Git worktrees. The feature’s code, tests, glossary, ADRs, and product documentation belong on the integration branch.
 

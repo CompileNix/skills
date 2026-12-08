@@ -16,7 +16,7 @@ A **flow** is a path through the skills. Most paths run along one **main flow**,
 
 The route most work travels. You have an idea and want it built.
 
-For one multi-session feature with working documents kept local, use **`/idea-to-ship`**. It runs `grill-with-docs → to-spec → implement-spec → code-review` from one command and needs no issue tracker. To drive the same scratch stages yourself, give `/to-spec` an explicit output path and pass that spec file to `/implement-spec` without an issue list. Use the tracker path below when you want to publish and work existing issues. For a small change, keep the short path below.
+For one multi-session feature with working documents kept local, use **`/ship-feature`**. It runs `grill-with-docs → to-spec → implement-spec → code-review` from one command and needs no issue tracker. To drive the same scratch stages yourself, give `/to-spec` an explicit output path and pass that spec file to `/implement-spec` without an issue list. Use the tracker path below when you want to publish and work existing issues. For a small change, keep the short path below.
 
 1. **`/grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. (No working directory? Use `/grill-me` instead, covered under Standalone. Both run the same `/grilling` primitive; `grill-with-docs` is the one that leaves a paper trail, which makes it the better of the two whenever a repo is there to leave it in.)
 2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype, bridged by **`/handoff`** in both directions (a prototype lives in its own directory, which is exactly what `/handoff` is for; see Phase boundaries):
@@ -104,4 +104,4 @@ Off the main flow entirely.
 
 ## Precondition
 
-**`/setup-skills`**: run before a tracker-based flow to configure the issue tracker, triage labels, and doc layout. Custom issue trackers also work. The explicit file path through `/idea-to-ship`, `/to-spec`, and `/implement-spec` needs no tracker setup.
+**`/setup-skills`**: run before a tracker-based flow to configure the issue tracker, triage labels, and doc layout. Custom issue trackers also work. The explicit file path through `/ship-feature`, `/to-spec`, and `/implement-spec` needs no tracker setup.

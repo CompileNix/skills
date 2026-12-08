@@ -1,16 +1,16 @@
-# idea-to-ship
+# ship-feature
 
 ## What it does
 
-`idea-to-ship` takes one feature from design questions to a reviewed integration branch. The [spec](../ai-coding-terms.md#spec), [issues](../ai-coding-terms.md#issue), notes, and review stay in a run directory outside the repository. Glossary entries, ADRs, and product documentation can ship with the code.
+`ship-feature` takes one feature from design questions to a reviewed integration branch. The [spec](../ai-coding-terms.md#spec), [issues](../ai-coding-terms.md#issue), notes, and review stay in a run directory outside the repository. Glossary entries, ADRs, and product documentation can ship with the code.
 
 ## When to reach for it
 
-You invoke this by typing `/idea-to-ship`, and the [agent](../ai-coding-terms.md#agent) won't reach for it on its own.
+You invoke this by typing `/ship-feature`, and the [agent](../ai-coding-terms.md#agent) won't reach for it on its own.
 
 | Your situation | Reach for |
 | --- | --- |
-| One feature that needs a spec and a multi-session build | `/idea-to-ship` |
+| One feature that needs a spec and a multi-session build | `/ship-feature` |
 | You want the spec and issues shared on the tracker | [to-spec](to-spec.md) and [to-issue](to-issue.md) |
 | A small change you can build in one [context window](../ai-coding-terms.md#context-window) | [implement](implement.md) |
 | A long-running goal spanning several features | [chief-of-staff](chief-of-staff.md) |
@@ -21,7 +21,7 @@ Use a Git repository and a [harness](../ai-coding-terms.md#harness) that can giv
 
 ## The run
 
-You answer the design questions, confirm the [test seams](tdd.md#the-loop-and-the-seam-it-runs-at), and approve the issue graph before the build. If interrupted after writing the spec, pass the run directory back to `/idea-to-ship` to continue. Preserve the integration branch and the run directory until you no longer need to resume.
+You answer the design questions, confirm the [test seams](tdd.md#the-loop-and-the-seam-it-runs-at), and approve the issue graph before the build. If interrupted after writing the spec, pass the run directory back to `/ship-feature` to continue. Preserve the integration branch and the run directory until you no longer need to resume.
 
 ## It's working if
 
@@ -31,4 +31,4 @@ You answer the design questions, confirm the [test seams](tdd.md#the-loop-and-th
 
 ## Where it fits
 
-`idea-to-ship` is the one-command entry for a scratch build. [grill-with-docs](grill-with-docs.md) settles the design and [implement-spec](implement-spec.md) builds and reviews it. [which-skill](which-skill.md) maps the routes for scratch, tracker-based, and small changes.
+`ship-feature` is the one-command entry for a scratch build. [grill-with-docs](grill-with-docs.md) settles the design and [implement-spec](implement-spec.md) builds and reviews it. [which-skill](which-skill.md) maps the routes for scratch, tracker-based, and small changes.
