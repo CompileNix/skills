@@ -17,8 +17,8 @@ The route most work travels. You have an idea and want it built.
 
 **One command: `/ship-feature`.** Ask the agent to ship the feature ("ship this feature", "ship it") and it takes it to an **endpoint** in one **run** of two phases:
 
-- **Alignment** (attended): `/grill-with-docs` settles the design (a design already settled in the conversation is confirmed as a summary instead), `/to-spec` writes the spec in its **spec home** (scratch, Git, or the tracker), the test seams are confirmed, and one settings round approves the task graph with the endpoint, the **testing grant**, and the **model map**, each shown with its per-repo default.
-- **Build** (unattended): `/implement-spec` builds the graph, then runs `/prove → /review-loop → /pr → /babysit-pr` to the endpoint, asking only for a blocker it cannot resolve.
+- **Alignment** (attended): one settings round first approves the endpoint, the **spec home** (scratch, Git, or the tracker), and the **model map**, each shown with its per-repo default. An explorer then surveys the code the feature touches, `/grill-with-docs` settles the design (a design already settled in the conversation is confirmed as a summary instead), with fact-finding and `/research` saved as notes in the run, and `/to-spec` writes the spec and confirms the test seams. Last, the **testing grant** is asked from the finished spec.
+- **Build** (unattended): `/implement-spec` plans the task graph from the spec and the notes, posting it as a note, builds it, then runs `/prove → /review-loop → /pr → /babysit-pr` to the endpoint, asking only for a blocker it cannot resolve.
 
 The endpoint is a reviewed branch, a ready PR (never merged), or a merged PR. "full stop" presets the ready PR and "full send" the merged PR. Code already on a branch for the feature starts the build at proof. It needs no issue tracker unless the spec home is the tracker.
 

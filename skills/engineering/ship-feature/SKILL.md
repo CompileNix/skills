@@ -1,6 +1,6 @@
 ---
 name: ship-feature
-description: "Ship one feature end to end in a two-phase run: an attended alignment phase (design, spec, seams, task graph, run settings) then an unattended build to the chosen endpoint (reviewed branch, ready PR, merged PR). Use only on an explicit request to ship a feature end to end (\"ship this feature\", \"ship it\"), when the user says \"full stop\" (even as a closing \"Full stop.\") or \"full send\", or hands back a ship-feature run directory to resume."
+description: "Ship one feature end to end in a two-phase run: an attended alignment phase (run settings, a survey of the code, design, spec, seams, testing grant) then an unattended build to the chosen endpoint (reviewed branch, ready PR, merged PR). Use only on an explicit request to ship a feature end to end (\"ship this feature\", \"ship it\"), when the user says \"full stop\" (even as a closing \"Full stop.\") or \"full send\", or hands back a ship-feature run directory to resume."
 ---
 
 # Ship feature
@@ -21,37 +21,71 @@ A preset settles the Endpoint question and nothing else: the rest of alignment r
 
 ## Alignment phase
 
-### 1. Find the start
+### 1. Open the run
 
 Work out where the feature stands, from the conversation and the repository:
 
 | The work is | Start |
 | --- | --- |
-| A design still open | **Grill**: call the Skill tool with `grill-with-docs` and settle it |
-| A design already settled in this conversation | **Summary**: present the problem, the solution, the key decisions, and what is out of scope, and have the user confirm or correct it |
-| Code already on a branch for this feature | **Proof start**: confirm the change's intent with the user; the build starts at proof on that branch |
+| A design still open | **Grill** |
+| A design already settled in this conversation | **Summary** |
+| Code already on a branch for this feature | **Proof start**: the build starts at proof on that branch |
 
-Open with one question that names the start you detected, and the preset if any, and confirms the user wants a run; a no ends this skill. Work in an isolated worktree when the current checkout holds unrelated changes. Note every glossary, ADR, and product-doc edit the design produces: those form the **domain-doc handoff** for the integration branch's first commit.
+Ask one question on its own, before anything else: it names the start you detected, and the preset if any, and confirms the user wants a run. A no ends this skill.
 
-### 2. Open the run directory
+Create a new, unique run directory under the scratch root named in the user's agent instructions (none named: ask once and suggest `/var/tmp/agents/<harness>`), and verify it sits outside every Git worktree. Work in an isolated worktree when the current checkout holds unrelated changes.
 
-Create a new, unique run directory under the scratch root named in the user's agent instructions (none named: ask once and suggest `/var/tmp/agents/<harness>`), and verify it sits outside every Git worktree. Until `implement-spec` opens the run record in step 4, keep alignment's progress in `<run directory>/alignment.md`: the repository's Git common directory, the preset, the start, the domain-doc handoff, and each later step once done, so an interrupted alignment resumes where it stopped.
+Until `implement-spec` opens the run record, keep alignment's progress in `<run directory>/alignment.md`: the repository's Git common directory, the preset, the start, the **domain-doc handoff** (every glossary, ADR, and product-doc edit the design produces, for the integration branch's first commit), and each later step once done, so an interrupted alignment resumes where it stopped.
 
-### 3. Write the spec
+### 2. Settle the run settings
 
-Settle the **spec home** first, as one question with its recommended answer: the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch. Then call the Skill tool with `to-spec`, naming this run, the home, and the run directory; it writes `<run directory>/spec.md` as the working copy, and confirms the test seams with the user. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
+Hold one settings round in the grilling format, numbered, each setting with its recommended answer so the user can accept in a word or change one. Show every setting, defaults included; nothing is silently assumed:
+
+1. **Endpoint**: reviewed branch, ready PR, or merged. A preset shows it as settled rather than asking.
+2. **Spec home**: scratch, git, or tracker. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch.
+3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Show each role with its resolved model, effort, and layer, and flag every unreachable role with how to resolve it. Any change the user makes becomes the run override.
+
+Take the Endpoint default from `docs/agents/run-defaults.md`; without it, recommend ready PR. A correction is applied and the round shown again. Done when the user has approved every setting; record them in `alignment.md`, with the resolved map and each role's route.
+
+### 3. Survey the area
+
+Dispatch one fresh `explore`-role subagent, on the model and route the resolved map gives that role, to survey the area of the repository the feature touches (on a proof start, the area the branch's diff touches): the modules involved, their conventions and seams, and the glossary terms and ADRs in play. It saves its findings as notes under `<run directory>/notes/` and adds one line per note to `notes/index.md`: the question the note answers, then the file.
+
+Wait for the survey before the first grilling question or summary. Record the notes in `alignment.md`.
+
+### 4. Settle the design
+
+| Start | Do |
+| --- | --- |
+| **Grill** | Call the Skill tool with `grill-with-docs`, naming the `explore` role (with its resolved model) and `<run directory>/notes/` as the notes directory for fact-finding |
+| **Summary** | Present the problem, the solution, the key decisions, and what is out of scope, and have the user confirm or correct it |
+| **Proof start** | Confirm the change's intent with the user |
+
+When a question needs primary-source facts (an external API, a specification, a library's behaviour), call the Skill tool with `research` in the background, naming the `explore` role and `<run directory>/notes/` as the note's location, and carry on with the questions that do not wait on it.
+
+Findings that matter beyond the run go into the spec, the glossary, or an ADR; the notes themselves stay in the run directory. Done when the user confirms the shared understanding.
+
+### 5. Write the spec
+
+Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, and confirms the test seams with the user. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
 
 Record the spec's location, the approved seams, and the spec's content hash in `alignment.md`.
 
-### 4. Approve the plan, then build
+### 6. Grant the testing methods
 
-Call the Skill tool with `implement-spec`, passing the run directory and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset Endpoint if any, the spec home and location, the approved seams, the spec's content hash, and the domain-doc handoff. It opens the run record from them, has the task graph and build shape planned, and holds the settings round in which the user approves the graph and every run setting together. That approval ends the Alignment phase.
+Ask for the **Testing grant** once, from the finished spec, as one question in the grilling format. Call the Skill tool with `prove` for its Testing grant section first, and propose the grant within the limits every grant keeps. Recommend the `Testing grant` in `docs/agents/run-defaults.md`, else exactly the methods the spec's proof needs; either way, name the methods the spec's proof needs, so a default that lacks one shows. Record the approved method list in `alignment.md`.
 
-From there `implement-spec` owns the run to the Endpoint: it builds, proves, runs the review loop, publishes, babysits, and writes the final report. The user hears from the run only through a blocker question, as `implement-spec` says.
+### 7. Hand over to the build
+
+Before handing over, check that nothing left in the spec, the notes, or the conversation needs the user's decision; settle any such question with them now.
+
+Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant, the resolved Model map with any run override and each role's route, and the domain-doc handoff. Every setting is handed over, so `implement-spec` asks nothing again. The handover ends the Alignment phase.
+
+From there `implement-spec` owns the run to the Endpoint: it plans the task graph, builds, proves, runs the review loop, publishes, babysits, and writes the final report. The user hears from the run only through a note or a blocker question, as `implement-spec` says.
 
 ## Resume
 
 When the user hands back a run directory, verify it belongs to this repository, then continue from where it stopped:
 
-- **A run record (`run.md`) exists:** call the Skill tool with `implement-spec`, passing the run directory. It resumes from its record, in the settings round or the build, with the recorded approvals, settings, and resolved Model map.
-- **Only `alignment.md`:** continue from the first alignment step it does not show as done. A spec that was never completed needs the design confirmed with the user before it is written.
+- **A run record (`run.md`) exists:** call the Skill tool with `implement-spec`, passing the run directory. It resumes from its record with the recorded settings and resolved Model map.
+- **Only `alignment.md`:** continue from the first alignment step it does not show as done, reusing every setting, note, and approval it records. Check each recorded role's route again; an unreachable one goes back to the user as in the settings round. A spec that was never completed needs the design confirmed with the user before it is written.

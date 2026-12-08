@@ -73,7 +73,7 @@ Whatever the file says, the grant keeps the limits [prove](prove.md#the-testing-
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-issue` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
-- A `ship-feature` run's settings round shows your repo defaults as its recommended answers.
+- A `ship-feature` run's alignment shows your repo defaults as its recommended answers: the endpoint and spec home in its opening settings round, the testing grant once the spec is written.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 
 ## Where it fits

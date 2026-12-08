@@ -20,7 +20,7 @@ Where a run's spec lives:
 
 - **scratch**: the run directory, outside the repo.
 - **git**: committed on the integration branch at the spec path in `docs/agents/domain.md`.
-- **tracker**: published with its issues to the issue tracker in `docs/agents/issue-tracker.md`.
+- **tracker**: the spec alone, published to the issue tracker in `docs/agents/issue-tracker.md`; the build's issues stay in the run directory.
 
 ## Testing grant
 
