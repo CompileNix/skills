@@ -33,9 +33,9 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | Frontier | Shape |
 | --- | --- |
 | One issue, nothing else running | **Solo**: one fresh implementer builds it directly on the integration branch, no merge |
-| Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the orchestrator merges clean results itself and hands only a conflicting merge to a merge subagent |
+| Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
-Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the orchestrator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
 ## After the last issue lands
 
@@ -59,7 +59,7 @@ On GitHub, an issue's blocked-by count drops only when its blocker closes, which
 
 **An issue's key test was skipped inside its worktree, and it reported green.**
 
-A worktree holds only what Git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For an issue whose verification depends on untracked material, tell the orchestrator to run it in the main checkout instead.
+A worktree holds only what Git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For an issue whose verification depends on untracked material, tell the coordinator to run it in the main checkout instead.
 
 **Why did it stop with a draft PR?**
 

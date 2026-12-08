@@ -57,10 +57,11 @@ Mocks are for system boundaries only: external APIs, time, randomness, sometimes
 
 ## Where it fits
 
-`tdd` runs inside the build step of the main chain; it is not a step of its own:
+`tdd` runs inside the build step of the main chain (`implement`, or the implementers `implement-spec` dispatches); it is not a step of its own:
 
 ```txt
-grill-with-docs → to-spec → to-issue → implement → code-review → retro
+ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
 [to-spec](to-spec.md) agrees the test seams up front, [implement](implement.md) drives `tdd` per issue, and [code-review](code-review.md) checks afterwards that only the agreed seams were used, and owns the refactoring `tdd` no longer does. Its other neighbour is [codebase-design](codebase-design.md), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [which-skill](which-skill.md) routes you.

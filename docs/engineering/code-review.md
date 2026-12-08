@@ -91,9 +91,9 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 ## Where it fits
 
-`code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-issue → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
+`code-review` is the review pass inside the build chain's review step: [review-loop](review-loop.md) runs it each round, and [implement](implement.md) and [implement-spec](implement-spec.md) both close out through that loop. It also stands alone on any branch or PR you point it at, for one read-only verdict.
 
-- [review-loop](review-loop.md) runs it round after round, fixing agreed findings in between, and [implement](implement.md) and [implement-spec](implement-spec.md) close out a build with a review of the work.
+- [review-loop](review-loop.md) runs it round after round, fixing agreed findings in between.
 - [prove](prove.md) is its counterpart: proof shows the change working, review reads whether it is right.
 - [retro](retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check, the `CODING_STANDARDS.md` rule, or the repo axis that catches it next time.
 - [pr](pr.md) writes the pull request body once the reviewed work goes up.

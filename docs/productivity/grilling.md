@@ -8,7 +8,7 @@ It does not ask one question at a time, and it does not ask everything at once. 
 
 ## When to reach for it
 
-Type `/grilling`, or the [agent](../ai-coding-terms.md#agent) reaches for it on its own when a task fits. It is the only [skill](../ai-coding-terms.md#skill) in the grilling family that is model-invoked, so you rarely type it. Usually a skill you *did* type runs it for you.
+Type `/grilling`, or the [agent](../ai-coding-terms.md#agent) reaches for it on its own when a task fits. You rarely type it: usually another [skill](../ai-coding-terms.md#skill) runs it for you, such as `grill-me`, `grill-with-docs`, or `triage`.
 
 Typing `/grilling` directly gets you the plain interview and nothing else. Where you want something more than that:
 
@@ -64,4 +64,4 @@ No, and a cap is out of scope on purpose. Some plans need three questions and so
 
 ## Where it fits
 
-`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](grill-me.md) and [grill-with-docs](../engineering/grill-with-docs.md) are its two user-invoked front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](../engineering/to-spec.md). [wayfinder](../engineering/wayfinder.md) runs it to resolve decision issues, [triage](../engineering/triage.md) to grill a vague report into a workable one, and [improve-codebase-architecture](../engineering/improve-codebase-architecture.md) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [which-skill](../engineering/which-skill.md) routes you.
+`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](grill-me.md) and [grill-with-docs](../engineering/grill-with-docs.md) are its two named front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](../engineering/to-spec.md), whether you drive it by hand or a [ship-feature](../engineering/ship-feature.md) run opens with it. [wayfinder](../engineering/wayfinder.md) runs it to resolve decision issues, [triage](../engineering/triage.md) to grill a vague report into a workable one, and [improve-codebase-architecture](../engineering/improve-codebase-architecture.md) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [which-skill](../engineering/which-skill.md) routes you.

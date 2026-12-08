@@ -15,7 +15,7 @@ git config core.hooksPath .githooks
 
 ## Reference
 
-These split on one axis: who can invoke them. **User-invoked** skills are reachable only when you type them (e.g. `/grill-me`); their job is to orchestrate. **Model-invoked** skills can be invoked by you _or_ reached for automatically by the agent when the task fits; they hold the reusable discipline. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one. The one exception is an **orchestrator**, which may follow a sibling user-invoked skill as a procedure; see [`.agents/invocation.md`](./.agents/invocation.md#orchestrators).
+These split on one axis: who can invoke them. **User-invoked** skills are reachable only when you type them (e.g. `/grill-me`), for moments only you can judge. **Model-invoked** skills can be invoked by you _or_ reached for automatically by the agent when the task fits, so they also compose: `ship-feature` runs a whole feature by calling each stage's skill in turn. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one. The one exception is a user-invoked **orchestrator** (`chief-of-staff`), which may follow a sibling skill as a procedure; see [`.agents/invocation.md`](./.agents/invocation.md#orchestrators).
 
 ### Engineering
 
@@ -23,7 +23,6 @@ Skills for daily code work.
 
 **User-invoked**
 
-- **[which-skill](./skills/engineering/which-skill/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[to-issue](./skills/engineering/to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
@@ -33,6 +32,7 @@ Skills for daily code work.
 
 **Model-invoked**
 
+- **[which-skill](./skills/engineering/which-skill/SKILL.md)**: Ask which skill or flow fits your situation. A router over every skill in this repo and the flows through them.
 - **[setup-skills](./skills/engineering/setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout and spec path, optional run defaults and model map). Run once per repo before using the other engineering skills.
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the conversation into a spec in its spec home: scratch, a Git path from the domain doc layout, or the configured issue tracker.

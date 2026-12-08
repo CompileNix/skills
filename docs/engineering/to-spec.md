@@ -78,10 +78,11 @@ A tracker issue may not return a very large spec in full, and outside a run the 
 
 ## Where it fits
 
-`to-spec` is a step in the main build chain, but only on the multi-session branch of it:
+`to-spec` is a step in the main build chain, on its multi-session branch and in every `ship-feature` run:
 
 ```txt
-grill-with-docs → to-spec → to-issue → implement → code-review → retro
+ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
 Upstream, [grill-with-docs](grill-with-docs.md) makes the decisions this skill records, and a finished [wayfinder](wayfinder.md) map joins the chain here. Downstream, [to-issue](to-issue.md) splits a tracker spec, or [implement-spec](implement-spec.md) builds from a scratch or Git spec, which is how [ship-feature](ship-feature.md) uses it in its alignment phase. [which-skill](which-skill.md) routes you.
