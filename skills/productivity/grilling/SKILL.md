@@ -34,4 +34,6 @@ Each round the user answers reshapes the tree: settled decisions push the fronti
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
+Your caller may name a **role** and a **notes directory** for that fact-finding (a `ship-feature` run names the `explore` role and its run's `notes/`); use each only when named. With a role, dispatch every fact-finding sub-agent on that role's model, resolved by calling the Skill tool with `model-map`. With a notes directory, read its `index.md` first and reuse any note that already answers the question; otherwise have the sub-agent save its findings as a note there and add one line to `index.md`: the question the note answers, then the file.
+
 The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
