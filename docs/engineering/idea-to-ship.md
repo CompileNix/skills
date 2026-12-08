@@ -21,7 +21,7 @@ Use a Git repository and a [harness](../ai-coding-terms.md#harness) that can giv
 
 ## The run
 
-You answer the design questions, confirm the test [seams](../ai-coding-terms.md#seam), and approve the issue graph before the build. If interrupted after writing the spec, pass the run directory back to `/idea-to-ship` to continue. Preserve the integration branch and the run directory until you no longer need to resume.
+You answer the design questions, confirm the [test seams](tdd.md#the-loop-and-the-seam-it-runs-at), and approve the issue graph before the build. If interrupted after writing the spec, pass the run directory back to `/idea-to-ship` to continue. Preserve the integration branch and the run directory until you no longer need to resume.
 
 ## It's working if
 

@@ -13,7 +13,7 @@ This user-invoked orchestrator reads the sibling skills below as procedures. Res
 ## Start a run
 
 1. Follow `../grill-with-docs/SKILL.md` to settle the idea. Use an isolated worktree if the current checkout contains unrelated changes. Keep track of the glossary and ADR edits made for this feature so they can be committed on the integration branch before implementers start.
-2. Allocate a unique absolute run directory outside every worktree using [Scratch runs](../implement-spec/scratch-runs.md). Follow `../to-spec/SKILL.md` in file mode, supplying `<run directory>/spec.md`. Wait for the user’s seam confirmation. Record the approved seams and the domain-doc handoff (the checkout and paths, or a commit containing just those changes).
+2. Allocate a unique absolute run directory outside every worktree using [Scratch runs](../implement-spec/scratch-runs.md). Record the repository identity, domain-doc handoff (the checkout and paths, or a commit containing just those changes), and whether the user requested a PR. Follow `../to-spec/SKILL.md` in file mode, supplying `<run directory>/spec.md`. Wait for the user’s seam confirmation and record the approved seams.
 3. Follow `../implement-spec/SKILL.md` in scratch mode with the run directory, spec, and domain-doc handoff. It owns graph approval, dispatch, review, and PR closeout. Carry through the user’s request for a PR if they made one.
 
 ## Resume
