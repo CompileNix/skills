@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse the commit when a repo rule fails; see .agents/check-skills.py for the checks.
+# Git runs hooks from the top of the work tree.
+exec python3 .agents/check-skills.py

@@ -7,7 +7,7 @@ Agent skills for everyday engineering and workflow, each a small folder under [`
 
 ## Commit messages
 
-New commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). The Python hook at [`.githooks/commit-msg`](./.githooks/commit-msg) enforces this and lists the allowed types. Turn it on once per clone:
+New commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). The Python hook at [`.githooks/commit-msg`](./.githooks/commit-msg) enforces this and lists the allowed types. A second hook, [`.githooks/pre-commit`](./.githooks/pre-commit), runs the repo-rule checker [`.agents/check-skills.py`](./.agents/check-skills.py) before each commit. Turn both on once per clone:
 
 ```bash
 git config core.hooksPath .githooks
