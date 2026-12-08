@@ -57,7 +57,7 @@ Wait for the survey before the first grilling question or summary. Record the no
 
 | Start | Do |
 | --- | --- |
-| **Grill** | Call the Skill tool with `grill-with-docs`, naming the `explore` role (with its resolved model) and `<run directory>/notes/` as the notes directory for fact-finding |
+| **Grill** | Call the Skill tool with `grill-with-docs`, naming the `explore` role (with its resolved model and route) and `<run directory>/notes/` as the notes directory for fact-finding |
 | **Summary** | Present the problem, the solution, the key decisions, and what is out of scope, and have the user confirm or correct it |
 | **Proof start** | Confirm the change's intent with the user |
 
