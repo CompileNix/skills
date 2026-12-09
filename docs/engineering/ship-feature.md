@@ -41,10 +41,12 @@ Alignment asks you for each thing at the point the run first needs it:
 
 | You are asked for | When, and why then |
 | --- | --- |
-| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), and which [model](../ai-coding-terms.md#model) does each kind of work ([model-map](model-map.md)) | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
+| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), and which [model](../ai-coding-terms.md#model) does each kind of work ([model-map](model-map.md)); when a role is unmapped, the same round also offers to save the models you approve as your personal map or the repo map | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
 | The testing grant: the test methods proof may use without asking, for this run only, within the limits [prove](prove.md#the-testing-grant) sets | Last, once [to-spec](to-spec.md) has written the spec, because only the finished spec says what proof needs |
 
 The defaults come from your repo's run defaults, or from ready PR, scratch, and a grant of exactly what the spec's proof needs.
+
+A personal map answer is written at once. A repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
 
 ## Notes the build reuses
 
@@ -58,6 +60,7 @@ Slicing the work into a task graph is the build's job, because once the spec, it
 - After you approve the testing grant, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
 - A ready-PR run ends with the PR open and unmerged, and a report naming its head, how it was proved, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the notes with their index, a proof folder for the final commit, and a review ledger; none of it is committed.
+- With no map files, the settings round carries an item offering to save the models, and a repo map answer shows up as a separate map-only commit in the PR.
 - Handing the run directory back to `/ship-feature` after an interruption continues where it stopped, on the same settings and models.
 
 ## Where it fits

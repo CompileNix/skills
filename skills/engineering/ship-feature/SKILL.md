@@ -44,8 +44,9 @@ Hold one settings round in the grilling format, numbered, each setting with its 
 1. **Endpoint**: reviewed branch, ready PR, or merged. A preset shows it as settled rather than asking.
 2. **Spec home**: scratch, git, or tracker. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch.
 3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Show each role with its resolved model, effort, and layer, and flag every unreachable role with how to resolve it. Any change the user makes becomes the run override.
+4. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 3.
 
-Take the Endpoint default from `docs/agents/run-defaults.md`; without it, recommend ready PR. A correction is applied and the round shown again. Done when the user has approved every setting; record them in `alignment.md`, with the resolved map and each role's route.
+Take the Endpoint default from `docs/agents/run-defaults.md`; without it, recommend ready PR. A correction is applied and the round shown again. Done when the user has approved every setting; record them in `alignment.md`, with the resolved map and each role's route, and the persistence decision. Only an approved **Repo map** is a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit. A **Personal map** answer is written at once and a skip stores nothing, so neither leaves a request.
 
 ### 3. Survey the area
 
@@ -79,7 +80,7 @@ Ask for the **Testing grant** once, from the finished spec, as one question in t
 
 Before handing over, check that nothing left in the spec, the notes, or the conversation needs the user's decision; settle any such question with them now.
 
-Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset if any, the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant, the resolved Model map with any run override and each role's route, and the domain-doc handoff. Every setting is handed over, so `implement-spec` asks nothing again. The handover ends the Alignment phase.
+Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset if any, the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant, the resolved Model map with any run override and each role's route, the persistence decision with any deferred Repo map request (kept separate from the domain-doc handoff), and the domain-doc handoff. Every setting is handed over, so `implement-spec` asks nothing again. The handover ends the Alignment phase.
 
 From there `implement-spec` owns the run to the Endpoint: it plans the task graph, builds, proves, runs the review loop, publishes, babysits, and writes the final report. The user hears from the run only through a note or a blocker question, as `implement-spec` says.
 
@@ -88,4 +89,4 @@ From there `implement-spec` owns the run to the Endpoint: it plans the task grap
 When the user hands back a run directory, verify it belongs to this repository, then continue from where it stopped:
 
 - **A run record (`run.md`) exists:** call the Skill tool with `implement-spec`, passing the run directory. It resumes from its record with the recorded settings and resolved Model map.
-- **Only `alignment.md`:** continue from the first alignment step it does not show as done, reusing every setting, note, and approval it records. Check each recorded role's route again; an unreachable one goes back to the user as in the settings round. A spec that was never completed needs the design confirmed with the user before it is written.
+- **Only `alignment.md`:** continue from the first alignment step it does not show as done, reusing every setting, note, and approval it records, the persistence decision included. Check each recorded role's route again; an unreachable one goes back to the user as in the settings round. A spec that was never completed needs the design confirmed with the user before it is written.
