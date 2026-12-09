@@ -46,7 +46,10 @@ Alignment asks you for each thing at the point the run first needs it:
 
 The defaults come from your repo's run defaults, or from ready PR, scratch, and a grant of exactly what the spec's proof needs.
 
-A personal map answer is written at once. A repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
+When the settings round offers to save the map:
+
+- A personal map answer is written at once.
+- A repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
 
 ## Notes the build reuses
 

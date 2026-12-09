@@ -58,7 +58,10 @@ A base role is **unmapped** when neither the repo map nor the personal map has a
 
 The item lists every unmapped role with its model and effort, even a role the skill at hand would not dispatch, so one answer closes every gap. Each line holds the model and the effort level actually sent (lowercase, so `xHigh` is written `xhigh`), including any change you made in the same round, and a model with no effort levels gets no effort. A new file holds only these list lines; an existing file keeps its headings, prose, and lines, and the new lines join its list. A fully mapped setup, and a map a calling skill already resolved, get no offer, so you are asked once per run.
 
-A repo map answer lands at different moments. In a run it ships with the run's pull request, as a separate commit holding only that file. Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), and [research](research.md) write and commit it after their own work is done, so the reviewed diff never contains it.
+A repo map answer lands at different moments:
+
+- In a run, it ships with the run's pull request, as a separate commit holding only that file.
+- Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), and [research](research.md) write and commit it after their own work is done, so the reviewed diff never contains it.
 
 ## It's working if
 
@@ -68,7 +71,7 @@ A repo map answer lands at different moments. In a run it ships with the run's p
 - With no map at all, the settings round shows `explore`, `merge`, and `prove` on a cheap model and `plan` and `review` on the strongest model you can reach, each with the layer "role defaults".
 - Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), or [research](research.md) lists the models it will use and asks you once before it dispatches anything; a review loop does not ask again each round.
 - With no map at all, the confirmation or settings round also carries a numbered item listing every role it would save, with Personal map first and recommended. With every base role named in a map file, it does not.
-- After you pick Personal map, the file exists with one line per unmapped role and nothing else, and the next resolution shows those roles under "personal map".
+- After you pick Personal map, a new file holds one line per unmapped role and nothing else (an existing file keeps its content and gains those lines), and the next resolution shows those roles under "personal map".
 - Each role's effort shows both the level asked for and the value the model gets, such as `high` shown as `xHigh`.
 
 ## Where it fits

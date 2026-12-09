@@ -42,7 +42,12 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 
 Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
-A repo map you chose to save, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round, becomes its own commit on the integration branch before proof, holding only that file, so it is proved, reviewed, and shipped with the rest. A personal map was already written when you chose it, and a resumed run neither asks nor commits it again.
+When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
+
+- A repo map becomes its own commit on the integration branch before proof, holding only that file, so it is proved, reviewed, and shipped with the rest.
+- A personal map was already written when you chose it.
+
+A resumed run neither asks again nor commits the map twice.
 
 ## The plan is a note, not a question
 

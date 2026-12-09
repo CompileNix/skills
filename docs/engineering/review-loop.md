@@ -19,7 +19,10 @@ Type `/review-loop`, or the agent reaches for it automatically when you want rev
 
 Like `code-review`, it needs a fixed point to review from, and asks for one when you give none.
 
-Run on its own, it asks once before round 1 which models it will use. When a role is unmapped, that same confirmation offers to save the map as your personal map or the repo map (see [model-map](model-map.md)). A personal map answer is written at once; a repo map answer is written and committed only after the final round and the verdict, as its own map-only commit, so it never enters the diff under review and the verdict does not cover it.
+Run on its own, it asks once before round 1 which models it will use. When a role is unmapped, that same confirmation offers to save the map as your personal map or the repo map (see [model-map](model-map.md)):
+
+- A personal map answer is written at once.
+- A repo map answer is written and committed only after the final round and the verdict, as its own map-only commit, so it never enters the diff under review and the verdict does not cover it.
 
 ## Rounds, budget, and the ledger
 
