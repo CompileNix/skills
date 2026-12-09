@@ -71,6 +71,16 @@ The assignment of a model to each **Role**. Layers apply most specific first: th
 The **Model map** layer that fills each **Role** no map names with a kind of model (cheap, middle ground, or strongest) and an effort, chosen from every model the session can reach.
 _Avoid_: fallback map, built-in map, tier defaults
 
+**Repo map**:
+The **Model map** file a repository keeps for everyone who works in it; it outranks the **Personal map**.
+
+**Personal map**:
+The **Model map** file a user keeps for themselves, applying in every repository.
+
+**Unmapped role**:
+A base **Role** that neither the **Repo map** nor the **Personal map** names, so it resolves from the **Role defaults** unless the run overrides it.
+_Avoid_: missing role, default role
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
@@ -80,6 +90,7 @@ _Avoid_: fallback map, built-in map, tier defaults
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
 - The **Model map** assigns one model to each **Role**
 - **Role defaults** fill each **Role** no map names, before the **Coordinator**'s own model
+- An **Unmapped role** prompts an offer to persist the **Model map** into the **Personal map** or the **Repo map**
 
 ## Flagged ambiguities
 

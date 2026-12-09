@@ -36,7 +36,10 @@ With no spec at all, the Spec axis is skipped and the report says "no spec avail
 
 The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped. It also needs a [model](../ai-coding-terms.md#model) with vision; with none, or if the capture fails, it reports "unavailable" rather than a failure.
 
-Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the `review` role default (the strongest model your [session](../ai-coding-terms.md#session) can reach, on high [effort](../ai-coding-terms.md#effort)), so no map is needed. An axis's workers take `review.<axis>.<worker>` the same way. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)). Run on its own, it shows you those models once and asks you to confirm before any reviewer starts; inside a review loop or a run, the map handed down is used without asking.
+Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the `review` role default (the strongest model your [session](../ai-coding-terms.md#session) can reach, on high [effort](../ai-coding-terms.md#effort)), so no map is needed. An axis's workers take `review.<axis>.<worker>` the same way. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)). Run on its own, it shows you those models once and asks you to confirm before any reviewer starts; inside a review loop or a run, the map handed down is used without asking. If a role is unmapped, that one confirmation also offers to save the map as your personal map or the repo map (see [model-map](model-map.md)):
+
+- A personal map answer is written at once.
+- A repo map answer is written and committed only after the report, as its own commit, so the review stays read-only and the reviewed diff and commit never include it.
 
 ## The axes
 
@@ -93,6 +96,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 - Every finding has an id like `standards-3`, a severity of blocker, should, or nit, and a suggested fix; every baseline smell is a nit.
 - The report ends with a gate line per axis and an overall `Gate: pass` or `Gate: fail`, never a ranking of one axis against another.
 - With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
+- Run with an unmapped role, it asks once about saving the map, and a repo map answer shows up as a separate map-only commit after the report, never in the reviewed diff.
 - A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
 
 ## Where it fits

@@ -15,7 +15,7 @@ You are the **Coordinator**. Delegate all hands-on work (exploring, planning, im
   - **Supplied issues:** issues with blocking edges, on the configured tracker or handed over by the caller. Use them and their edges; never generate replacements. On a tracker, keep its closure workflow; if the tracker config is missing, call the Skill tool with `setup-skills`.
   - **Scratch build:** a spec with no issues, whose graph is planned in step 3. A **tracker spec home** is a scratch build too: only the spec lives on the tracker, and the build's issues stay in the run directory, unpublished.
 - **The run directory:** the caller's, or a new one. Read [Scratch runs](scratch-runs.md) before writing or delegating; it holds the run record, the notes index, the bookkeeping rules, and the working-document rules.
-- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, and the domain-doc handoff. Every handed-over setting is settled: use it as given.
+- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, the persistence decision with any deferred **Repo map** request (kept separate from the domain-doc handoff), and the domain-doc handoff. Every handed-over setting is settled: use it as given, the map and its persistence decision included, without resolving or asking again.
 
 ## Steps
 
@@ -34,10 +34,11 @@ Present the missing settings in one round in the grilling format, numbered, each
 3. **Spec home** and the spec's location: the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes it, call the Skill tool with `to-spec` for the new home, then show the round again. When the old home was the tracker, the spec issue already published there stays: say so, and offer to close it.
 4. **Testing grant**: the test methods this spec's proof needs, which proof may then use even where the repo says to ask first, within the limits every grant keeps (call the Skill tool with `prove` for its Testing grant section before you propose the grant).
 5. **Model map**: call the Skill tool with `model-map` and resolve every role, checking each route; show each role with its resolved model, effort, and layer, and flag every unreachable role and ask how to resolve it. Any change the user makes becomes the run override.
+6. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 5.
 
 Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint and a grant listing exactly the methods the spec's proof needs. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
 
-Record the approvals, the resolved map with each role's route, and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
+Record the approvals, the resolved map with each role's route, the persistence decision (an approved **Repo map** as a pending request, as [Scratch runs](scratch-runs.md) says), and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
 
 ### 3. Plan the graph (unattended)
 
@@ -59,7 +60,9 @@ Check that every blocking edge names an issue and the graph has no cycle. A grap
 
 Create the integration branch from the base and record the base SHA as the fixed point for proof and review. Its first commit holds the domain-doc handoff (glossary entries, ADRs, product docs settled during alignment), plus the spec file at its repo path when the spec home is git (`to-spec` left it uncommitted there). Follow the repo's commit conventions and the commit checks in [Scratch runs](scratch-runs.md). With nothing to hand off and no git spec, the branch starts at the base.
 
-A ship-feature run that starts from code already on a branch records that branch as the integration branch, with its base and no issues to build. Keep both, put the handoff commit (if any) on the branch's tip, and go straight to step 7.
+A pending **Repo map** request, in a ship-feature run or a standalone build, becomes its own commit on the integration branch's current tip, right after that first commit: only `docs/agents/model-map.md`, never folded into the domain-doc commit, committed as the `model-map` skill says and under the same commit checks. Its position among the branch's commits does not matter, and it ships with the branch like any other commit. Record it as committed.
+
+A ship-feature run that starts from code already on a branch records that branch as the integration branch, with its base and no issues to build. Keep both, put the handoff commit (if any) and then any pending Repo map commit on the branch's tip, and go straight to step 7, so proof covers the resulting tip.
 
 ### 5. Build the frontier
 
@@ -93,7 +96,7 @@ Dispatch a fresh `prove`-role subagent that calls the Skill tool with `prove`, b
 
 ### 8. Review
 
-Call the Skill tool with `review-loop`, passing the base SHA as the fixed point, the run directory's `spec.md` as the spec source, the run directory, the resolved Model map, and any Proof findings as seeds. It keeps the ledger at `<run directory>/ledger.md` and dispatches fix workers itself.
+Call the Skill tool with `review-loop`, passing the base SHA as the fixed point, the run directory's `spec.md` as the spec source, the run directory, the resolved Model map (so it offers nothing and commits no map), and any Proof findings as seeds. It keeps the ledger at `<run directory>/ledger.md` and dispatches fix workers itself.
 
 When the loop passes but its fixes changed behaviour since the proved SHA, go back to step 7 on the new tip; a new Proof finding resumes the loop on the same ledger and budget. The **gate** passes when the review verdict covers the integration tip, as `review-loop`'s verdict says, and the proof covers it too, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it).
 

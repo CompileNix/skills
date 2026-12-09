@@ -3,7 +3,7 @@ name: research
 description: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown note. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 ---
 
-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window. When your caller names a **Role** (a `ship-feature` run names `explore`), start the agent on the model the caller's resolved model map gives that role, dispatched as the `model-map` skill says (call the Skill tool with `model-map`); otherwise resolve the `explore` role through `model-map` yourself and ask its one standalone confirmation before dispatching (call the Skill tool with `model-map`).
+Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window. When your caller names a **Role** (a `ship-feature` run names `explore`), start the agent on the model the caller's resolved model map gives that role, dispatched as the `model-map` skill says (call the Skill tool with `model-map`); otherwise resolve the `explore` role through `model-map` yourself and ask its one standalone confirmation before dispatching (call the Skill tool with `model-map`). That confirmation carries the persist offer for every **Unmapped role**, not only `explore`. A **Personal map** answer is written at once; a **Repo map** answer is not written or committed until the agent's note and report have arrived (see Finish), never when dispatching it.
 
 ## Where the note goes
 
@@ -22,4 +22,4 @@ Settle the note's absolute path before you dispatch, taking the first that appli
 
 ## Finish
 
-When the agent reports back, end your reply by stating where it wrote: the note's absolute path, and the `index.md` it extended, if any.
+When the agent reports back, first write and commit a Repo map the user approved at the confirmation, as `model-map` says, committing only the map file and not the note. Then end your reply by stating where it wrote: the note's absolute path, and the `index.md` it extended, if any.

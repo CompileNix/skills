@@ -21,7 +21,7 @@ Standalone (no run directory), the ledger lives at `<scratch root>/review/<repo>
 ## Setup
 
 1. **Scope.** Run `git status --short`. The loop reviews and fixes commits, so uncommitted changes that belong to the change get committed first (ask the user when standalone), and unrelated ones stop the loop with a question. Never stash or discard them.
-2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. Ask the `model-map` skill's one standalone confirmation (unreachable models included) before round 1; later rounds reuse that answer, and a caller-passed resolved map is used as given, with no confirmation.
+2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. Ask the `model-map` skill's one standalone confirmation (unreachable models included) before round 1; later rounds reuse that answer, and a caller-passed resolved map is used as given, with no confirmation. That confirmation carries the `model-map` persist offer; a **Personal map** answer is written at once, and a **Repo map** answer waits for the end of the loop (see Verdict). Round 1's `code-review` gets the resolved map, so it offers nothing.
 3. **Ledger.** In a run, the ledger is `<run directory>/ledger.md`. An existing ledger resumes the loop: continue from its last round and keep its budget. Otherwise create it in the format below, with any seeded findings entered as round 0.
 
 ## Ledger
@@ -113,3 +113,5 @@ Report:
 - the change's size before and after the loop (`--shortstat`), and whether any fix changed behaviour, so a caller holding proof knows to prove again.
 
 A failed loop is a decision the user takes, never a pass. In a run, return it to the caller, which publishes per its endpoint. Standalone, tell the user what stayed open and the two sides of each.
+
+Standalone, only after the final round and the written verdict (never during a round or through the nested `code-review`), write and commit a Repo map the user approved in Setup, as `model-map` says. The commit holds only the map file, is not in the diff under review, leaves the verdict's commit unchanged, was not reviewed, and is not pushed.

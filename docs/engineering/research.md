@@ -36,9 +36,12 @@ It writes one file per run and always ends by naming where that file is. The pla
 | The context clearly implies one (a [ship-feature](ship-feature.md) run's `notes/`, a branch [wayfinder](wayfinder.md) set up for the findings) | There |
 | Neither | `<scratch root>/notes/<repo>-<YYYY-MM-DD>-<slug>.md`, under the scratch root in your agent instructions (it asks once if there is none) |
 
-A note dropped into a run's `notes/`, or into a directory its caller names as a notes directory, gets one line in that directory's `index.md`: the question it answers, then the file. That index is how later workers in a run find what alignment already learned instead of reading it all again. The reading runs on the model map's `explore` role; a calling skill such as a [ship-feature](ship-feature.md) run hands over the one it resolved, and run on its own, `research` resolves it (by default a cheap model on medium [effort](../ai-coding-terms.md#effort), see [model-map](model-map.md)) and asks you to confirm it once before the agent starts.
+A note dropped into a run's `notes/`, or into a directory its caller names as a notes directory, gets one line in that directory's `index.md`: the question it answers, then the file. That index is how later workers in a run find what alignment already learned instead of reading it all again. The reading runs on the model map's `explore` role; a calling skill such as a [ship-feature](ship-feature.md) run hands over the one it resolved, and run on its own, `research` resolves it (by default a cheap model on medium [effort](../ai-coding-terms.md#effort), see [model-map](model-map.md)) and asks you to confirm it once before the agent starts. If any role is unmapped, that confirmation also offers to save the map for every role, not just `explore`, as your personal map or the repo map (see [model-map](model-map.md)):
 
-Notes are working documents, never committed. A finding that outlives the question belongs in a spec, the glossary, or an ADR.
+- A personal map answer is written at once.
+- A repo map answer is written and committed, without the note, only after the agent's note and report arrive.
+
+Notes are working documents, never committed (a repo map you approved is committed on its own). A finding that outlives the question belongs in a spec, the glossary, or an ADR.
 
 ## Common questions
 
@@ -52,6 +55,7 @@ You can, and a two-line prompt saying exactly that was the practice this skill r
 - Exactly one new background task appears. A second one with a near-identical name is the nesting bug.
 - One new Markdown file shows up outside the repo (or where you asked for it), and the agent's last line names its path.
 - Every claim in it carries a link, and following two at random lands you on an official doc, a spec, or the source file itself, not on someone's write-up of it.
+- Run on its own with an unmapped role, you are asked once about saving the map before the agent starts, and a repo map answer appears as a map-only commit once the agent has reported back, never when it starts.
 - You can make the decision you were stuck on from the file alone, without going back to the sources yourself.
 
 ## Where it fits

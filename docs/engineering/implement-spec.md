@@ -23,7 +23,7 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| You, on its own | One attended round before the build: seams, endpoint, spec home, testing grant, and models, each with a recommended default you accept in a word |
+| You, on its own | One attended round before the build: seams, endpoint, spec home, testing grant, and models (plus an offer to save them when a role is unmapped), each with a recommended default you accept in a word |
 
 ## Prerequisites
 
@@ -41,6 +41,13 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
 Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+
+When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
+
+- A repo map becomes its own commit on the integration branch before proof, holding only that file, so it is proved, reviewed, and shipped with the rest.
+- A personal map was already written when you chose it.
+
+A resumed run neither asks again nor commits the map twice.
 
 ## The plan is a note, not a question
 
@@ -80,6 +87,7 @@ The review loop ended failed (budget exhausted, a dispute unresolved, a fix that
 
 - A linear chain builds on the integration branch with no worktrees or merges; several implementers run at once only where the graph is wider than one.
 - In a `ship-feature` run, no settings question comes from it; on its own, one settings round. After that the only questions you see are blockers, each with a recommended option.
+- When you chose the repo map, the branch holds one map-only commit, separate from any glossary or ADR commit.
 - A message lists the task graph and build shape at the start of the build without waiting for you, and the final report repeats them.
 - Every issue's trace shows `tdd` running, with a failing test before the code.
 - The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
