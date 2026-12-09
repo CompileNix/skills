@@ -3,27 +3,39 @@ name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, and Visual, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent, and reports its findings under its own heading, never merged or reranked against another axis.
+One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
 
 This skill reviews and reports; it never edits, commits, or pushes, and it runs exactly one pass. Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
 ## Axes
 
-Each axis is one Markdown file. The built-ins live in [axes/](./axes/) beside this file:
+Each axis is a folder named after the axis, and its entry file is `AXIS.md`. The built-ins live in [axes/](./axes/) beside this file:
 
 | Axis | Question | Applies | Gating |
 | --- | --- | --- | --- |
-| [standards](./axes/standards.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
-| [spec](./axes/spec.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
-| [correctness](./axes/correctness.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
-| [visual](./axes/visual.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
+| [standards](./axes/standards/AXIS.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
+| [spec](./axes/spec/AXIS.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
+| [correctness](./axes/correctness/AXIS.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
+| [visual](./axes/visual/AXIS.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
 
-A repo adds its own axes as `docs/agents/review-axes/<axis>.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`).
+A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`). A flat Markdown file directly in an axis directory is not an axis (see step 3).
 
-Every axis file, built-in or repo, has this shape:
+Every `AXIS.md`, built-in or repo, has this shape:
 
-- **Frontmatter:** `name` (lowercase, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), and `max-words` (the cap on the reviewer's reply).
-- **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
+- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the reviewer's reply), and optionally `workers`, an inline list of lowercase names such as `workers: [scan, judge]`.
+- **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers, including any dependency beyond the repo's own tooling), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
+
+Every other file in the axis folder is the axis's own material (more Markdown, scripts, tools). It needs no header; the reviewer reads or runs it as `AXIS.md` directs.
+
+### Axis workers
+
+An axis that declares `workers` splits its review: its reviewer dispatches each declared **Axis worker** for a part of the review and merges the results into its one reply, with one `<axis>-<n>` id sequence, graded with the axis's `## Severity` mapping, under `max-words`. `AXIS.md` says which part each worker takes. Each worker starts with a fresh context window on its own resolved model and effort, and is read-only (no edits, commits, or pushes). A worker may start subagents of its own down to the harness's nesting limit; every level below it runs on that worker's model, each started with a fresh context window.
+
+When a level cannot dispatch (the harness cannot nest, the nesting limit is reached, or the mapped model is unreachable from inside that context), it does that share itself, in-context on its own model, and says so in its reply. The report shows it (step 6). A fallback is never silent.
+
+### Axis scripts
+
+The reviewer runs an axis's scripts by absolute path from the axis folder. A script never changes the reviewed repository or its Git state and writes only to a scratch directory. When tooling the axis's `## Inputs` names is missing, the axis reports "unavailable".
 
 ## Findings
 
@@ -64,11 +76,11 @@ Then write the **intent** in one or two sentences: what the change sets out to d
 
 ### 3. Discover the axes
 
-Read the frontmatter of every file in [axes/](./axes/) and in the repo's `docs/agents/review-axes/` (when it exists). Apply overrides by `name`. For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
+Read the frontmatter of every `AXIS.md` in [axes/](./axes/) and in the repo's `docs/agents/review-axes/` (when it exists). A flat `*.md` file directly in either directory, or an axis folder with no `AXIS.md`, stops the review here, before any reviewer is dispatched, the same way a bad fixed point does: name the file or folder and, for a flat file, its new home `<axis>/AXIS.md`. In a run it is a blocker. Apply overrides by `name`. For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, else your own model. Call the Skill tool with `model-map` and resolve and dispatch as it says, including effort and what to do when a model is unreachable. A caller that passes an already-resolved map (a run, or `review-loop`) has it used as given.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, else your own model. Each declared worker likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). A caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included.
 
 ### 5. Dispatch the reviewers in parallel
 
@@ -80,7 +92,8 @@ Repo: <absolute path>. Fixed point: <sha>. Reviewed commit: <sha>.
 Diff: git diff --merge-base <fixed-point>; untracked: git ls-files --others --exclude-standard (read them).
 Commits: <git log list>.
 Intent: <intent>. Out of scope: <out of scope>.
-Axis: read <absolute path of the axis file> and follow its Inputs, Brief, and Severity.
+Axis: read <absolute path of AXIS.md> and follow its Inputs, Brief, and Severity. Axis folder: <absolute path>.
+<axis with workers: each worker's name, resolved model, effort, and route>
 <axis-specific inputs: the spec's absolute path or contents for spec>
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
 Grade every finding with the axis's Severity mapping only. Reply in under <max-words> words, one line per finding:
@@ -88,11 +101,11 @@ Grade every finding with the axis's Severity mapping only. Reply in under <max-w
 or "no findings".
 ```
 
-A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
+For an axis that declares workers, replace "or start subagents" with "or start subagents other than the axis's declared workers", and add that each worker starts with a fresh context window, and that the reviewer merges their results into one reply and names every in-context fallback in it. No other axis gets that relaxation. A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
 
 ### 6. Report
 
-Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker and its model, marking each that ran in-context: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
 List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 

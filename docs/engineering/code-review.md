@@ -2,7 +2,7 @@
 
 ## What it does
 
-`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) in one read-only pass along independent **review axes**. Four are built in. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating [issue](../ai-coding-terms.md#issue) or [spec](../ai-coding-terms.md#spec) asked for. **Correctness** asks whether it works as intended: no bugs, no broken callers, nothing the intent did not need. **Visual**, which joins only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [subagent](../ai-coding-terms.md#subagent) so none sees another's reasoning, and a repo can add axes of its own.
+`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) in one read-only pass along independent **review axes**. Four are built in. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating [issue](../ai-coding-terms.md#issue) or [spec](../ai-coding-terms.md#spec) asked for. **Correctness** asks whether it works as intended: no bugs, no broken callers, nothing the intent did not need. **Visual**, which joins only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [subagent](../ai-coding-terms.md#subagent) so none sees another's reasoning, and a repo can add axes of its own, including big ones that split their review across subagents of their own.
 
 The skill never merges or re-ranks the axes. Each one reports under its own heading and gets its own gate status, so the report never names a single winner. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that matches the spec on paper but breaks a caller fails Correctness. Code that is correct and conventional but renders with clipped text fails Visual. A blended verdict lets a passing axis hide a failing one.
 
@@ -36,7 +36,7 @@ With no spec at all, the Spec axis is skipped and the report says "no spec avail
 
 The Visual axis needs a visual-review doc that names a capture command: `docs/agents/visual-review.md`, or an equivalent doc your `AGENTS.md` points to. A capture script with no doc does not count, and without a doc the axis is skipped. It also needs a [model](../ai-coding-terms.md#model) with vision; with none, or if the capture fails, it reports "unavailable" rather than a failure.
 
-Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the session's own model, so no map is needed. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)).
+Each axis's reviewer runs on the model your model map gives `review.<axis>`, else `review`, else the session's own model, so no map is needed. An axis's workers take `review.<axis>.<worker>` the same way. A repo or personal map lets you put, say, a vision-capable model on Visual (see [model-map](model-map.md)).
 
 ## The axes
 
@@ -58,9 +58,15 @@ Correctness holds the change to the **smallest change** that meets its intent. I
 
 Visual is **reference-free** and **advisory**: no golden image, no pixel comparison. The subagent judges the captured images with its own vision, which makes a finding a lead rather than a test, so it never gates by default.
 
-## Axes are files
+## Axes are folders
 
-Each axis is one Markdown file with a fixed header: its `name`, when it `applies`, whether it is `gating`, and the `max-words` cap on its reviewer's reply. The body holds the brief and the severity mapping. The built-ins live in the skill's `axes/` folder; your repo adds its own under `docs/agents/review-axes/`. A repo axis with a built-in's name replaces it, so a UI-heavy repo can ship its own `visual.md` with `gating: true`.
+Each axis is a folder named after the axis, with an entry file called `AXIS.md`. Its header holds the axis's `name` (the same as the folder), when it `applies`, whether it is `gating`, the `max-words` cap on its reviewer's reply, and optionally `workers`. The body holds the brief and the severity mapping. Any other file in the folder (more Markdown, a script) belongs to the axis, and the reviewer reads or runs it as `AXIS.md` directs. The built-ins live in the skill's `axes/` folder; your repo adds its own as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis with a built-in's name replaces it, so a UI-heavy repo can ship its own `visual/AXIS.md` with `gating: true`.
+
+A flat `<axis>.md` directly in either axis directory is no longer an axis. The review stops before any reviewer starts, names the file and its new home `<axis>/AXIS.md`, and the repo check fails on it too. An axis folder with no `AXIS.md` stops it the same way.
+
+**Axis workers.** An axis that needs a big review declares `workers: [scan, judge]`. Its reviewer then dispatches those **Axis workers** for parts of the review, each in a fresh [context window](../ai-coding-terms.md#context-window), read-only, on the model your map gives `review.<axis>.<worker>` (falling back to `review.<axis>`, then `review`). The reviewer merges what they return into the axis's one reply, so the report looks like any other axis. Workers may start subagents of their own down to the harness's nesting limit. Where a level cannot dispatch (no nesting, the limit reached, a model out of reach), it does that share itself on its own model and says so, and the axis header in the report shows it: `## Perf (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`.
+
+**Scripts.** An axis may ship scripts and tools. They run by absolute path from the axis folder, never change the reviewed repo or its Git state, and write only to a scratch directory. A tool the axis needs beyond the repo's own is named in its `## Inputs`; when it is missing, the axis reports "unavailable" rather than failing.
 
 ## Common questions
 
@@ -74,7 +80,7 @@ It is a single read-only pass by design: its report is a verdict on one commit. 
 
 **How do I add a security or accessibility review?**
 
-Add a file under `docs/agents/review-axes/` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill.
+Add a folder `docs/agents/review-axes/<axis>/` holding an `AXIS.md` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill. Add `workers`, or scripts beside `AXIS.md`, only once one reviewer can no longer carry the axis alone.
 
 **Does it review my uncommitted work?**
 
@@ -82,7 +88,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 ## It's working if
 
-- It refuses to start on a bad ref or an empty diff, before any subagent is spawned.
+- It refuses to start on a bad ref, an empty diff, or a flat axis file, before any subagent is spawned.
 - The report arrives as separate blocks, one per axis that ran (`## Standards`, `## Spec`, `## Correctness`, plus `## Visual` with a capture hook, plus your repo's axes), not one merged list.
 - Every finding has an id like `standards-3`, a severity of blocker, should, or nit, and a suggested fix; every baseline smell is a nit.
 - The report ends with a gate line per axis and an overall `Gate: pass` or `Gate: fail`, never a ranking of one axis against another.

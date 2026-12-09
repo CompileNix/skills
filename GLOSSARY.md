@@ -53,11 +53,15 @@ _Avoid_: reviewer, lens
 **Finding**:
 One problem a **Review axis** reports, with a severity: **blocker** (the intended case is wrong), **should** (a real problem callers will hit, within scope), or **nit** (everything else).
 
+**Axis worker**:
+A subagent a **Review axis** dispatches for part of its review, whose **Findings** reach the review only through that axis's one report.
+_Avoid_: sub-reviewer, sub-axis, helper
+
 **Ledger**:
 The record, across review rounds, of each **Finding**'s id, severity, and outcome (fixed, disputed, or declined as a follow-up).
 
 **Role**:
-A kind of delegated work in a **Run**: explore, plan, implement, merge, prove, or review (with an optional override per **Review axis**).
+A kind of delegated work in a **Run**: explore, plan, implement, merge, prove, or review (with an optional override per **Review axis** and per **Axis worker**).
 _Avoid_: agent type, persona
 
 **Model map**:
