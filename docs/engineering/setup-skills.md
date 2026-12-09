@@ -39,7 +39,7 @@ It starts each section with the recommended answer, and skips any question its e
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
 | **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root, and Git-tracked specs at `docs/specs/<YYYY-MM-DD>-<slug>.md` | only if it finds several bounded contexts, or an existing spec folder whose naming it then proposes |
 | **Run defaults** (optional) | a ready PR as the endpoint, the spec in scratch, and a testing grant for the methods this repo's changes need | always, and you can skip it |
-| **Model map** (optional) | skip: your personal map applies | always, and you pin only the roles this repo needs |
+| **Model map** (optional) | skip: your personal map and the role defaults apply | always, and you pin only the roles this repo needs |
 
 The tracker options:
 
@@ -63,7 +63,7 @@ The run defaults and the model map never decide anything on their own. A run's a
 | **Endpoint** | reviewed branch, ready PR, merged | ready PR |
 | **Spec home** | scratch, git, tracker | scratch |
 | **Testing grant** | methods proof may use without asking: run the app, a dev server, browser automation, computer use, screenshots | the methods each spec's proof needs |
-| **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>`, `review.<axis>.<worker>` | your personal map at `~/.config/agents/model-map.md`, then the coordinator's own model |
+| **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>`, `review.<axis>.<worker>` | your personal map at `~/.config/agents/model-map.md`, then the role defaults (see [model-map](model-map.md)), then the coordinator's own model |
 
 Whatever the file says, the grant keeps the limits [prove](prove.md#the-testing-grant) sets. The repo map sits between a run's override and your personal map, so it is the place for a repo's own need, such as a vision-capable model reviewing the Visual axis.
 

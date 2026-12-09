@@ -81,7 +81,7 @@ Model-invoked references that run *beneath* the other skills, each the single so
 
 - **`/domain-modeling`**: sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
 - **`/codebase-design`** is the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd` and `/improve-codebase-architecture` both speak it.
-- **`/model-map`** says which model and effort run each **role** of delegated work (explore, plan, implement, merge, prove, review, each review axis, and each worker an axis declares), layered from a run's override over the repo's map and your personal map. `/implement-spec`, `/review-loop`, and `/code-review` pull it in; reach for it directly to see which model does what, or to write a map file.
+- **`/model-map`** says which model and effort run each **role** of delegated work (explore, plan, implement, merge, prove, review, each review axis, and each worker an axis declares), layered from a run's override over the repo's map, your personal map, and its role defaults (a cheap, middle-ground, or strongest model per role, picked from every model your session can reach), then your session's own model. `/ship-feature`, `/implement-spec`, `/review-loop`, `/code-review`, and `/research` pull it in; reach for it directly to see which model does what, or to write a map file.
 
 ## Phase boundaries
 
