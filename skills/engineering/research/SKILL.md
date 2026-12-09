@@ -3,7 +3,7 @@ name: research
 description: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown note. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 ---
 
-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window. When your caller names a **Role** (a `ship-feature` run names `explore`), start the agent on the model the caller's resolved model map gives that role, dispatched as the `model-map` skill says (call the Skill tool with `model-map`); otherwise it runs on your own model.
+Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window. When your caller names a **Role** (a `ship-feature` run names `explore`), start the agent on the model the caller's resolved model map gives that role, dispatched as the `model-map` skill says (call the Skill tool with `model-map`); otherwise resolve the `explore` role through `model-map` yourself and ask its one standalone confirmation before dispatching (call the Skill tool with `model-map`).
 
 ## Where the note goes
 
