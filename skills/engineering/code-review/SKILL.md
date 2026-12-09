@@ -22,16 +22,16 @@ A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axi
 
 Every `AXIS.md`, built-in or repo, has this shape:
 
-- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the reviewer's reply), and optionally `workers`, an inline list of lowercase names such as `workers: [scan, judge]`.
+- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the axis's report file), and optionally `workers`, an inline list of lowercase names such as `workers: [scan, judge]`.
 - **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers, including any dependency beyond the repo's own tooling), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
 
 Every other file in the axis folder is the axis's own material (more Markdown, scripts, tools). It needs no header; the reviewer reads or runs it as `AXIS.md` directs.
 
 ### Axis workers
 
-An axis that declares `workers` splits its review: its reviewer dispatches each declared **Axis worker** for a part of the review and merges the results into its one reply, with one `<axis>-<n>` id sequence, graded with the axis's `## Severity` mapping, under `max-words`. `AXIS.md` says which part each worker takes. Each worker starts with a fresh context window on its own resolved model and effort, and is read-only (no edits, commits, or pushes). A worker may start subagents of its own down to the harness's nesting limit; every level below it runs on that worker's model, each started with a fresh context window.
+An axis that declares `workers` splits its review: its reviewer dispatches each declared **Axis worker** for a part of the review and merges the results into its one report file, with one `<axis>-<n>` id sequence, graded with the axis's `## Severity` mapping, under `max-words`. `AXIS.md` says which part each worker takes. Each worker starts with a fresh context window on its own resolved model and effort, and is read-only (no edits, commits, or pushes). A worker may start subagents of its own down to the harness's nesting limit; every level below it runs on that worker's model, each started with a fresh context window.
 
-When a level cannot dispatch (the harness cannot nest, the nesting limit is reached, or the mapped model is unreachable from inside that context), it does that share itself, in-context on its own model, and says so in its reply. The report shows it (step 6). A fallback is never silent.
+When a level cannot dispatch (the harness cannot nest, the nesting limit is reached, or the mapped model is unreachable from inside that context), it does that share itself, in-context on its own model, and says so in its report. The report shows it (step 6). A fallback is never silent.
 
 ### Axis scripts
 
@@ -87,25 +87,28 @@ Each axis's reviewer runs on the model the **Model map** gives role `review.<axi
 Issue one subagent per applying axis, all together, in the foreground, each started with a fresh context window on its resolved model. Each prompt holds:
 
 ```
-Review only: do not edit, commit, push, or start subagents.
+Review only: do not edit, commit, or push the reviewed repo; do not start subagents. Your only write is the report file below.
 Repo: <absolute path>. Fixed point: <sha>. Reviewed commit: <sha>.
 Diff: git diff --merge-base <fixed-point>; untracked: git ls-files --others --exclude-standard (read them).
 Commits: <git log list>.
 Intent: <intent>. Out of scope: <out of scope>.
 Axis: read <absolute path of AXIS.md> and follow its Inputs, Brief, and Severity. Axis folder: <absolute path>.
+Report file: <absolute path in the scratch directory, this round's own (e.g. <axis>-r1.md), never an earlier round's>.
 <axis with workers: each worker's name, resolved model, effort, and route>
 <axis-specific inputs: the spec's absolute path or contents for spec>
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
-Grade every finding with the axis's Severity mapping only. Reply in under <max-words> words, one line per finding:
+Grade every finding with the axis's Severity mapping only. The report holds one line per finding:
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
-or "no findings".
+or the single line "no findings".
+Before returning, count the report file with `wc -w`; if it is over <max-words>, trim it: drop finding lines weakest first (nits before shoulds, never a blocker), and tighten claim and fix wording only if blockers alone still exceed the cap; count again. Never return an over-limit report.
+Return only the report file path and a free-form summary under 150 words.
 ```
 
-For an axis that declares workers, replace "or start subagents" with "or start subagents other than the axis's declared workers", and add that each worker starts with a fresh context window, and that the reviewer merges their results into one reply and names every in-context fallback in it. No other axis gets that relaxation. A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
+For an axis that declares workers, replace "do not start subagents" with "do not start subagents other than the axis's declared workers", and add: each worker starts with a fresh context window; the reviewer names each worker an absolute report file path for this round, never an earlier round's; each worker runs the same `wc -w` self-check on its own file before returning; and the reviewer reads the workers' files, merges them into its own report file under one `<axis>-<n>` id sequence, and names every in-context fallback in it. No other axis gets that relaxation. A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
 
 ### 6. Report
 
-Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker and its model, marking each that ran in-context: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Read every axis's report file from the path step 5 gave it; a missing or unreadable file marks that axis unavailable (the reviewer failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker and its model, marking each that ran in-context: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
 List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 
