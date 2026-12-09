@@ -19,6 +19,8 @@ Type `/review-loop`, or the agent reaches for it automatically when you want rev
 
 Like `code-review`, it needs a fixed point to review from, and asks for one when you give none.
 
+Run on its own, it asks once before round 1 which models it will use. When a role is unmapped, that same confirmation offers to save the map as your personal map or the repo map (see [model-map](model-map.md)). A personal map answer is written at once; a repo map answer is written and committed only after the final round and the verdict, as its own map-only commit, so it never enters the diff under review and the verdict does not cover it.
+
 ## Rounds, budget, and the ledger
 
 Every finding goes into a **ledger** with its id, axis, severity, the round it appeared in, its outcome (fixed, disputed, declined as a follow-up), and the evidence behind that outcome. The ledger lives outside the repository: in a [ship-feature](ship-feature.md) run, in the run directory; on its own, under the scratch root named in your agent instructions. Failed claims from [prove](prove.md) enter the same ledger as blockers and go to the same fix worker.
@@ -47,6 +49,7 @@ Either the agent checked the finding against the code and it did not hold up, or
 - The diff after the loop is about the size it was before, plus the fixes; follow-ups are listed rather than built.
 - Each round after the first reviews a smaller diff than the one before it.
 - Every finding in the final report has an outcome and a reason; none just disappears between rounds.
+- A repo map answer shows up as a separate map-only commit after the verdict, never during a round.
 - A failed loop names its open findings with both sides instead of claiming a pass.
 
 ## Where it fits

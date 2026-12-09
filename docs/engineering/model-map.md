@@ -8,7 +8,7 @@ It never substitutes a model behind your back. A role whose model the [harness](
 
 ## When to reach for it
 
-Type `/model-map`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when a skill resolves or dispatches a role's model, or when you ask which model does which work. To pin models for one repo, [setup-skills](setup-skills.md) writes the repo map for you.
+Type `/model-map`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when a skill resolves or dispatches a role's model, or when you ask which model does which work. To pin models for one repo, [setup-skills](setup-skills.md) writes the repo map for you, and the skill itself offers to save your map when a role is unmapped (see below).
 
 ## Layers
 
@@ -46,6 +46,20 @@ A `review.<axis>` or `review.<axis>.<worker>` role no map names follows its pare
 
 Effort is one vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`) for every layer, map files included. It is translated to the level the chosen model offers, rounding up when the exact one is missing (`high` becomes `xHigh` on a model without High), so a role never gets less reasoning than asked.
 
+## Saving the map
+
+A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the six base roles count, never an axis or worker role, and a run override does not make a role mapped. Whenever the settings round or the one standalone confirmation shows you the map and at least one base role is unmapped, it adds one more numbered item that offers to save it:
+
+| Choice | What happens |
+| --- | --- |
+| Personal map (recommended) | Written to `~/.config/agents/model-map.md` right away, in every context, so it holds for every repository on this machine |
+| Repo map | Written to `docs/agents/model-map.md` and committed as its own commit (offered only inside a Git repository) |
+| Skip | Nothing is stored, and the offer comes back the next time a role is still unmapped |
+
+The item lists every unmapped role with its model and effort, even a role the skill at hand would not dispatch, so one answer closes every gap. Each line holds the model and the effort level actually sent (lowercase, so `xHigh` is written `xhigh`), including any change you made in the same round, and a model with no effort levels gets no effort. A new file holds only these list lines; an existing file keeps its headings, prose, and lines, and the new lines join its list. A fully mapped setup, and a map a calling skill already resolved, get no offer, so you are asked once per run.
+
+A repo map answer lands at different moments. In a run it ships with the run's pull request, as a separate commit holding only that file. Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), and [research](research.md) write and commit it after their own work is done, so the reviewed diff never contains it.
+
 ## It's working if
 
 - A run's settings round lists every role with its model, effort, and the layer it came from, before anything is dispatched.
@@ -53,8 +67,10 @@ Effort is one vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`) fo
 - A resumed run dispatches on the same models it recorded, without resolving the map again.
 - With no map at all, the settings round shows `explore`, `merge`, and `prove` on a cheap model and `plan` and `review` on the strongest model you can reach, each with the layer "role defaults".
 - Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), or [research](research.md) lists the models it will use and asks you once before it dispatches anything; a review loop does not ask again each round.
+- With no map at all, the confirmation or settings round also carries a numbered item listing every role it would save, with Personal map first and recommended. With every base role named in a map file, it does not.
+- After you pick Personal map, the file exists with one line per unmapped role and nothing else, and the next resolution shows those roles under "personal map".
 - Each role's effort shows both the level asked for and the value the model gets, such as `high` shown as `xHigh`.
 
 ## Where it fits
 
-`model-map` is a reference the build and review skills pull in rather than a step you run: a [ship-feature](ship-feature.md) run resolves it in its alignment settings round, before anything is dispatched, and hands the result to [implement-spec](implement-spec.md), which records it and resolves the map itself only when run on its own; [review-loop](review-loop.md) and [code-review](code-review.md) likewise resolve it only when run on their own, and [research](research.md) resolves `explore` the same way when run on its own. [setup-skills](setup-skills.md) writes the repo layer. [which-skill](which-skill.md) routes you across the whole set.
+`model-map` is a reference the build and review skills pull in rather than a step you run: a [ship-feature](ship-feature.md) run resolves it in its alignment settings round, before anything is dispatched, and hands the result to [implement-spec](implement-spec.md), which records it and resolves the map itself only when run on its own; [review-loop](review-loop.md) and [code-review](code-review.md) likewise resolve it only when run on their own, and [research](research.md) resolves `explore` the same way when run on its own. [setup-skills](setup-skills.md) writes the repo layer on request, and the persist offer can write either file. [which-skill](which-skill.md) routes you across the whole set.

@@ -5,7 +5,7 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
 
-This skill reviews and reports; it never edits, commits, or pushes, and it runs exactly one pass. Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
+This skill reviews and reports; the pass never edits, commits, or pushes, and it runs exactly one pass. The only write is a **Repo map** the user approved in the `model-map` persist offer, made after the report (step 6). Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
 ## Axes
 
@@ -80,7 +80,7 @@ Read the frontmatter of every `AXIS.md` in [axes/](./axes/) and in the repo's `d
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each declared worker likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each declared worker likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6.
 
 ### 5. Dispatch the reviewers in parallel
 
@@ -117,6 +117,8 @@ End with `## Gate`, one line per axis:
 - advisory: the counts and worst finding, labelled advisory. "unavailable" and "no visual risk" on an advisory axis are never red.
 
 Close with `Gate: pass` when every applying gating axis passes (skipped axes do not count; an unavailable one fails it), otherwise `Gate: fail`, and the reviewed commit.
+
+Only after the report, write and commit a Repo map the user approved in step 4, as `model-map` says. That commit holds only the map file, is never in the diff reviewed, leaves the reviewed commit unchanged, was not reviewed, and is not pushed.
 
 ## Why separate axes
 

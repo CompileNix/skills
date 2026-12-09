@@ -1,6 +1,6 @@
 ---
 name: model-map
-description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research), when the user asks which model does which work, or when writing a model-map file."
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
 ---
 
 The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, or `research`) or dispatch a subagent for a role.
@@ -119,7 +119,27 @@ Wherever the resolved map is shown, list each role with its model, its effort (t
 
 In a run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override.
 
-Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one confirmation before its first dispatch. It shows every role it will dispatch, whatever layer each came from, flags each unreachable role as Unreachable models says, and waits for the answer. Later rounds of the same invocation (each `review-loop` round) reuse that answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only.
+Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one confirmation before its first dispatch. It shows every role it will dispatch, whatever layer each came from, flags each unreachable role as Unreachable models says, and waits for the answer. Later rounds of the same invocation (each `review-loop` round) reuse that answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except through the persist offer below.
+
+## Offering to persist the map
+
+A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `prove`, and `review` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
+
+Whenever you resolve and show the map yourself and at least one base role is unmapped, add one numbered item to the same settings round or standalone confirmation, in its grilling format:
+
+- List every Unmapped role with its model and effort. Resolve any such role you do not otherwise dispatch (`research` resolves only `explore`), for the offer only.
+- Offer **Personal map** first and recommended, **Repo map**, and skip. Outside a Git repository, offer only Personal map and skip.
+- A fully mapped map, or a caller-passed resolved map, gets no offer. Later rounds reuse the original answer. Skip writes no state, and the offer returns at a later resolution while a gap remains.
+
+**What is written.** Exactly the Unmapped base roles, each with its final approved value, including a change made in the same round or confirmation. `<model>` is as the harness or catalog reports it, provider-prefixed where the name alone is ambiguous. `<level>` is the translated level actually sent (not the requested one), lowercase in the effort vocabulary (`High` is written `high`, `xHigh` is written `xhigh`). A model that reports no levels gets a line without `[effort: ...]`. Resolution, worker inheritance, reachability, and dispatch stay as above.
+
+**How.** Use the File format line `- <role>: <model> [effort: <level>]`, at `~/.config/agents/model-map.md` for the Personal map and `docs/agents/model-map.md` for the Repo map. A new file holds only the list lines. An existing file keeps its headings, prose, and lines as they are; add the new lines to its list without rewriting or reordering it.
+
+**When.**
+
+- A Personal map choice is written immediately, in every context.
+- A Repo map choice waits for its caller's own work. In a run, the build commits it as its own commit, holding only the map file, on the integration branch's tip; its position among the branch's commits does not matter.
+- Standalone, write and commit it once the invocation's own work is complete. Commit only the map file, following the repo's commit conventions. The commit is never pushed on this skill's authority, and it is not part of anything the invocation reviewed or produced.
 
 ## Unreachable models
 
