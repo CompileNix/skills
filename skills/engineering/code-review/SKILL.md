@@ -5,7 +5,7 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
 
-This skill reviews and reports; the pass never edits, commits, or pushes, and it runs exactly one pass. The only writes are the map files the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** after the report (step 6). Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
+This skill reviews and reports; the pass never edits, commits, or pushes the reviewed repo, and it runs exactly one pass. The only writes are the reviewers' scratch report files (step 5), the scratch artifacts an axis's scripts and capture commands write, and the map files the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** after the report (step 6). Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
 ## Axes
 
@@ -87,7 +87,7 @@ Each axis's reviewer runs on the model the **Model map** gives role `review.<axi
 Issue one subagent per applying axis, all together, in the foreground, each started with a fresh context window on its resolved model. Each prompt holds:
 
 ```
-Review only: do not edit, commit, or push the reviewed repo; do not start subagents. Your only write is the report file below.
+Review only: do not edit, commit, or push the reviewed repo; do not start subagents. Your only writes are the report file below and the scratch artifacts your axis's scripts and capture commands write.
 Repo: <absolute path>. Fixed point: <sha>. Reviewed commit: <sha>.
 Diff: git diff --merge-base <fixed-point>; untracked: git ls-files --others --exclude-standard (read them).
 Commits: <git log list>.
@@ -99,7 +99,7 @@ Report file: <absolute path in the scratch directory, this round's own (e.g. <ax
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
 Grade every finding with the axis's Severity mapping only. The report holds one line per finding:
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
-or the single line "no findings".
+or the single line "no findings". On axes with workers, also one extra line per in-context fallback (`<worker> ran in-context`), permitted alongside finding lines and with "no findings".
 Before returning, count the report file with `wc -w`; if it is over <max-words>, trim it: drop finding lines weakest first (nits before shoulds, never a blocker), and tighten claim and fix wording only if blockers alone still exceed the cap; count again. Never return an over-limit report.
 Return only the report file path and a free-form summary under 150 words.
 ```
