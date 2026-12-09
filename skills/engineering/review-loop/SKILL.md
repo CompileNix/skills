@@ -21,7 +21,7 @@ Standalone (no run directory), the ledger lives at `<scratch root>/review/<repo>
 ## Setup
 
 1. **Scope.** Run `git status --short`. The loop reviews and fixes commits, so uncommitted changes that belong to the change get committed first (ask the user when standalone), and unrelated ones stop the loop with a question. Never stash or discard them.
-2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. An unreachable model is asked about before round 1.
+2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. Ask the `model-map` skill's one standalone confirmation (unreachable models included) before round 1; later rounds reuse that answer, and a caller-passed resolved map is used as given, with no confirmation.
 3. **Ledger.** In a run, the ledger is `<run directory>/ledger.md`. An existing ledger resumes the loop: continue from its last round and keep its budget. Otherwise create it in the format below, with any seeded findings entered as round 0.
 
 ## Ledger
