@@ -8,12 +8,14 @@ Bring the user back to work they left: what it set out to do, where it stands no
 
 ## Resolve the target
 
+**An unresolved target ends the turn.** Send one focused question as the final chat reply and wait for a new user message. Do not call a question tool for this step. If a question tool was already called and did not return the user's choice, including when it was cancelled and tells you to make assumptions, the target is still unresolved. Send the question in chat and stop without gathering evidence, delegating, or briefing.
+
 Resolve the target before reading files or linked records for the briefing:
 
 1. If the user names a session, thread, or branch, use it only if the reference resolves to one target. Zero or multiple matches go to step 4.
 2. With no named target, use the work actually discussed in the current conversation. An old note found on disk is not conversation context.
 3. With neither a named target nor conversation work, use the checked-out Git branch if there is one. Detached HEAD does not select a branch, even if a handoff or plan mentions one. Go to step 4 if there is no clear branch.
-4. **Stop for clarification.** End the turn with one focused question as your chat reply, naming plausible candidates when known. Use a plain chat question so it can be delivered even in noninteractive runs. Wait for the user's reply before gathering evidence or drafting any part of the briefing.
+4. **Stop for clarification.** Name plausible candidates if they are already known. With no named target, no work discussed in this conversation, and a detached HEAD, ask which branch or work to cover. The detached commit and any nearby handoff are evidence to read after resolution, and cannot select a target.
 
 Continue below only after resolving one target in steps 1 to 3 or receiving the clarification.
 
