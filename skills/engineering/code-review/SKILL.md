@@ -96,7 +96,9 @@ Axis: read <absolute path of AXIS.md> and follow its Inputs, Brief, and Severity
 Report file: <absolute path in the scratch directory, this round's own (e.g. <axis>-r1.md), never an earlier round's>.
 <axis with workers: each worker's name, resolved model, effort, and route>
 <axis-specific inputs: the spec's absolute path or contents for spec>
+<standards only: the applicable global style rules, e.g. the no-em-dash rule from the global AGENTS.md>
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
+Check any global style rule this prompt lists exactly once, scoped to the diff; no file-wide scans, no re-checks after a pass.
 Grade every finding with the axis's Severity mapping only. The report holds one line per finding:
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
 or the single line "no findings". On axes with workers, also one extra line per in-context fallback (`<worker> ran in-context`), permitted alongside finding lines and with "no findings".
