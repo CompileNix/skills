@@ -8,23 +8,26 @@ The briefing is assembled from evidence rather than from recollection. Live stat
 
 ## When to reach for it
 
-Type `/catch-up`, optionally naming the target, or the agent reaches for it on its own when you ask to be caught up on prior work. A plain request to continue working does not fire it.
+Type `/catch-up`, optionally naming the target, or the [agent](../ai-coding-terms.md#agent) reaches for it on its own when you ask to be caught up on prior work. A plain request to continue working does not fire it.
 
 Reach for it when time has passed between the work and you: an old session you never finished, a thread another agent worked, a branch whose state has moved on since you last looked.
 
 | You want | Reach for |
 | --- | --- |
 | To know where work you left stands | `catch-up`: a briefing for you, in chat |
-| A document a fresh agent can pick the work up from | [handoff](handoff.md): writes the conversation out for the next [agent](../ai-coding-terms.md#agent) |
+| A document a fresh agent can pick the work up from | [handoff](handoff.md): writes the conversation out for the next agent |
 | To continue a run's build where it stopped | [ship-feature](../engineering/ship-feature.md) resumed on its run directory: it picks the build back up, while `catch-up` only reports where the run stands |
 
 ## Intent and state
 
-A briefing earns trust by keeping two kinds of fact apart. **Intent**, why the work exists and what it set out to do, lives in conversations, specs, issues, and run records. **State**, where the work stands now, lives in Git and the forge, and only a live check reports it honestly: the branch may have moved and the PR may have merged since anyone last looked. The skill checks state live, reads intent from the records, cites both, and names what it could not check instead of filling the hole.
+A briefing earns trust by keeping two kinds of fact apart. **Intent**, why the work exists and what it set out to do, lives in conversations, [specs](../ai-coding-terms.md#spec), [issues](../ai-coding-terms.md#issue), and run records. **State**, where the work stands now, lives in records such as Git and the forge. The [skill](../ai-coding-terms.md#skill) checks each fact against the source that can establish it, cites the evidence, and names what it could not verify. For example, a local branch can lag a merged PR without contradicting the forge.
 
 ## One subagent, or the session itself
 
-The gathering runs in a fresh, read-only [subagent](../ai-coding-terms.md#subagent) whenever the [harness](../ai-coding-terms.md#harness) offers delegation, briefed with the target and whatever only the current session can see, so the conversation you return to stays as it is. Without delegation, the session recovers the briefing inline from whatever evidence it can reach, reusing a partial draft where one helps and filling only its gaps. Either way, a check that failed or a source that could not be read is reported as a gap, never as verified.
+- When the [harness](../ai-coding-terms.md#harness) offers delegation, a fresh, read-only [subagent](../ai-coding-terms.md#subagent) gathers evidence and drafts the briefing.
+- If the subagent is unavailable or leaves important gaps, the current session fills what it can from accessible evidence.
+
+The briefing identifies failed checks and missing sources that affect the result.
 
 ## Common questions
 

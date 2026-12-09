@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: Read-only catch-up briefing on work the user has been away from: the goal, current state, and next step of a session, thread, or Git branch. Use when the user asks to be caught up on prior work, names a session, thread, or branch to catch up on, or types /catch-up. A request to continue the current work is not a catch-up.
+description: Catch up on the goal, current state, and next step of work the user has been away from. Use when the user asks to be caught up on prior work or types /catch-up, with an optional session, thread, or Git branch. A request to continue the current work is not a catch-up.
 argument-hint: "A session, thread, or branch to catch up on"
 ---
 
@@ -8,14 +8,13 @@ Bring the user back to work they left: what it set out to do, where it stands no
 
 ## Resolve the target
 
-Take the first rule that applies:
+Choose where to look for the target:
 
-1. The user names a session, thread, or branch: that is the target.
+1. The user names a session, thread, or branch: resolve that reference without falling back to the current work.
 2. Nothing named, and the current conversation carries work: the conversation's work, with its clearly associated branch where one is relevant.
 3. Nothing named, and the conversation carries no work context: the current branch, when exactly one is clearly it.
-4. The target is still ambiguous or cannot be resolved from the evidence at hand: ask one focused question naming the candidates, and wait for the answer.
 
-An unrelated target is never a substitute for an unresolvable one: it produces a convincing briefing about the wrong work.
+Start gathering evidence for the briefing only once the target is clear. If any target is ambiguous or cannot be resolved, ask one focused question naming any candidates and end the turn. If the question tool is unavailable or cancels the question, put the question in chat and end the turn without guessing a target or giving a briefing. Resume after the user clarifies.
 
 ## Gather the evidence
 
@@ -26,7 +25,7 @@ The subagent starts at the target and follows directly relevant evidence through
 Whoever gathers the evidence holds these rules:
 
 - Check live state where it is reachable, especially state that can supersede earlier conversation or plans: what Git, the forge, or the tracker shows now.
-- Git and the other live records prove what happened; conversations and planning records explain why.
+- Use the source that can establish each claim: for example, Git shows what is in the observed refs, the forge reports PR status, and conversations and planning records explain intent. A recent observation supersedes an earlier one only if it establishes the same fact. Report unresolved conflicts explicitly.
 - Cite material claims with links, paths, commit IDs, or other source references.
 - Label unconfirmed state, and inferred intent and next actions, as such.
 
@@ -39,7 +38,7 @@ When the harness has no delegation, or the subagent's draft would not carry the 
 Return the briefing in chat, short enough to read at a glance:
 
 - **Goal**: what the work set out to do.
-- **Current state**: where it stands now, with material blockers and uncertainty. Current observations stand apart from earlier plans: when a newer source supersedes an older one, lead with the newer state and say what it superseded.
+- **Current state**: where it stands now, with material blockers and uncertainty. Distinguish current observations from earlier plans and say what the evidence superseded.
 - **Next step**: one concrete action or decision. When no reliable next action exists, name the decision or the information needed to choose one.
 
 Then stop. The gathering was read-only and the briefing is the end of the skill: the next step is the user's to take.
