@@ -21,7 +21,7 @@ Each role resolves through four **layers**, most specific first, and the first o
 | Personal map | `~/.config/agents/model-map.md`, read by every harness you use |
 | Coordinator's model | The model your own session runs on |
 
-Both map files are a Markdown list with one line per role, such as `- review.visual: <a vision-capable model> [effort: high]`. A missing file is an empty layer, so with no map at all every role runs on your session's own model. Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers still come first, so a repo map's `review.correctness` beats a personal map's `review.correctness.scan`. Resolving the map also resolves every worker role of every axis the repo and the skill declare, so a run's settings round lists them. A line naming a worker no axis declares is reported as an error. Levels below a worker get no roles and run on the worker's model.
+Both map files are a Markdown list with one line per role, such as `- review.visual: <a vision-capable model> [effort: high]`. A missing file is an empty layer, so with no map at all every role runs on your session's own model. Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers still come first, so a repo map's `review.security` beats a personal map's `review.security.scan`. Resolving the map also resolves every worker role of every axis the repo and the skill declare, so a run's settings round lists them. A line naming a worker no axis declares is reported as an error. Levels below a worker get no roles and run on the worker's model.
 
 ## It's working if
 

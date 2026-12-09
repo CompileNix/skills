@@ -16,7 +16,7 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
-| `review.<axis>.<worker>` | One **Axis worker**: a worker named in a discovered axis's `workers` (`review.correctness.scan`). |
+| `review.<axis>.<worker>` | One **Axis worker**: a worker named in a discovered axis's `workers` (`review.security.scan`). |
 
 The **Coordinator** is the user's own session. It is never mapped and never re-dispatched to another model.
 
@@ -29,13 +29,13 @@ Resolve each role through four layers, most specific first. The first layer that
 3. **Personal map**: `~/.config/agents/model-map.md`.
 4. **Coordinator's model**: the model the coordinator itself runs on.
 
-Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.correctness` beats a personal map's `review.correctness.scan`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on the coordinator's model.
+Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.security` beats a personal map's `review.security.scan`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on the coordinator's model.
 
 Model and effort resolve together: a role takes both from the line that wins. A winning line without an effort leaves the effort at the harness default.
 
 ### Worker roles
 
-Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes as `code-review` does: each `AXIS.md` in the skill's `axes/*/` and the repo's `docs/agents/review-axes/*/`. An axis's `workers` frontmatter (an inline list such as `workers: [scan, judge]`, possibly empty) declares the worker names, each giving one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes as `code-review` step 3 does. An axis's `workers` frontmatter (an inline list such as `workers: [scan, judge]`, possibly empty) declares the worker names, each giving one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
 
 ## File format
 
@@ -54,8 +54,10 @@ Both files (repo map and personal map) use the same format: a Markdown list with
 - implement: claude-sonnet-4-5 [effort: medium]
 - review: claude-opus-4-5 [effort: high]
 - review.visual: codex/gpt-5
-- review.correctness.scan: claude-haiku-4-5
+- review.security.scan: claude-haiku-4-5
 ```
+
+The last line assumes a repo axis `security` that declares `workers: [scan]`.
 
 ## Dispatch
 
