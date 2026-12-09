@@ -4,7 +4,7 @@
 
 `catch-up` reconstructs work you have been away from. Name a [session](../ai-coding-terms.md#session), a thread, or a Git branch, or just ask to be caught up, and it returns a short briefing in chat: the goal, the current state, and the next step.
 
-The briefing is assembled from evidence rather than from recollection. Live state is checked wherever it is reachable and supersedes earlier conversation and plans, material claims cite their sources, and unconfirmed state and inferred intent are labelled as such. It is read-only from start to finish: nothing is written, no record is updated, and the next step it names is left for you to take.
+The briefing checks live state where it can. A current observation supersedes an earlier one only when both describe the same fact. The briefing cites material claims and labels unconfirmed state and inferred intent. It stays read-only, and the next step it names is yours to take.
 
 ## When to reach for it
 
