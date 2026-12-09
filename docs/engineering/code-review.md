@@ -23,7 +23,7 @@ You must supply the fixed point. If you do not, the skill asks for one rather th
 
 ## Prerequisites
 
-Standards and Correctness need nothing. Standards reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing.
+Standards and Correctness need nothing. Standards reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing. The dispatch also hands the Standards reviewer the applicable global agent instructions (e.g. the no-em-dash rule from a global `AGENTS.md`), each checked exactly once and scoped to the diff.
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
