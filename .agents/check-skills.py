@@ -17,9 +17,13 @@ Checks:
      page under a docs/<bucket>/ folder belongs to a promoted skill
   5. no em-dash in any tracked text file (every file when the root is not a
      git work tree)
-  6. every review-axis file (skills/engineering/code-review/axes/*.md and
-     docs/agents/review-axes/*.md) has frontmatter with non-empty name,
-     applies, gating and max-words
+  6. every review axis is a folder <axes dir>/<axis>/ with an AXIS.md entry
+     file (axes dirs: skills/engineering/code-review/axes and
+     docs/agents/review-axes). AXIS.md has frontmatter with non-empty name,
+     applies, gating and max-words, and name equals the folder name. An
+     optional workers key is an inline list of unique lowercase names
+     ([scan, judge], or []). A flat <axis>.md directly in an axes dir, or an
+     axis folder without AXIS.md, fails. Other files in the folder are free.
 
 Usage: python3 .agents/check-skills.py [repo-root]   Exits non-zero on any failure.
 Tests: python3 -m unittest discover -s .agents -p 'test_*.py'
@@ -48,6 +52,9 @@ BOLD_GROUP = re.compile(r"^\*\*(User-invoked|Model-invoked)\*\*:?[ \t]*$")
 EM_DASH = "\u2014"
 AXIS_DIRS = ("skills/engineering/code-review/axes", "docs/agents/review-axes")
 AXIS_KEYS = ("name", "applies", "gating", "max-words")
+WORKERS = re.compile(r"^workers:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+WORKERS_LIST = re.compile(r"^\[(.*)\]$")
+WORKER_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 
 
 def frontmatter(text: str) -> str:
@@ -128,6 +135,43 @@ def skill_dirs(root: Path) -> list[Path]:
         for skill in bucket.iterdir()
         if skill.is_dir()
     )
+
+
+def axis_failures(folder: Path, rel) -> list[str]:
+    """Check one axis folder: its AXIS.md header, folder name, and workers."""
+    entry = folder / "AXIS.md"
+    if not entry.is_file():
+        return [f"{rel(folder)}: axis folder has no AXIS.md"]
+    path = rel(entry)
+    header = frontmatter(entry.read_text(encoding="utf-8"))
+    missing = [
+        key
+        for key in AXIS_KEYS
+        if not re.search(rf"^{re.escape(key)}:[ \t]*\S", header, re.MULTILINE)
+    ]
+    failures = []
+    if missing:
+        failures.append(f"{path}: header lacks {', '.join(missing)}")
+    name = re.search(r"^name:[ \t]*(\S.*?)[ \t]*$", header, re.MULTILINE)
+    if name and name.group(1) != folder.name:
+        failures.append(f"{path}: name {name.group(1)!r} differs from folder {folder.name!r}")
+    workers = WORKERS.search(header)
+    if workers:
+        listed = WORKERS_LIST.match(workers.group(1))
+        if not listed:
+            failures.append(f"{path}: workers is not a list, write it as [scan, judge]")
+        else:
+            seen = set()
+            for item in (n.strip() for n in listed.group(1).split(",") if listed.group(1).strip()):
+                if not WORKER_NAME.match(item):
+                    failures.append(
+                        f"{path}: worker name {item!r} is not lowercase "
+                        "(a-z, 0-9 and -, starting with a letter)"
+                    )
+                elif item in seen:
+                    failures.append(f"{path}: duplicate worker {item!r}")
+                seen.add(item)
+    return failures
 
 
 def main(argv: list[str]) -> int:
@@ -229,17 +273,19 @@ def main(argv: list[str]) -> int:
             if EM_DASH in line:
                 failures.append(f"{rel(path)}:{number}: em-dash")
 
-    # 6: review-axis headers
+    # 6: review axes are folders with an AXIS.md entry file
     for axis_dir in AXIS_DIRS:
-        for axis in sorted((root / axis_dir).glob("*.md")):
-            header = frontmatter(axis.read_text(encoding="utf-8"))
-            missing = [
-                key
-                for key in AXIS_KEYS
-                if not re.search(rf"^{re.escape(key)}:[ \t]*\S", header, re.MULTILINE)
-            ]
-            if missing:
-                failures.append(f"{rel(axis)}: header lacks {', '.join(missing)}")
+        base = root / axis_dir
+        if not base.is_dir():
+            continue
+        for entry in sorted(base.iterdir()):
+            if entry.is_file() and entry.suffix == ".md":
+                failures.append(
+                    f"{rel(entry)}: flat axis file, move it to "
+                    f"{axis_dir}/{entry.stem}/AXIS.md"
+                )
+            elif entry.is_dir():
+                failures.extend(axis_failures(entry, rel))
 
     if failures:
         for failure in failures:

@@ -7,6 +7,7 @@ status and the failure message. One more test runs it against this repository.
 Usage: python3 -m unittest discover -s .agents -p 'test_*.py'
 """
 
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -93,6 +94,15 @@ max-words: 400
 The brief.
 """
 
+BUILTIN_AXES = "skills/engineering/code-review/axes"
+REPO_AXES = "docs/agents/review-axes"
+
+
+def axis_with(name: str, extra: str = "") -> str:
+    return (
+        f"---\nname: {name}\napplies: always\ngating: true\nmax-words: 400\n{extra}---\n\nThe brief.\n"
+    )
+
 
 class Fixture:
     """A minimal repository that passes every check."""
@@ -110,7 +120,7 @@ class Fixture:
         for page in ("engineering/alpha", "engineering/code-review", "productivity/gamma"):
             self.write(f"docs/{page}.md", f"# {page.split('/')[1]}\n")
         self.write("docs/specs/a-spec.md", "# A spec\n")
-        self.write("skills/engineering/code-review/axes/standards.md", AXIS)
+        self.write("skills/engineering/code-review/axes/standards/AXIS.md", AXIS)
 
     def write(self, rel: str, text: str) -> None:
         path = self.root / rel
@@ -251,23 +261,76 @@ class CheckSkillsTest(unittest.TestCase):
 
 
     # 6
+    def test_complete_folder_axis_passes(self):
+        self.assertPasses()
+
     def test_review_axis_without_its_header_fails(self):
-        self.repo.replace(
-            "skills/engineering/code-review/axes/standards.md", "max-words: 400\n", ""
-        )
+        self.repo.replace(f"{BUILTIN_AXES}/standards/AXIS.md", "max-words: 400\n", "")
         self.repo.write(
-            "docs/agents/review-axes/security.md",
+            f"{REPO_AXES}/security/AXIS.md",
             "---\nname: security\napplies:\ngating: false\nmax-words: 300\n---\n\nBrief.\n",
         )
-        self.repo.write("docs/agents/review-axes/a11y.md", "No frontmatter.\n")
+        self.repo.write(f"{REPO_AXES}/a11y/AXIS.md", "No frontmatter.\n")
         self.assertFails(
-            "skills/engineering/code-review/axes/standards.md: header lacks max-words",
-            "docs/agents/review-axes/security.md: header lacks applies",
-            "docs/agents/review-axes/a11y.md: header lacks name, applies, gating, max-words",
+            f"{BUILTIN_AXES}/standards/AXIS.md: header lacks max-words",
+            f"{REPO_AXES}/security/AXIS.md: header lacks applies",
+            f"{REPO_AXES}/a11y/AXIS.md: header lacks name, applies, gating, max-words",
         )
 
-    def test_no_review_axis_files_passes(self):
-        (self.repo.root / "skills/engineering/code-review/axes/standards.md").unlink()
+    def test_axis_folder_name_must_match_name(self):
+        self.repo.write(f"{REPO_AXES}/security/AXIS.md", axis_with("sec"))
+        self.assertFails(f"{REPO_AXES}/security/AXIS.md: name 'sec' differs from folder 'security'")
+
+    def test_valid_workers_pass(self):
+        self.repo.write(
+            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, deep-judge2]\n")
+        )
+        self.repo.write(f"{REPO_AXES}/empty/AXIS.md", axis_with("empty", "workers: []\n"))
+        self.assertPasses()
+
+    def test_workers_not_a_list_fails(self):
+        self.repo.write(
+            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: scan\n")
+        )
+        self.repo.write(
+            f"{REPO_AXES}/blocky/AXIS.md", axis_with("blocky", "workers:\n  - scan\n")
+        )
+        self.assertFails(
+            f"{REPO_AXES}/security/AXIS.md: workers is not a list",
+            f"{REPO_AXES}/blocky/AXIS.md: workers is not a list",
+        )
+
+    def test_uppercase_worker_name_fails(self):
+        self.repo.write(
+            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, Judge]\n")
+        )
+        self.assertFails(f"{REPO_AXES}/security/AXIS.md: worker name 'Judge' is not lowercase")
+
+    def test_duplicate_worker_name_fails(self):
+        self.repo.write(
+            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, scan]\n")
+        )
+        self.assertFails(f"{REPO_AXES}/security/AXIS.md: duplicate worker 'scan'")
+
+    def test_flat_axis_file_fails_naming_its_new_home(self):
+        self.repo.write(f"{BUILTIN_AXES}/spec.md", axis_with("spec"))
+        self.repo.write(f"{REPO_AXES}/security.md", axis_with("security"))
+        self.assertFails(
+            f"{BUILTIN_AXES}/spec.md: flat axis file, move it to {BUILTIN_AXES}/spec/AXIS.md",
+            f"{REPO_AXES}/security.md: flat axis file, move it to {REPO_AXES}/security/AXIS.md",
+        )
+
+    def test_axis_folder_without_axis_md_fails(self):
+        self.repo.write(f"{REPO_AXES}/security/notes.md", "No entry file.\n")
+        self.assertFails(f"{REPO_AXES}/security: axis folder has no AXIS.md")
+
+    def test_extra_files_in_an_axis_folder_pass(self):
+        self.repo.write(f"{BUILTIN_AXES}/standards/severity.md", "No header here.\n")
+        self.repo.write(f"{BUILTIN_AXES}/standards/scripts/scan.sh", "#!/bin/sh\necho scan\n")
+        self.assertPasses()
+
+    def test_no_review_axes_passes(self):
+        shutil.rmtree(self.repo.root / BUILTIN_AXES)
         self.assertPasses()
 
 

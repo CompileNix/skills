@@ -13,10 +13,10 @@ Each axis is one Markdown file. The built-ins live in [axes/](./axes/) beside th
 
 | Axis | Question | Applies | Gating |
 | --- | --- | --- | --- |
-| [standards](./axes/standards.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
-| [spec](./axes/spec.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
-| [correctness](./axes/correctness.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
-| [visual](./axes/visual.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
+| [standards](./axes/standards/AXIS.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
+| [spec](./axes/spec/AXIS.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
+| [correctness](./axes/correctness/AXIS.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
+| [visual](./axes/visual/AXIS.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
 
 A repo adds its own axes as `docs/agents/review-axes/<axis>.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`).
 
