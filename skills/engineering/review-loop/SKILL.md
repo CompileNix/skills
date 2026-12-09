@@ -21,7 +21,7 @@ Standalone (no run directory), the ledger lives at `<scratch root>/review/<repo>
 ## Setup
 
 1. **Scope.** Run `git status --short`. The loop reviews and fixes commits, so uncommitted changes that belong to the change get committed first (ask the user when standalone), and unrelated ones stop the loop with a question. Never stash or discard them.
-2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, and `implement` roles as it says. An unreachable model is asked about before round 1.
+2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. An unreachable model is asked about before round 1.
 3. **Ledger.** In a run, the ledger is `<run directory>/ledger.md`. An existing ledger resumes the loop: continue from its last round and keep its budget. Otherwise create it in the format below, with any seeded findings entered as round 0.
 
 ## Ledger
@@ -65,7 +65,7 @@ Enter every finding and every resolved or still-open mark in the ledger, and add
 
 ### 2. Answer every finding
 
-Check each finding against the code yourself before acting on it. Then re-grade it against its own axis's `## Severity` mapping (the axis file `code-review` names), and only that mapping. Record any re-grade as `<new> (was <old>)`.
+Check each finding against the code yourself before acting on it. Then re-grade it against its own axis's `## Severity` mapping (its `AXIS.md` entry file, which `code-review` names), and only that mapping. Record any re-grade as `<new> (was <old>)`.
 
 - **Agree** (blocker or should that holds up): it goes to the fix worker in step 3.
 - **Disagree:** write why, with evidence (file:line, a test, command output), as reply 1. A reviewer who keeps it open next round gets reply 2, with new evidence.
