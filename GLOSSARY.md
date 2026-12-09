@@ -65,7 +65,11 @@ A kind of delegated work in a **Run**: explore, plan, implement, merge, prove, o
 _Avoid_: agent type, persona
 
 **Model map**:
-The assignment of a model to each **Role**. Layers apply most specific first: the run's override, then the repo's map, then the user's personal map, then the **Coordinator**'s own model.
+The assignment of a model to each **Role**. Layers apply most specific first: the run's override, then the repo's map, then the user's personal map, then the **Role defaults**, then the **Coordinator**'s own model.
+
+**Role defaults**:
+The **Model map** layer that fills each **Role** no map names with a kind of model (cheap, middle ground, or strongest) and an effort, chosen from every model the session can reach.
+_Avoid_: fallback map, built-in map, tier defaults
 
 ## Relationships
 
@@ -75,6 +79,7 @@ The assignment of a model to each **Role**. Layers apply most specific first: th
 - A **Run** has one **Alignment phase** followed by one **Build phase**, lands on one **Integration branch**, and stops at one **Endpoint**
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
 - The **Model map** assigns one model to each **Role**
+- **Role defaults** fill each **Role** no map names, before the **Coordinator**'s own model
 
 ## Flagged ambiguities
 
