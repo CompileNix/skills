@@ -2,7 +2,7 @@
 
 ## What it does
 
-`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning effort, runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, and `review.<axis>` for a single review axis. The skills that hand work to [subagents](../ai-coding-terms.md#subagent) ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md)) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review.
+`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning effort, runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>` for a single review axis, and `review.<axis>.<worker>` for each **axis worker** an axis declares (a subagent the axis dispatches for part of its review). The skills that hand work to [subagents](../ai-coding-terms.md#subagent) ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md)) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review.
 
 It never substitutes a model behind your back. A role whose model the [harness](../ai-coding-terms.md#harness) cannot run is reported with the model and where it came from, and you choose what happens instead; a lower layer is never used as a silent fallback.
 
@@ -21,7 +21,7 @@ Each role resolves through four **layers**, most specific first, and the first o
 | Personal map | `~/.config/agents/model-map.md`, read by every harness you use |
 | Coordinator's model | The model your own session runs on |
 
-Both map files are a Markdown list with one line per role, such as `- review.visual: <a vision-capable model> [effort: high]`. A missing file is an empty layer, so with no map at all every role runs on your session's own model. Within a layer, `review.<axis>` beats `review`.
+Both map files are a Markdown list with one line per role, such as `- review.visual: <a vision-capable model> [effort: high]`. A missing file is an empty layer, so with no map at all every role runs on your session's own model. Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers still come first, so a repo map's `review.correctness` beats a personal map's `review.correctness.scan`. Resolving the map also resolves every worker role of every axis the repo and the skill declare, so a run's settings round lists them. A line naming a worker no axis declares is reported as an error. Levels below a worker get no roles and run on the worker's model.
 
 ## It's working if
 
