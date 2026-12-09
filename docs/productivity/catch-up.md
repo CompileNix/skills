@@ -1,0 +1,53 @@
+# catch-up
+
+## What it does
+
+`catch-up` reconstructs work you have been away from. Name a [session](../ai-coding-terms.md#session), a thread, or a Git branch, or just ask to be caught up, and it returns a short briefing in chat: the goal, the current state, and the next step.
+
+The briefing checks live state where it can. A current observation supersedes an earlier one only when both describe the same fact. The briefing cites material claims and labels unconfirmed state and inferred intent. It stays read-only, and the next step it names is yours to take.
+
+## When to reach for it
+
+Type `/catch-up`, optionally naming the target, or the [agent](../ai-coding-terms.md#agent) reaches for it on its own when you ask to be caught up on prior work. A plain request to continue working does not fire it.
+
+Reach for it when time has passed between the work and you: an old session you never finished, a thread another agent worked, a branch whose state has moved on since you last looked.
+
+| You want | Reach for |
+| --- | --- |
+| To know where work you left stands | `catch-up`: a briefing for you, in chat |
+| A document a fresh agent can pick the work up from | [handoff](handoff.md): writes the conversation out for the next agent |
+| To continue a run's build where it stopped | [ship-feature](../engineering/ship-feature.md) resumed on its run directory: it picks the build back up, while `catch-up` only reports where the run stands |
+
+## Intent and state
+
+A briefing earns trust by keeping two kinds of fact apart. **Intent**, why the work exists and what it set out to do, lives in conversations, [specs](../ai-coding-terms.md#spec), [issues](../ai-coding-terms.md#issue), and run records. **State**, where the work stands now, lives in records such as Git and the forge. The [skill](../ai-coding-terms.md#skill) checks each fact against the source that can establish it, cites the evidence, and names what it could not verify. For example, a local branch can lag a merged PR without contradicting the forge.
+
+## One subagent, or the session itself
+
+- When the [harness](../ai-coding-terms.md#harness) offers delegation, a fresh, read-only [subagent](../ai-coding-terms.md#subagent) gathers evidence and drafts the briefing.
+- If the subagent is unavailable or leaves important gaps, the current session fills what it can from accessible evidence.
+
+The briefing identifies failed checks and missing sources that affect the result.
+
+## Common questions
+
+**Catch-up or handoff?**
+Mirror images pointing in opposite directions. `handoff` writes the current conversation out as a document for a fresh agent; `catch-up` reads the state of a session, thread, or branch back in as a briefing for you. Handoff produces a file and changes nothing about your understanding; catch-up changes your understanding and produces no file.
+
+**Can I catch up on a branch with no conversation behind it?**
+Yes. Name the branch: Git and the linked records carry the state. The conversation is what supplies the why, so without it the briefing marks intent as inferred rather than dropping it.
+
+**Does it act on the next step it finds?**
+No. It stops at the briefing. Executing the next step, updating records, or resuming the work is a separate decision that stays yours.
+
+## It's working if
+
+- The briefing fits on one screen and names the target you asked for, or asks which one you meant before briefing anything.
+- Material claims carry links, paths, or commit IDs you can open and check.
+- Earlier plans show up as history, and the current state comes from a live observation.
+- Sources the skill could not read are named as gaps instead of being glossed over.
+- Nothing changed on disk or in the tracker after the briefing arrived.
+
+## Where it fits
+
+`catch-up` is a **reach-for-it-anytime standalone**. Its mirror is [handoff](handoff.md): handoff writes context out for a fresh agent, catch-up reads state back in for you. [which-skill](../engineering/which-skill.md) routes across the whole set.

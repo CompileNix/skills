@@ -16,6 +16,7 @@ Type `/which-skill`, or the agent reaches for it automatically when you ask whic
 | Bugs and requests arriving from other people | The [triage](triage.md) on-ramp, and why [issues](../ai-coding-terms.md#issue) you generated yourself don't belong on it |
 | Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](../productivity/grill-me.md) or [grill-with-docs](grill-with-docs.md) turns on whether you are in a working directory; [grill-with-docs](grill-with-docs.md) or [wayfinder](wayfinder.md) turns on whether the effort fits one session |
 | A long session and a decision about the [context](../ai-coding-terms.md#context) | The ordered tree over the five options at a phase boundary |
+| You have been away from a session, thread, or branch | [catch-up](../productivity/catch-up.md) reconstructs the goal, the current state, and the next step as a read-only briefing |
 | A skill you have already picked | Nothing useful. Invoke that skill directly. |
 
 ## Prerequisites
@@ -32,7 +33,7 @@ The skill's leading word is **flow**, a path *through* the skills rather than a 
 - **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
 - **Long-running goals**, a goal spanning many tasks and hours, where [chief-of-staff](chief-of-staff.md) turns one session into a coordinator that drives the main flow for you and improves the environment as it goes.
 - **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](improve-codebase-architecture.md) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
-- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run. Three main-flow stages also stand alone on any change: [prove](prove.md) shows it working, [review-loop](review-loop.md) reviews and fixes it until the gate passes, and [babysit-pr](babysit-pr.md) carries its PR through CI and review bots.
+- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run, and the [catch-up](../productivity/catch-up.md) briefing. Three main-flow stages also stand alone on any change: [prove](prove.md) shows it working, [review-loop](review-loop.md) reviews and fixes it until the gate passes, and [babysit-pr](babysit-pr.md) carries its PR through CI and review bots.
 - **A reference layer underneath**: the two vocabularies the other skills pull in when the words rather than the process are the problem, and [model-map](model-map.md), which says which model runs each kind of delegated work.
 
 ## The phase boundary
