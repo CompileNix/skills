@@ -1,9 +1,9 @@
 ---
 name: model-map
-description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>, review.<axis>.<worker>) through the layered Model map, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review), when the user asks which model does which work, or when writing a model-map file."
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research), when the user asks which model does which work, or when writing a model-map file."
 ---
 
-The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review` or `review-loop`) or dispatch a subagent for a role.
+The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, or `research`) or dispatch a subagent for a role.
 
 ## Roles
 
@@ -22,20 +22,64 @@ The **Coordinator** is the user's own session. It is never mapped and never re-d
 
 ## Layers
 
-Resolve each role through four layers, most specific first. The first layer that names the role wins:
+Resolve each role through five layers, most specific first. The first layer that names the role wins:
 
 1. **Run override**: what the user set for this run in the alignment phase, held in the run record.
 2. **Repo map**: `docs/agents/model-map.md` in the repo.
 3. **Personal map**: `~/.config/agents/model-map.md`.
-4. **Coordinator's model**: the model the coordinator itself runs on.
+4. **Role defaults**: the kind of model and the effort this skill gives each base role (see Role defaults below), picked from the available models.
+5. **Coordinator's model**: the model the coordinator itself runs on, for a role whose role default finds no available model of its kind.
 
-Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.security` beats a personal map's `review.security.scan`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on the coordinator's model.
+Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.security` beats a personal map's `review.security.scan`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on its role default.
 
-Model and effort resolve together: a role takes both from the line that wins. A winning line without an effort leaves the effort at the harness default.
+Model and effort resolve together: a role takes both from the layer that wins. A winning map line without an effort leaves the effort at the harness default. A role that reaches the Role defaults takes the role default's effort, and so does a role that falls through to the coordinator's model (for `implement`, its first candidate's effort, `high`).
 
 ### Worker roles
 
 Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes as `code-review` step 3 does. An axis's `workers` frontmatter (an inline list such as `workers: [scan, judge]`, possibly empty) declares the worker names, each giving one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+
+## Role defaults
+
+Role defaults name only the six base roles:
+
+| Role | Kind | Effort |
+| --- | --- | --- |
+| `explore` | cheap | medium |
+| `plan` | strongest | high |
+| `implement` | middle ground; else cheap | high; else max |
+| `merge` | cheap | medium |
+| `prove` | cheap | medium |
+| `review` | strongest | high |
+
+`implement` takes a middle-ground model on `high`; only when no available model is middle ground, a cheap model on `max`.
+
+A `review.<axis>` or `review.<axis>.<worker>` role that no map names resolves exactly as its parent does (a worker as its axis, an axis as `review`), ending at the `review` default, so it runs on its parent's model and effort. Role defaults never name an axis or worker role of their own.
+
+**Available models**: the union of (a) the models the harness's native subagent tool can run and (b) the models of every T3 Code provider in `orchestrator_capabilities` that is enabled, has `canRunChildTask` (or `canRunCrossProviderChildTask` for a child on another provider), and has no blocking `constraints`. A disabled provider, or one that cannot run a child task, contributes nothing. A short catalog list is not proof that a model is absent: use the catalog's search when a model may have been omitted.
+
+**Kind**: your judgement of each available model, guided by its family. These hints are examples, not a closed table; judge a name they do not cover from your own knowledge:
+
+- cheap: Haiku, Flash, mini, and nano models, and small open-weight coder models
+- middle ground: Sonnet and base GPT models
+- strongest: Opus and flagship GPT models
+
+**Pick**: within the kind, the lowest cost across all available models. Every provider counts equally; self-hosted and free models compete at their real cost (so a free model of the right kind wins). Cost is the catalog's reported cost where present, else the published list price you know (input and output per million tokens). Where input and output are priced separately, compare the blended price, three parts input to one part output. On equal cost, take the model judged stronger, then the one listed first in the catalog.
+
+**No fit**: when no available model is of the role's kind (for `implement`, of neither candidate's kind), the role resolves to the coordinator's model at the role default's effort, and its layer reads "coordinator's model".
+
+## Effort
+
+Effort is one vocabulary, least to most reasoning: `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Every layer uses it, map files included.
+
+At dispatch, translate the requested level to a level the target model reports, under whatever option its route uses (`effort` on Claude, `variant` on OpenCode, or the native tool's own parameter or model suffix), in this order:
+
+1. Match case-insensitively; an exact match wins. `medium` on a Claude model is `effort: medium`.
+2. Otherwise the nearest level above. `high` on a model reporting `Minimal`, `Low`, `Medium`, `xHigh`, `Max` is `xHigh`.
+3. Otherwise the highest level the model has.
+
+A model reporting no levels runs at its default, and the shown map says so.
+
+Translation lands only on levels in the vocabulary. Levels a model reports outside it (`ultrathink`, `auto`, `none`, `t3:default`) are never chosen by translation, and "the highest the model has" means its highest vocabulary level.
 
 ## File format
 
@@ -46,7 +90,7 @@ Both files (repo map and personal map) use the same format: a Markdown list with
 ```
 
 - `<model>` is the model as the harness or T3 Code's model catalog reports it (`claude-opus-4-5`, `gpt-5`), optionally prefixed by its provider and a slash (`codex/gpt-5`) where the name alone is ambiguous.
-- `[effort: <level>]` is optional and written with its brackets; `<level>` is a level the provider accepts (`low`, `medium`, `high`).
+- `[effort: <level>]` is optional and written with its brackets; `<level>` is a level of the effort vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`), translated at dispatch as Effort says. A level outside the vocabulary is passed through unchanged only when the target model reports it exactly (`ultrathink` on Claude); otherwise report the line as an error at alignment.
 - Headings and prose around the list are comments. A list line naming no known role, including a worker no discovered axis declares, is an error: report it at alignment rather than ignoring it.
 
 ```markdown
@@ -69,12 +113,20 @@ Start every dispatched subagent with a fresh context window, whichever route run
 
 A role resolved to the coordinator's model always has a route: the native subagent tool on its default model.
 
+## Showing and confirming the map
+
+Wherever the resolved map is shown, list each role with its model, its effort (the requested level and the value it translates to), the layer it came from (`run override`, `repo map`, `personal map`, `role defaults`, or `coordinator's model`), and its route.
+
+In a run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override.
+
+Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one confirmation before its first dispatch. It shows every role it will dispatch, whatever layer each came from, flags each unreachable role as Unreachable models says, and waits for the answer. Later rounds of the same invocation (each `review-loop` round) reuse that answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only.
+
 ## Unreachable models
 
-Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one with its model and the layer it came from, then ask the user to pick another model, accept the coordinator's model, or make the model reachable. Outside a run (standalone `code-review` or `review-loop`), ask the same before dispatching. A model that becomes unreachable during the build is a blocker.
+Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one with its model and the layer it came from, then ask the user to pick another model, accept the coordinator's model, or make the model reachable. Outside a run, ask it within the standalone confirmation. A role-defaults pick is held to the same rule: one that is unreachable or stops working is never swapped for another model or for the coordinator's model without the user's answer. A model that becomes unreachable during the build is a blocker.
 
 ## Run record
 
-The coordinator records the resolved map in the run record: for each role, the model, the effort, the layer it came from, and the route. A resumed run dispatches from the recorded map rather than resolving it again; a recorded route that no longer works is a blocker, as above.
+The coordinator records the resolved map in the run record: for each role, the model, the effort (requested and translated), the layer it came from, and the route. A resumed run dispatches from the recorded map rather than resolving it again; a recorded route that no longer works is a blocker, as above.
 
 A caller that already resolved the map (a run handing it to `review-loop`, which hands it to `code-review`) passes the resolved map; the callee uses it as given.
