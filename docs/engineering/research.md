@@ -36,7 +36,7 @@ It writes one file per run and always ends by naming where that file is. The pla
 | The context clearly implies one (a [ship-feature](ship-feature.md) run's `notes/`, a branch [wayfinder](wayfinder.md) set up for the findings) | There |
 | Neither | `<scratch root>/notes/<repo>-<YYYY-MM-DD>-<slug>.md`, under the scratch root in your agent instructions (it asks once if there is none) |
 
-A note dropped into a run's `notes/`, or into a directory its caller names as a notes directory, gets one line in that directory's `index.md`: the question it answers, then the file. That index is how later workers in a run find what alignment already learned instead of reading it all again. A calling skill can also name the model the reading runs on, through its model map's role; a `ship-feature` run uses its `explore` role.
+A note dropped into a run's `notes/`, or into a directory its caller names as a notes directory, gets one line in that directory's `index.md`: the question it answers, then the file. That index is how later workers in a run find what alignment already learned instead of reading it all again. The reading runs on the model map's `explore` role; a calling skill such as a [ship-feature](ship-feature.md) run hands over the one it resolved, and run on its own, `research` resolves it (by default a cheap model on medium effort, see [model-map](model-map.md)) and asks you to confirm it once before the agent starts.
 
 Notes are working documents, never committed. A finding that outlives the question belongs in a spec, the glossary, or an ADR.
 
