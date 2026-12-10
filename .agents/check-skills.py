@@ -164,34 +164,31 @@ def header_value(header: str, key: str) -> str | None:
 def sections(text: str) -> set[str]:
     """The level-2 headings of the Markdown body (after the frontmatter),
     outside fenced code blocks (``` or ~~~, indented at most three spaces)
-    and HTML comments."""
+    and HTML blocks (a comment, or a tag line, up to its end)."""
     header = frontmatter(text)
     body = text.splitlines()[len(header.splitlines()) + 2 :] if header else text.splitlines()
     found = set()
     fence = None
-    comment = False
+    block = None  # "comment" until a line holds -->, "html" until a blank line
     for line in body:
         opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if fence is None:
-            if comment:
-                comment = "-->" not in line
+            if block == "comment":
+                if "-->" in line:
+                    block = None
+            elif block == "html":
+                if not line.strip():
+                    block = None
             elif opening:
                 fence = opening.group(1)
-            elif "<!--" in line and "-->" not in line.split("<!--", 1)[1]:
-                comment = True
-            elif "<!--" in line:
-                continue
+            elif re.match(r" {0,3}<!--", line):
+                block = None if "-->" in line else "comment"
+            elif re.match(r" {0,3}</?[A-Za-z][A-Za-z0-9-]*(\s|>|/>|$)", line):
+                block = "html"
             else:
                 heading = HEADING.match(line)
                 if heading and line.startswith("## "):
                     found.add(heading.group(1))
-        elif (
-            opening
-            and opening.group(1)[0] == fence[0]
-            and len(opening.group(1)) >= len(fence)
-            and not line.strip().strip(fence[0])
-        ):
-            fence = None
     return found
 
 
@@ -264,6 +261,11 @@ def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
         failures.append(
             f"{path}: the workers key is no longer read,"
             f" put one file per worker in {rel(folder)}/workers/"
+        )
+    elif re.search(r"^\?", header, re.MULTILINE):
+        failures.append(
+            f"{path}: explicit ? keys are not supported,"
+            f" put one file per worker in {rel(folder)}/workers/ instead of a workers key"
         )
     verifier = header_value(header, "verifier")
     if verifier is not None and not WORKER_NAME.match(verifier):

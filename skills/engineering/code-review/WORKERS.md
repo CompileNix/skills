@@ -50,25 +50,25 @@ run:
   brief: |
     <your brief>
 pending:
-- file: <Hand-up file of a child you could not fully serve>
-  done:
-  - <name of a subagent of the child's you started>: <its report file>
+- <Hand-up file of a child you could not fully serve>
 done:
-- <name of a subagent of your own you started>: <its report file>
+- <Hand-up file> <entry name>: <its report file>
 skipped:
 - <applicable worker or subagent you are not asking for>: <reason>
 ```
 ````
 
-Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. The `done` lists are for a partial start (see below). Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
+Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. `done` is for a partial start (see below); an entry name is a `run` entry's name, or `continuation`. Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
 
 **Handling a Hand-up.** When a subagent you started returns `hand-up`, you are its parent:
 
-1. Serve each `pending` entry by these same steps on its `file`: start only the child's `run` entries its own `done` does not name, then the child's continuation from the original prompt at the top of that file, with every result in its Results, its `done` ones included. Its final report goes into the Results of the continuation that waits for it (step 3).
-2. Start what `run` lists, skipping any entry the top-level `done` names: a `worker` entry with the worker prompt, an `own` entry in the envelope.
-3. Start a continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.` The Results hold every started subagent's report file, those in the top-level `done` included. Entries are keyed by name; two instances of one worker are told apart by what they verify, e.g. `judge (memory)`.
+The done set is the union of the `done` lists in the file you serve and in every file its `pending` reaches; a start is skipped when that set names its file and entry.
 
-A continuation may hand up again; serve it the same way. When you cannot start part of what a request asks for, make a Hand-up of your own: that child's file goes under `pending` with the child's subagents you started under its `done`, your own starts go under the top-level `done`, and only the outstanding starts stay under `run`. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
+1. Serve each `pending` file the same way: its `run` entries not done, then its continuation unless done, whose final report goes into the Results of the file that waits for it.
+2. Serve this file's `run` entries not done: a `worker` entry with the worker prompt, an `own` entry in the envelope.
+3. Start the continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.` The Results hold every report for that file's entries, done ones included. Entries are keyed by name; two instances of one worker are told apart by what they verify, e.g. `judge (memory)`.
+
+A continuation may hand up again; serve it the same way. When you cannot start part of what you are serving, make a Hand-up of your own: the file you were serving goes under `pending`, `done` carries the whole done set you received plus every start you made, and `run` holds only your own outstanding starts. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
 
 **Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. A candidate with no verdict line in its verifier's report makes the axis unavailable: `Unavailable: <verifier> (<n> candidates without a verdict)`. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up, and add the `Cut:` counts of the files you merge to your own. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
 

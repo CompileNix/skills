@@ -389,6 +389,22 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_section_heading_inside_an_html_block_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<div>\n## Verify\n</div>\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_heading_after_inline_code_comment_opener_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "Write `<!--` to open a comment.\n\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
     def test_fence_delimiter_indented_four_spaces_does_not_close_a_fence(self):
         self.repo.write(
             f"{BUILTIN_AXES}/standards/workers/scan.md",
@@ -463,6 +479,13 @@ class CheckSkillsTest(unittest.TestCase):
                     f"{REPO_AXES}/commented",
                 )
             )
+        )
+
+    def test_explicit_key_spread_over_lines_fails(self):
+        self.repo.write(f"{REPO_AXES}/spread/AXIS.md", axis_with("spread", "?\n  workers\n: [scan]\n"))
+        self.assertFails(
+            f"{REPO_AXES}/spread/AXIS.md: explicit ? keys are not supported,"
+            f" put one file per worker in {REPO_AXES}/spread/workers/ instead of a workers key"
         )
 
     def test_repo_workers_folder_for_a_builtin_axis_passes(self):
