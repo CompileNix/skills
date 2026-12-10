@@ -31,7 +31,7 @@ Proof is tied to a commit. A fix that changes behaviour means proving again on t
 
 ## The testing grant
 
-Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. In a `ship-feature` run you grant those methods once, during alignment, and the unattended build then uses them without asking. The grant lasts for that run only, keeps every rule about *how* to test, and never reaches production, data deletion, anything outside the repository, or the [harness](../ai-coding-terms.md#harness)'s own approval prompts. Run on its own, `prove` has no grant and asks you before any method the repo gates.
+Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. A `ship-feature` run does not ask you for a grant: it derives the methods the spec's proof needs and approves them itself, so the unattended build uses them without asking. The grant lasts for that run only, keeps every rule about *how* to test, and never reaches production, data deletion, anything outside the repository, or the [harness](../ai-coding-terms.md#harness)'s own approval prompts. If the build needs a method the repo gates and the grant lacks, proof adds it within those limits, records the reason, and reports it, so the build never stalls on a method that should have been approved anyway. Run on its own, `prove` has no grant and asks you before any method the repo gates.
 
 ## Common questions
 
