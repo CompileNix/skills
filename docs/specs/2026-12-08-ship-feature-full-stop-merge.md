@@ -4,6 +4,8 @@ Source for the borrowed ideas: `t3dotgg/tstack@1a1d7b0` (`full-stop`, `full-send
 
 **Amended 2026-12-08 (alignment rework), approved by the user:** run settings come first in alignment and the testing grant last; the task graph moves into the unattended build; exploration and research happen during alignment and are reused by the build, which explores only the gaps; a tracker home publishes the spec only. The sections below are edited in place to match; "Exploration and research" is new.
 
+**Amended 2026-12-10 (auto-approved seams and grant), approved by the user:** the test seams and the testing grant are no longer questions to the user. The agent approves them itself, records each with a reason, and shows them as a note; it asks only on an **Approval escalation** (see [ADR 0011](../../.agents/adr/0011-auto-approved-seams-and-testing-grant.md)). The sections below still describe the attended seam check and grant; ADR 0011 and the skills take precedence where they differ.
+
 ## Problem Statement
 
 `ship-feature` builds a feature well but slowly. The user has to stay near the session: the run stops for seam confirmation, graph approval, and the PR, and nothing after the review proves the assembled feature actually works. A PR, when requested, stays a draft and nobody watches its CI or review bots. Every subagent runs on whatever model the harness picks, so the user cannot put a cheap model on mechanical work or a strong one on review. The review has a fixed set of axes written inline, so adding one (security, accessibility) means editing the skill, and its gate (Spec findings or hard Standards violations) has no severity scale, so it cannot tell a real bug from a nit or stop review rounds from growing the change.

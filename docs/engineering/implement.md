@@ -35,18 +35,20 @@ If the issues came from [to-issue](to-issue.md), [setup-skills](setup-skills.md)
 A run has five steps, in order:
 
 1. Read the issue and its spec, if it has one, and work out the seams.
-2. Drive [tdd](tdd.md) at the pre-agreed seams, one red-green slice at a time.
+2. Drive [tdd](tdd.md) at the seams it approves, one red-green slice at a time.
 3. Typecheck often, run single test files as it goes.
 4. Run the full test suite once, at the end.
 5. Commit to the current branch, then run [review-loop](review-loop.md), which commits its fixes on top.
 
 One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](../ai-coding-terms.md#context-window), so the intended rhythm is: clear context, implement one issue, commit, clear again. Each run needs only its issue and the spec, so you can discard the previous issue's context.
 
-## Pre-agreed seams
+## Approved seams
 
-The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is agreed before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
+The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is approved before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
 
-The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing inside `implement` agrees the seams. `tdd` is the skill that asks, and it refuses to write a test at an unconfirmed seam. So in practice the agreement happens either upstream in the spec, or in the first exchange of the run. If it happens nowhere, the run becomes "just write the code" and nothing warns you. Naming the seams in the spec is what stops that.
+The approval is `tdd`'s to make: it picks the seams and approves them itself, existing seams first, the highest available, as few as possible, and asks only when it can argue your approval is required or recommended, an **Approval escalation**. Each approved seam gets a one-line reason, what it catches and what it misses, and a short note lists them; the note waits on nothing.
+
+The spec is where the approved seams are recorded: in the chain, [to-spec](to-spec.md) records them, with their reasons, before any code exists. A run whose spec names no seams still gets `tdd`'s own approval, but the note belongs to the run and the spec outlives it. Naming the seams in the spec is what keeps the decision visible after the run.
 
 ## Common questions
 

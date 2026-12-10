@@ -1,6 +1,6 @@
 ---
 name: implement
-description: "Implement already-decided work (an issue, a spec, or a plan settled in this conversation) on the current branch, test-first at pre-agreed seams, then close out with the review loop. Use when the user asks to implement or build an issue, a small spec, or the plan just agreed, within this session."
+description: "Implement already-decided work (an issue, a spec, or a plan settled in this conversation) on the current branch, test-first at the seams tdd approves, then close out with the review loop. Use when the user asks to implement or build an issue, a small spec, or the plan just agreed, within this session."
 ---
 
 Implement the work described by the user in the spec or issues, or in the plan settled in this conversation.
@@ -9,7 +9,7 @@ If the user passes an issue reference, fetch it (and its spec, if any) from the 
 
 Note the current commit before you start: it is the fixed point for the review loop.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Call the Skill tool with "tdd" where possible, at the seams it approves.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 

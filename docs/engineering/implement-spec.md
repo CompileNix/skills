@@ -4,7 +4,7 @@
 
 `implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. Every decision that needs you (the test seams, the endpoint, the spec home, the testing grant, which model does which role) is taken before the build starts; slicing the spec into a task graph needs none of them, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves them itself from the spec and records each with its reason, putting one to you only when it can argue your approval is required or recommended. The endpoint, the spec home, and the model map are settled before the build starts; slicing the spec into a task graph needs none of them, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
 
 ## When to reach for it
 
@@ -23,7 +23,7 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| You, on its own | One attended round before the build: seams, endpoint, spec home, testing grant, and models (plus an offer to save them when a role is unmapped), each with a recommended default you accept in a word |
+| You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; the seams and the testing grant join the round only on an escalation |
 
 ## Prerequisites
 
@@ -40,7 +40,7 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | One issue, nothing else running | **Solo**: one fresh implementer builds it directly on the integration branch, no merge |
 | Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
-Every implementer builds test-first with [tdd](tdd.md) at the seams agreed up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides a recommended escalation itself and records its argument, stopping to ask you only for a required one. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
 When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
 
