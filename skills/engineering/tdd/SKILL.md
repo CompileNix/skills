@@ -17,13 +17,23 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 ## Seams: where tests go
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
-
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
+A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals. You can't test everything, so the seams you settle up front decide where testing effort lands: on the critical paths and complex logic instead of every edge case.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+
+## Seam approval
+
+This skill owns the seam decision. Pick the seams, approve each one yourself, and ask the user only on an **Approval escalation**.
+
+- **Pick:** prefer existing seams; use the highest seam available; use as few as possible; the ideal number is one.
+- **Approve:** approve each seam yourself. No test is written at an unapproved seam; "approved" means your own approval or the user's answer to an escalation.
+- **Record:** give each approved seam a one-line note on what it catches and what it misses.
+- **Tell:** send one short note listing the approved seams and their reasons, then start; the note waits on nothing.
+- **Escalate** only on a trigger:
+  - **Required:** the step is past the **Testing grant**'s fixed limits, as `prove` defines them (call the Skill tool with `prove` for its Testing grant section).
+  - **Recommended:** a new seam where no existing seam fits; more than one seam, or a seam below the highest available; a seam that adds or changes a public interface; only a too-shallow seam is available; a conflict with the spec, an ADR, or the user's earlier words; or any other reason you can state in one sentence of why the user's knowledge would change the answer. An escalation without such a sentence is not allowed.
+
+Attended (standalone use, or a **Run**'s alignment phase): an escalation is a question to the user. Unattended (**Build phase**): a recommended trigger is decided by the **Coordinator**, recorded with its argument, and leads the final report; a required trigger is a blocker question.
 
 ## Anti-patterns
 
