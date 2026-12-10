@@ -2,7 +2,7 @@
 
 ## What it does
 
-`review-loop` takes a change from "reviewed" to "the review passes". It runs [code-review](code-review.md) in rounds: each round reviews, the [agent](../ai-coding-terms.md#agent) checks every finding against the code, a fresh fix [subagent](../ai-coding-terms.md#subagent) lands the smallest fix for the ones that hold up, and the next round looks only at what changed. It stops with a verdict on one commit: pass, or failed with the open findings and both sides of each.
+`review-loop` takes a change from "reviewed" to "the review passes". It runs [code-review](code-review.md) in rounds: each round reviews, the [agent](../ai-coding-terms.md#agent) checks every finding against the code, a fresh fix [subagent](../ai-coding-terms.md#subagent) lands the smallest fix for the ones that hold up, and the next round looks, by default, only at what changed (some [cases](#rounds-budget-and-the-ledger) review the whole change again). It stops with a verdict on one commit: pass, or failed with the open findings and both sides of each.
 
 The loop fights scope creep as hard as it fights bugs. Nits and asks for work the intent leaves out are declined in one line and listed as follow-ups, never fixed, so the change leaves the loop about the size it entered. A round budget caps the whole thing, and running out of budget is a failure to report, never a quiet pass.
 
@@ -31,8 +31,8 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Rule | What it means |
 | --- | --- |
 | Budget | 3 rounds; 5 when a security, permissions, auth, data-loss, or concurrency finding stays open with evidence |
-| Later rounds | Review only the changes since the last round, plus the findings still open |
-| Cut findings | A report too long to list every blocker and should blocks the pass, and the next round reviews the whole change again |
+| Later rounds | By default, review only the changes since the last round, plus the findings still open |
+| Cut findings, or a gating axis unavailable | A report too long to list every blocker and should blocks the pass, and a gating axis that could not run is a scope nobody reviewed; either way the next round reviews the whole change again |
 | Early stop | A round that returns only nits ends the loop as a pass |
 | No new round | Comment-only or doc-only fixes and declined nits never trigger one |
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |

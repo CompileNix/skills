@@ -121,7 +121,7 @@ Security is built in, so you extend or replace it. Accessibility is not, so it i
 | Your own security review instead | `security/AXIS.md`, which replaces the axis and all its workers |
 | An accessibility review | `accessibility/AXIS.md` with the four header fields, a brief, and a severity mapping; `workers/` or scripts only once one reviewer can no longer carry it |
 
-A finder you add needs a `name` and `runs-when` header, its question, and `## Runs when`, `## Sources`, `## Brief`, and `## Verify` sections. The `judge` checks its findings against that last one.
+Add a finder when a class of flaw in your stack is one the built-in finders do not know to look for. The `judge` then tries to refute each of its findings against the finder's own verify rules, so write those to say what would make a candidate a false positive. The skill's worker-file section holds the fields and headings.
 
 **Does it review my uncommitted work?**
 
