@@ -189,6 +189,13 @@ def sections(text: str) -> set[str]:
                 heading = HEADING.match(line)
                 if heading and line.startswith("## "):
                     found.add(heading.group(1))
+        elif (
+            opening
+            and opening.group(1)[0] == fence[0]
+            and len(opening.group(1)) >= len(fence)
+            and not line.strip().strip(fence[0])
+        ):
+            fence = None
     return found
 
 

@@ -381,6 +381,14 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_heading_after_a_closed_fence_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```text\ncode\n```\n\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
     def test_section_heading_inside_an_html_comment_does_not_count(self):
         self.repo.write(
             f"{BUILTIN_AXES}/standards/workers/scan.md",
