@@ -62,7 +62,7 @@ A Proof finding (`P<n>`, axis `proof`, from `prove`) is a gating blocker like an
 
 ### 1. Review
 
-Call the Skill tool with `code-review`, passing the fixed point, the spec source, the intent, and the resolved map. Round 1 reviews the whole change. Every later round passes the narrower diff since the last reviewed commit (`git diff <last reviewed sha>`), the open review ids with their ledger lines and your replies (Proof ids close by re-proof, not review), and asks the reviewers to mark each open id `resolved` or `still open: <reason>` and number new findings after the highest id so far. A ledger line's worker tag goes with it: `code-review` routes that open id back to the worker it names. Reviewers still read surrounding code; the narrow diff only sets what they judge.
+Call the Skill tool with `code-review`, passing the fixed point, the spec source, the intent, and the resolved map. Round 1 reviews the whole change. Every later round passes the narrower diff since the last reviewed commit (`git diff <last reviewed sha>`), the open review ids with their ledger lines and your replies (Proof ids close by re-proof, not review), and asks the reviewers to mark each open id `resolved` or `still open: <reason>` and number new findings after the highest id so far. A ledger line's worker tag goes with it: `code-review` routes that open id back to the worker it names. Reviewers still read surrounding code; the narrow diff only sets what they judge. A gating axis that cut a blocker or should (a `Cut:` line under its findings) has findings with no ledger id, so the next round reviews the whole change since the fixed point instead of the narrower diff, and they are not lost.
 
 Enter every finding and every resolved or still-open mark in the ledger, and add the round's line with its reviewed commit and gate.
 
@@ -97,8 +97,8 @@ When it returns, run the repo's checks and `git diff --shortstat <fixed point>` 
 Take the first rule that applies:
 
 1. **Failed: stuck.** A finding is `cannot fix`, or a disputed id is still open after reply 2. Record both sides in two or three lines each.
-2. **Pass.** No open id remains in the ledger (Proof included), every gating axis ran in the latest round (an unavailable one holds the gate), you have no concern of your own, and every commit since that round's reviewed commit is comment-only or doc-only. A round that returns only nits passes here once you have declined them: stop early.
-3. **Next round.** Budget remains, and an open id remains, a gating axis was unavailable, or behaviour code changed since the last reviewed commit. Go to step 1. Comment-only or doc-only fixes and declined nits never earn a round on their own.
+2. **Pass.** No open id remains in the ledger (Proof included), every gating axis ran in the latest round (an unavailable one holds the gate) and cut no blocker or should, you have no concern of your own, and every commit since that round's reviewed commit is comment-only or doc-only. A round that returns only nits passes here once you have declined them: stop early.
+3. **Next round.** Budget remains, and an open id remains, a gating axis was unavailable or cut a blocker or should, or behaviour code changed since the last reviewed commit. Go to step 1. Comment-only or doc-only fixes and declined nits never earn a round on their own.
 4. **Failed: budget.** No budget remains. Budget end is not approval.
 
 The budget is 3 rounds. Extend it to 5 once, recording the reason, when a security, permissions, auth, data-loss, or concurrency finding at blocker or should stays open with evidence; the user may also ask for more.
