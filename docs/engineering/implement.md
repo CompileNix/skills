@@ -44,7 +44,7 @@ One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer
 
 ## Approved seams
 
-The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is agreed before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
+The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is approved before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
 
 The approval is `tdd`'s to make: it picks the seams and approves them itself, existing seams first, the highest available, as few as possible, and asks only when it can argue your approval is required or recommended, an **Approval escalation**. Each approved seam gets a one-line reason, what it catches and what it misses, and a short note lists them; the note waits on nothing.
 
