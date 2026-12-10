@@ -19,13 +19,12 @@ Git and the repository, read as source. Reach every conclusion by reading: no ex
 You triage, run the workers, and merge. The review itself is the workers', so you add no findings of your own.
 
 1. **Triage.** Read each finder's `runs-when` and `## Runs when` against the diff, removed lines included: a deleted check counts as much as an added call. Pick the finders that apply, with the paths each covers, and give a reason for each one you leave out. When none applies, start no worker and report `no findings (no worker applies)`. `judge` is no part of triage.
-2. **Find.** Run the picked finders in parallel.
-3. **Verify.** `judge` runs last, the verifying stage: one instance for each finder that reported findings, all in parallel, each applying its shared rules plus that finder's `## Verify`.
-4. **Merge.** Grade each finding from its verdict as `## Severity` says, and drop the false positives. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
+2. **Find and verify.** Dispatch the picked finders, then `judge` on each finder that reported findings, as the skill's dispatch says.
+3. **Merge.** Grade each finding from its verdict as `## Severity` says, and drop the false positives. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
 
 Each finding line names its worker, as `security-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>`. The claim of a should or nit says what holds it there: the precondition, the internal route, `hardening`, `pre-existing`, or the fact `judge` could not check.
 
-In a later round each open finding goes back to the worker its tag names, and one that worker marks still open goes through `judge` again. A finding `judge` now calls a false positive is resolved.
+In a later round the skill routes each open finding as usual. A finding `judge` now calls a false positive is resolved. One it still confirms stays open: the merged report keeps its id and states its grade from the new verdict, as `security-2 still open: now nit (cannot verify)`. A regrade to nit closes it for the gate.
 
 ## Severity
 
