@@ -109,7 +109,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 - With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
 - Run with an unmapped role, it asks once about saving the map, and a repo map answer shows up as a separate map-only commit after the report, never in the reviewed diff.
 - A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
-- Each axis delivers a report file in the scratch space, counted with `wc -w` against the axis's `max-words` before it comes back (weakest findings dropped first, never a blocker); the reviewer returns the file path plus a free-form summary under 150 words, and a missing file shows up as that axis's `unavailable`.
+- Each axis delivers a report file in the scratch space, counted with `wc -w` against the axis's `max-words` before it comes back (weakest findings dropped first and counted by severity, never a blocker); the reviewer returns the file path plus a free-form summary under 150 words, and a missing file shows up as that axis's `unavailable`.
 
 ## Where it fits
 
