@@ -20,11 +20,11 @@ You triage, run the workers, and merge. The review itself is the workers', so yo
 
 1. **Triage.** Read each finder's `runs-when` and `## Runs when` against the diff, removed lines included: a deleted check counts as much as an added call. Pick the finders that apply, with the paths each covers, and give a reason for each one you leave out. When none applies, start no worker and report `no findings (no worker applies)`. `judge` is no part of triage.
 2. **Find and verify.** Dispatch the picked finders, then `judge` on each finder that reported findings, as the skill's dispatch says.
-3. **Merge.** Grade each finding from its verdict as `## Severity` says, and drop the false positives and the pre-existing flaws. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
+3. **Merge.** Grade and drop each finding from its verdict as `## Severity` says. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
 
 Each finding line names its worker, as `security-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>`. The claim of a should or nit says what holds it there: the precondition, the internal route, `hardening`, or the fact `judge` could not check.
 
-In a later round, a finding `judge` now calls a false positive or pre-existing is resolved; the skill's rules cover the rest.
+In a later round, a `pre-existing` verdict resolves a finding too; the skill covers the rest.
 
 ## Severity
 

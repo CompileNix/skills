@@ -33,7 +33,7 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Budget | 3 rounds; 5 when a security, permissions, auth, data-loss, or concurrency finding stays open with evidence |
 | Later rounds | By default, review only the changes since the last round, plus the findings still open |
 | Cut findings, or a gating axis unavailable | A report too long to list every blocker and should blocks the pass, and a gating axis that could not run is a scope nobody reviewed; either way the next round reviews the whole change again |
-| Early stop | A round that returns only nits ends the loop as a pass when every gating axis ran |
+| Early stop | A round that returns only nits ends the loop as a pass when the gate passes |
 | No new round | Comment-only or doc-only fixes and declined nits never trigger one |
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |
 | Verdict | Tied to the commit reviewed; it survives comment-only or doc-only changes and a clean rebase, as [prove](prove.md) defines it, and any other change needs the gate to pass again |

@@ -381,6 +381,22 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_section_heading_inside_an_html_comment_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<!--\n## Verify\n-->\n<!-- ## Verify -->\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_fence_delimiter_indented_four_spaces_does_not_close_a_fence(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```markdown\n    ```\n## Verify\n```\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
     def test_section_heading_in_the_frontmatter_does_not_count(self):
         self.repo.write(
             f"{BUILTIN_AXES}/standards/workers/scan.md",
@@ -429,6 +445,9 @@ class CheckSkillsTest(unittest.TestCase):
         self.repo.write(f"{REPO_AXES}/spaced/AXIS.md", axis_with("spaced", "workers : [scan]\n"))
         self.repo.write(f"{REPO_AXES}/explicit/AXIS.md", axis_with("explicit", "? workers\n: [scan]\n"))
         self.repo.write(f"{REPO_AXES}/qexplicit/AXIS.md", axis_with("qexplicit", "? 'workers'\n: [scan]\n"))
+        self.repo.write(
+            f"{REPO_AXES}/commented/AXIS.md", axis_with("commented", "? workers # legacy\n: [scan]\n")
+        )
         self.assertFails(
             *(
                 f"{axis}/AXIS.md: the workers key is no longer read,"
@@ -441,6 +460,7 @@ class CheckSkillsTest(unittest.TestCase):
                     f"{REPO_AXES}/spaced",
                     f"{REPO_AXES}/explicit",
                     f"{REPO_AXES}/qexplicit",
+                    f"{REPO_AXES}/commented",
                 )
             )
         )

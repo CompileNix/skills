@@ -163,16 +163,24 @@ def header_value(header: str, key: str) -> str | None:
 
 def sections(text: str) -> set[str]:
     """The level-2 headings of the Markdown body (after the frontmatter),
-    outside fenced code blocks (``` or ~~~)."""
+    outside fenced code blocks (``` or ~~~, indented at most three spaces)
+    and HTML comments."""
     header = frontmatter(text)
     body = text.splitlines()[len(header.splitlines()) + 2 :] if header else text.splitlines()
     found = set()
     fence = None
+    comment = False
     for line in body:
-        opening = re.match(r"\s*(`{3,}|~{3,})", line)
+        opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if fence is None:
-            if opening:
+            if comment:
+                comment = "-->" not in line
+            elif opening:
                 fence = opening.group(1)
+            elif "<!--" in line and "-->" not in line.split("<!--", 1)[1]:
+                comment = True
+            elif "<!--" in line:
+                continue
             else:
                 heading = HEADING.match(line)
                 if heading and line.startswith("## "):
@@ -251,7 +259,7 @@ def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
     if name and name != folder.name:
         failures.append(f"{path}: name {name!r} differs from folder {folder.name!r}")
     if header_value(header, "workers") is not None or re.search(
-        r"^\?[ \t]+[\"']?workers[\"']?[ \t]*$", header, re.MULTILINE
+        r"^\?[ \t]+[\"']?workers[\"']?[ \t]*(#.*)?$", header, re.MULTILINE
     ):
         failures.append(
             f"{path}: the workers key is no longer read,"
