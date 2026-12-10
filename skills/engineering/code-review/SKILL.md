@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, and Visual, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, Security, and Visual, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
@@ -16,6 +16,7 @@ Each axis is a folder named after the axis, and its entry file is `AXIS.md`. The
 | [standards](./axes/standards/AXIS.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
 | [spec](./axes/spec/AXIS.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
 | [correctness](./axes/correctness/AXIS.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
+| [security](./axes/security/AXIS.md) | Does it give an attacker something to use: a memory, parser, permission, or injection flaw? | always | yes |
 | [visual](./axes/visual/AXIS.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
 
 A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`). A flat Markdown file directly in an axis directory is not an axis (see step 3).
@@ -123,7 +124,7 @@ Check any global style rule this prompt lists exactly once, scoped to the diff; 
 Grade every finding with the axis's Severity mapping only. The report holds one line per finding:
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
 or the single line "no findings".
-Before returning, count the report file with `wc -w`; if it is over <max-words>, trim it: drop finding lines weakest first (nits before shoulds, never a blocker), and tighten claim and fix wording only if blockers alone still exceed the cap; count again. Never return an over-limit report.
+Before returning, count the report file with `wc -w`; if it is over <max-words>, trim it: drop finding lines weakest first (nits before shoulds, never a blocker), end the findings with one line per severity you cut (`Cut: <count> <severity>`), and tighten claim and fix wording only if blockers alone still exceed the cap; count again. Never return an over-limit report.
 Return only the report file path and a free-form summary under 150 words.
 ```
 
@@ -202,13 +203,13 @@ Leave out the keys and entries you have nothing for. A Hand-up file is exempt fr
 
 A continuation may hand up again; serve it the same way. When you cannot start what a request asks for, make a Hand-up of your own with that file under `pending`. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
 
-**Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
+**Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up, and add the `Cut:` counts of the files you merge to your own. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
 
 **Later rounds.** Each open finding goes to the worker its tag names, which runs on it even when triage would leave it out, and marks it resolved or still open beside its new findings in the narrower diff. A still-open finding goes through the verifier again when the axis has one. The reviewer rechecks an open finding with no tag itself.
 
 ### 6. Report
 
-Read every axis's report file from the path step 5 gave it; a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line under the findings. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Read every axis's report file from the path step 5 gave it; a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line and any `Cut:` lines under the findings; the gate counts include the findings cut. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
 List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 
@@ -230,6 +231,7 @@ A change can pass one axis and fail another:
 - Code that follows every standard but implements the wrong thing: **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions: **Spec pass, Standards fail.**
 - Code that matches the spec on paper but breaks a caller or the intended case: **Spec pass, Correctness fail.**
+- Code that does its job for honest input but lets crafted input read another user's data: **Correctness pass, Security fail.**
 - Code that is correct and conventional but renders wrong (overlap, clipped text, a broken layout): **Visual fail** with everything else passing.
 
 Reporting them separately stops one axis from masking another.
