@@ -36,7 +36,7 @@ Present the missing settings in one round in the grilling format, numbered, each
 
 Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
 
-The seams and the Testing grant are not round items. Call the Skill tool with `tdd` for its Seam approval section and approve the seams yourself; call the Skill tool with `prove` for its Testing grant section and derive the grant from the spec. An **Approval escalation** keeps either of them a round item: attended, an escalation is a question to the user.
+The seams and the Testing grant are not round items. Call the Skill tool with `tdd` for its Seam approval section and approve the seams yourself; call the Skill tool with `prove` for its Testing grant section and derive the grant from the spec. Post the approved seams and the grant to the user as a note, each with its reason; the note waits on nothing. An **Approval escalation** keeps either of them a round item: attended, an escalation is a question to the user.
 
 Record the approvals, the approved seams and the Testing grant with their reasons, the resolved map with each role's route, the persistence decision (an approved **Repo map** as a pending request, as [Scratch runs](scratch-runs.md) says), and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
 
@@ -74,8 +74,8 @@ Take the build shape per frontier:
 Each implementer:
 
 - confirms its worktree is based on the integration branch before starting; if the harness used the wrong base, starts from the right one while preserving existing work;
-- receives the exact spec, issue, agreed seams, and the notes serving its issue by absolute path (verify the worker can read them);
-- calls the Skill tool with `tdd` to build the issue test-first at the agreed seams; a seam outside them comes back to you rather than being invented;
+- receives the exact spec, issue, approved seams, and the notes serving its issue by absolute path (verify the worker can read them);
+- calls the Skill tool with `tdd` to build the issue test-first at the approved seams; a seam outside them comes back to you rather than being invented;
 - follows the commit checks in [Scratch runs](scratch-runs.md);
 - in parallel shape, merges the integration branch tip into its branch before reporting done, then reports its commit SHA.
 
@@ -131,7 +131,7 @@ Ask only when the build cannot continue alone:
 
 - proof is impossible (an unprovable claim);
 - the gate cannot pass and you cannot fix it;
-- the next step is outside the grant or the limits every grant keeps (call the Skill tool with `prove` for them), closes a PR, or force-pushes any branch other than this run's PR branch;
+- the next step is outside the limits every grant keeps (call the Skill tool with `prove` for them), closes a PR, or force-pushes any branch other than this run's PR branch;
 - an ambiguity that changes the result, including a graph question the spec and notes cannot answer and a spec that needs to change (update it on the branch, and the approved hash in the record, only with the user's approval);
 - another PR makes this one obsolete;
 - a role's model became unreachable.

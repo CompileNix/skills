@@ -68,7 +68,7 @@ Findings that matter beyond the run go into the spec, the glossary, or an ADR; t
 
 ### 5. Write the spec
 
-Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, and records the auto-approved test seams in the spec. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
+Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, approves the test seams by `tdd`'s rule (call the Skill tool with `tdd` for its Seam approval section), and records each seam with its reason in the spec. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
 
 Record the spec's location, the approved seams, and the spec's content hash in `alignment.md`.
 
