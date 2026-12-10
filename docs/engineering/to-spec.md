@@ -4,7 +4,7 @@
 
 `to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)** and writes it to its **spec home**: a scratch file outside the repo, a dated file in Git, or one [issue](../ai-coding-terms.md#issue) on your tracker.
 
-It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones.
+It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones. The test seams follow the same rule: the agent picks and approves them itself and records them in the spec, and you are asked about one only when it can argue your approval is required or recommended, an **Approval escalation**.
 
 ## When to reach for it
 
@@ -46,9 +46,9 @@ So the spec does not validate or decide anything. It records what you decided, i
 
 ## Seams before prose
 
-Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and checks them with you. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
+Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and approves them itself. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one. Each approved seam is recorded in the spec with its one-line reason, what it catches and what it misses. You are asked about a seam only when the agent can argue your approval is required or recommended.
 
-Other skills use those agreed seams later. [tdd](tdd.md) works only at seams you agreed in advance. [code-review](code-review.md) reviews the diff against the spec, so a seam nobody agreed to shows up as a review finding. Both connections go through this document. That is why you should take the seam conversation seriously here, and not leave it for implementation.
+Other skills use those approved seams later. [tdd](tdd.md) works only at approved seams. [code-review](code-review.md) reviews the diff against the spec, so a seam nobody approved shows up as a review finding. Both connections go through this document. That is why the seams are settled here, and not left for implementation.
 
 ## Common questions
 
@@ -73,7 +73,7 @@ A tracker issue may not return a very large spec in full, and outside a run the 
 ## It's working if
 
 - It starts writing instead of asking you a new round of questions.
-- It shows you the seams before it writes, and proposes as few as it can.
+- It records every approved seam in the spec, each with its one-line reason, and proposes as few as it can.
 - It uses your project's nouns, not generic product-management boilerplate.
 - You remember making every decision in it. It invented nothing to fill a section.
 - The out-of-scope section lists real things. The things you refused are usually the most useful lines on the page.
