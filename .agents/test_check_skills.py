@@ -349,6 +349,22 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_section_heading_inside_a_tilde_fence_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "~~~markdown\n## Verify\n~~~\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_other_fence_delimiter_inside_a_fence_does_not_close_it(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "~~~markdown\n```\n## Verify\n~~~\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
     def test_only_the_verifying_worker_may_omit_verify(self):
         axis = f"{BUILTIN_AXES}/security"
         unverified = ("Runs when", "Sources", "Brief")
@@ -385,6 +401,8 @@ class CheckSkillsTest(unittest.TestCase):
             f"{REPO_AXES}/blocky/AXIS.md", axis_with("blocky", "workers:\n  - scan\n")
         )
         self.repo.write(f"{REPO_AXES}/empty/AXIS.md", axis_with("empty", "workers: []\n"))
+        self.repo.write(f"{REPO_AXES}/quoted/AXIS.md", axis_with("quoted", '"workers": [scan]\n'))
+        self.repo.write(f"{REPO_AXES}/spaced/AXIS.md", axis_with("spaced", "workers : [scan]\n"))
         self.assertFails(
             *(
                 f"{axis}/AXIS.md: the workers key is no longer read,"
@@ -393,6 +411,8 @@ class CheckSkillsTest(unittest.TestCase):
                     f"{BUILTIN_AXES}/standards",
                     f"{REPO_AXES}/blocky",
                     f"{REPO_AXES}/empty",
+                    f"{REPO_AXES}/quoted",
+                    f"{REPO_AXES}/spaced",
                 )
             )
         )

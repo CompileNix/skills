@@ -157,18 +157,22 @@ def missing_keys(header: str, keys: tuple[str, ...]) -> list[str]:
 
 def header_value(header: str, key: str) -> str | None:
     """The key's value in the frontmatter header, "" if empty, None if absent."""
-    found = re.search(rf"^{re.escape(key)}:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
+    found = re.search(rf"^[\"']?{re.escape(key)}[\"']?[ \t]*:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
     return found.group(1) if found else None
 
 
 def sections(text: str) -> set[str]:
-    """The level-2 headings outside fenced code blocks."""
+    """The level-2 headings outside fenced code blocks (``` or ~~~)."""
     found = set()
-    fenced = False
+    fence = None
     for line in text.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        elif not fenced:
+        delimiter = line.lstrip()[:3]
+        if delimiter in ("```", "~~~"):
+            if fence is None:
+                fence = delimiter
+            elif fence == delimiter:
+                fence = None
+        elif fence is None:
             heading = HEADING.match(line)
             if heading and line.startswith("## "):
                 found.add(heading.group(1))
