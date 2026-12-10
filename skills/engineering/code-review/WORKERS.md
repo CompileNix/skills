@@ -29,6 +29,7 @@ Review only: do not edit, commit, or push the reviewed repo. Your only writes ar
 <the Repo, Diff, Commits, and Intent lines of the worker's prompt, unchanged>
 Brief, from worker <worker> of the <axis> axis:
 <the worker's brief>
+Paths: <the paths of its `own` entry>.
 Report file: <absolute path>.
 Model: <the worker's model, effort, route>. To use subagents of your own, follow "Workers and the Hand-up" in <absolute path of WORKERS.md>; read only that file and "Axis workers" in <absolute path of SKILL.md>.
 <the report format and `wc -w` lines of the worker's prompt, unchanged>
@@ -50,20 +51,22 @@ run:
     <your brief>
 pending:
 - <report file of a child's Hand-up you could not serve>
+done:
+- <name of a subagent you started>: <its report file>
 skipped:
 - <applicable worker or subagent you are not asking for>: <reason>
 ```
 ````
 
-Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
+Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. `done` is for a partial start (see below). Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
 
 **Handling a Hand-up.** When a subagent you started returns `hand-up`, you are its parent:
 
 1. Serve each `pending` file by these same steps, which include starting that child's continuation from the original prompt at the top of its file. Its final report goes into the Results of the continuation that waits for it (step 3).
-2. Start what `run` lists: a `worker` entry with the worker prompt, an `own` entry in the envelope.
-3. Start a continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.`
+2. Start what `run` lists, skipping any entry a `done` list already names: a `worker` entry with the worker prompt, an `own` entry in the envelope.
+3. Start a continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.` The Results hold every started subagent's report file, those in `done` included.
 
-A continuation may hand up again; serve it the same way. When you cannot start what a request asks for, make a Hand-up of your own with that file under `pending`. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
+A continuation may hand up again; serve it the same way. When you cannot start part of what a request asks for, make a Hand-up of your own with that file under `pending`, list what you did start under `done` with their report files, and put only the outstanding starts under `run`. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
 
 **Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. A candidate with no verdict line in its verifier's report makes the axis unavailable: `Unavailable: <verifier> (<n> candidates without a verdict)`. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up, and add the `Cut:` counts of the files you merge to your own. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
 

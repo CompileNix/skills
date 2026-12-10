@@ -365,6 +365,30 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_shorter_or_other_closer_does_not_close_a_longer_fence(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "````markdown\n```\n## Verify\n````\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_closing_fence_with_trailing_text_does_not_close(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```markdown\n``` text\n## Verify\n```\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_section_heading_in_the_frontmatter_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            "---\nname: scan\nruns-when: always\n## Verify\n---\n\nThe question?\n\n"
+            + "".join(f"## {s}\n\nText.\n\n" for s in ("Runs when", "Sources", "Brief")),
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
     def test_only_the_verifying_worker_may_omit_verify(self):
         axis = f"{BUILTIN_AXES}/security"
         unverified = ("Runs when", "Sources", "Brief")
@@ -403,6 +427,8 @@ class CheckSkillsTest(unittest.TestCase):
         self.repo.write(f"{REPO_AXES}/empty/AXIS.md", axis_with("empty", "workers: []\n"))
         self.repo.write(f"{REPO_AXES}/quoted/AXIS.md", axis_with("quoted", '"workers": [scan]\n'))
         self.repo.write(f"{REPO_AXES}/spaced/AXIS.md", axis_with("spaced", "workers : [scan]\n"))
+        self.repo.write(f"{REPO_AXES}/explicit/AXIS.md", axis_with("explicit", "? workers\n: [scan]\n"))
+        self.repo.write(f"{REPO_AXES}/qexplicit/AXIS.md", axis_with("qexplicit", "? 'workers'\n: [scan]\n"))
         self.assertFails(
             *(
                 f"{axis}/AXIS.md: the workers key is no longer read,"
@@ -413,6 +439,8 @@ class CheckSkillsTest(unittest.TestCase):
                     f"{REPO_AXES}/empty",
                     f"{REPO_AXES}/quoted",
                     f"{REPO_AXES}/spaced",
+                    f"{REPO_AXES}/explicit",
+                    f"{REPO_AXES}/qexplicit",
                 )
             )
         )

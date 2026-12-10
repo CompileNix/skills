@@ -162,20 +162,28 @@ def header_value(header: str, key: str) -> str | None:
 
 
 def sections(text: str) -> set[str]:
-    """The level-2 headings outside fenced code blocks (``` or ~~~)."""
+    """The level-2 headings of the Markdown body (after the frontmatter),
+    outside fenced code blocks (``` or ~~~)."""
+    header = frontmatter(text)
+    body = text.splitlines()[len(header.splitlines()) + 2 :] if header else text.splitlines()
     found = set()
     fence = None
-    for line in text.splitlines():
-        delimiter = line.lstrip()[:3]
-        if delimiter in ("```", "~~~"):
-            if fence is None:
-                fence = delimiter
-            elif fence == delimiter:
-                fence = None
-        elif fence is None:
-            heading = HEADING.match(line)
-            if heading and line.startswith("## "):
-                found.add(heading.group(1))
+    for line in body:
+        opening = re.match(r"\s*(`{3,}|~{3,})", line)
+        if fence is None:
+            if opening:
+                fence = opening.group(1)
+            else:
+                heading = HEADING.match(line)
+                if heading and line.startswith("## "):
+                    found.add(heading.group(1))
+        elif (
+            opening
+            and opening.group(1)[0] == fence[0]
+            and len(opening.group(1)) >= len(fence)
+            and not line.strip().strip(fence[0])
+        ):
+            fence = None
     return found
 
 
@@ -242,7 +250,9 @@ def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
     name = header_value(header, "name")
     if name and name != folder.name:
         failures.append(f"{path}: name {name!r} differs from folder {folder.name!r}")
-    if header_value(header, "workers") is not None:
+    if header_value(header, "workers") is not None or re.search(
+        r"^\?[ \t]+[\"']?workers[\"']?[ \t]*$", header, re.MULTILINE
+    ):
         failures.append(
             f"{path}: the workers key is no longer read,"
             f" put one file per worker in {rel(folder)}/workers/"

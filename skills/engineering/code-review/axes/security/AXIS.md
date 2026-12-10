@@ -20,11 +20,11 @@ You triage, run the workers, and merge. The review itself is the workers', so yo
 
 1. **Triage.** Read each finder's `runs-when` and `## Runs when` against the diff, removed lines included: a deleted check counts as much as an added call. Pick the finders that apply, with the paths each covers, and give a reason for each one you leave out. When none applies, start no worker and report `no findings (no worker applies)`. `judge` is no part of triage.
 2. **Find and verify.** Dispatch the picked finders, then `judge` on each finder that reported findings, as the skill's dispatch says.
-3. **Merge.** Grade each finding from its verdict as `## Severity` says, and drop the false positives. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
+3. **Merge.** Grade each finding from its verdict as `## Severity` says, and drop the false positives and the pre-existing flaws. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
 
-Each finding line names its worker, as `security-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>`. The claim of a should or nit says what holds it there: the precondition, the internal route, `hardening`, `pre-existing`, or the fact `judge` could not check.
+Each finding line names its worker, as `security-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>`. The claim of a should or nit says what holds it there: the precondition, the internal route, `hardening`, or the fact `judge` could not check.
 
-In a later round the skill routes each open finding as usual. A finding `judge` now calls a false positive is resolved. One it still confirms stays open: the merged report keeps its id and states its grade from the new verdict, as `security-2 still open: now nit (cannot verify)`. A regrade to nit closes it for the gate.
+In a later round, a finding `judge` now calls a false positive or pre-existing is resolved; the skill's rules cover the rest.
 
 ## Severity
 
@@ -32,6 +32,6 @@ A finder reports every candidate whose path from untrusted input it can describe
 
 - **blocker**: a true positive that untrusted input reaches in a shipped build or deployment, that the diff introduced or exposed, and that needs no attacker precondition beyond the access any user of that interface has.
 - **should**: such a true positive that needs an attacker precondition (a higher role, a non-default setting, local access, a race to win) or sits on an internal-only route.
-- **nit**: `cannot verify`, a hardening suggestion, or a pre-existing flaw the diff neither introduced nor exposed.
+- **nit**: `cannot verify`, or a hardening suggestion.
 
-A false positive is dropped.
+A false positive is dropped, and so is a true positive the diff neither introduced nor exposed (`pre-existing`).

@@ -51,7 +51,7 @@ Each axis's reviewer runs on the model your model map gives `review.<axis>`, els
 | Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec | The diff, the code around it, and every caller | The diff and the code paths from untrusted input | Images of the surfaces the diff touches |
 | blocker | Breach of a standard that says "must" | Requirement missing, partial, or wrong | The intended case is wrong | A verified flaw the diff introduced or exposed, open to any user of the interface | Surface broken for its user |
 | should | Any other documented-standard breach | Scope creep | A real bug callers will hit within the intent | Such a flaw that needs an attacker precondition or sits on an internal-only route | A defect a user will notice |
-| nit | Every baseline smell | (none) | Rare cases, polish, code the intent does not need | Cannot verify, hardening, a flaw that was already there | Polish |
+| nit | Every baseline smell | (none) | Rare cases, polish, code the intent does not need | Cannot verify, hardening | Polish |
 
 Every finding carries a stable id (`correctness-2`), a severity, a location, the claim, and a suggested fix. The mapping from finding to severity is fixed per axis, so the same finding grades the same way in every round and on every reviewer model. The **gate** is simple: no open blocker or should on any gating axis. Nits never hold a change back.
 
@@ -96,7 +96,7 @@ The point is a **verified** finding rather than a plausible one:
 
 - A `judge` instance per finder tries to refute that finder's findings. It traces each one back to where untrusted input enters, checks that the code ships, and decides whether the diff introduced or exposed the flaw.
 - It rejects a finding only by naming the protecting line. "It is behind auth" names nothing.
-- The evidence sets the severity, never the bug class. A false positive is dropped, and a guard outside the repository, such as a gateway, leaves a "cannot verify" nit that stays visible without blocking.
+- The evidence sets the severity, never the bug class. A false positive is dropped, and so is a true positive the diff neither introduced nor exposed. A guard outside the repository, such as a gateway, leaves a "cannot verify" nit that stays visible without blocking.
 - A diff no finder covers, such as a docs edit, passes with `no findings (no worker applies)` and starts no worker.
 - It reads source only: no scanners, and nothing under review is built or run.
 

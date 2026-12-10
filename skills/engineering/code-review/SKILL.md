@@ -129,17 +129,19 @@ Before returning, count the report file with `wc -w`; if it is over <max-words>,
 Return only the report file path and a free-form summary under 150 words.
 ```
 
-On an axis with workers, change "do not start subagents" to "start no subagents but the axis's workers", and add:
+On an axis with workers, change "do not start subagents" to "start no subagents but the axis's workers and the subagents and continuations WORKERS.md has you start when serving a worker's Hand-up", and add:
 
 ```
 Run your workers as "Axis workers" in <absolute path of this SKILL.md> and <absolute path of WORKERS.md> say; follow only that section and that file. Your report may also hold the worker tag and closing lines they give.
 ```
 
+When a reviewer returns a summary starting `hand-up`, read [WORKERS.md](./WORKERS.md) and follow "Handling a Hand-up" to serve it, then carry on with its final continuation's report file.
+
 A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in the reviewer's prompt as above.
 
 ### 6. Report
 
-Read every axis's report file from the path step 5 gave it; a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line and any `Cut:` lines under the findings; the gate counts include the findings cut. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Read every axis's report file from the path step 5 gave it (the final continuation's, when you served a Hand-up); a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line and any `Cut:` lines under the findings; the gate counts include the findings cut. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
 List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 
