@@ -40,7 +40,7 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
 The **Testing grant** is every test method a proof needs, drawn from the canonical methods (running the app, a dev server, browser automation, computer use, simulators or devices, screenshots, visual checks), each with the reason proof needs it. In a run, derive it from the finished spec; standalone, from the claims being proved. Either way: map each claim and the step that proves it to the canonical methods it needs, list only those, approve the list itself with no question, and post it as a note that waits on nothing. A granted method may be used even where the repo's instructions say to ask first or to leave testing to the user.
 
-Rules about *how* to test still apply: the named command, fixture, environment, or check the repo prescribes, and its testing bar for kept tests. The grant covers proof only, and every grant keeps the same four hard noes, whatever its list says. None of them is ever put to the user as a question:
+Rules about *how* to test still apply: the named command, fixture, environment, or check the repo prescribes, and its testing bar for kept tests. The grant (its method list) covers proof only: the four hard noes and the consent rule below bind every step of the work, build steps included, and a step past them is skipped and recorded, never asked. Every grant keeps the same four hard noes, whatever its list says. None of them is ever put to the user as a question:
 
 1. **No access to production systems of any kind**, `read-only` included. An environment that might be production counts as production.
 2. **No deleting data the work did not create.**

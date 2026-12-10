@@ -130,7 +130,7 @@ Nobody prompts the run again once your turn ends, so stay active from the first 
 
 ## Blockers
 
-`prove`'s four hard noes and its consent rule bind every step of the run, build steps included, not only proof (call the Skill tool with `prove` for its Testing grant section). A step past a no, or an environment change nobody consented to, is never taken and never asked: it is skipped and recorded, and any claim it would have served ends unproven, so the PR stays a draft.
+`prove`'s four hard noes and its consent rule bind every step of the run, build steps included, not only proof (call the Skill tool with `prove` for its Testing grant section). A step past a no, or an environment change nobody consented to, is never taken and never asked: it is skipped and recorded, and the claim it would have served goes through `prove`'s safe path, proved with the strongest method inside the limits and unproven only when that cannot observe it. The PR stays a draft only for a claim that stays unproven.
 
 Ask only when the build cannot continue alone:
 

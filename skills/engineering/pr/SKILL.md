@@ -21,7 +21,7 @@ A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the 
 
 ## 1. Find the existing PR
 
-Look for an open PR whose source branch is the current branch: T3 Code's `pull_request_list` when present, else `gh pr view` or `glab mr view`. When one exists, update its title and body in place (step 6) rather than opening a second.
+Look for an open PR whose source branch is the current branch: T3 Code's `pull_request_list` when present, else `gh pr view` or `glab mr view`. When one exists, update its title and body in place (step 6) rather than opening a second, and carry its state (ready or draft) into step 6.
 
 ## 2. Review the diff
 
@@ -241,7 +241,7 @@ Before submission, read the title, body, quotes, screenshots, and attachments fo
 
 ## 6. File the PR
 
-Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is a draft and the caller reports a passed gate with no unproven claim, mark it ready.
+Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is ready and the caller reports an unproven claim, convert it to a draft, and when it is a draft and the caller reports a passed gate with no unproven claim, mark it ready. Never mark a draft ready while any claim is unproven.
 
 Pick the filing route in this order:
 
