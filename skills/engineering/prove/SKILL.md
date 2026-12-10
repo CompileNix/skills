@@ -38,11 +38,16 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
 ## Testing grant
 
-The **Testing grant** is the list of test methods the user approved in a run's alignment phase (running the app, a dev server, browser automation, computer use, simulators or devices, screenshots, visual checks). For that run only, a granted method may be used even where the repo's instructions say to ask first or to leave testing to the user.
+The **Testing grant** is every test method the spec's proof needs, drawn from the canonical methods (running the app, a dev server, browser automation, computer use, simulators or devices, screenshots, visual checks) and auto-approved for the run. Derive it from the finished spec: map each claim and the step that proves it to the canonical methods it needs, and list only those; the agent approves the list without asking the user. For that run only, a granted method may be used even where the repo's instructions say to ask first or to leave testing to the user.
+
+Every grant keeps the same two fixed limits:
 
 - Rules about *how* to test still apply: the named command, fixture, environment, or check the repo prescribes, and its testing bar for kept tests.
 - The grant covers proof only. Production systems, deleting data, anything outside the repository, and harness or system approval prompts stay outside it whatever the list says; such a step is a blocker question.
-- A gated method missing from the grant is a blocker question in a run, asked once with the method and why proof needs it.
+
+The grant then applies differently in a run and on its own:
+
+- In a run, a gated method that proof finds the grant lacks is added to the grant within the fixed limits, with the reason proof needs it, recorded in the evidence summary and returned with the verdict so the Coordinator can add it to the run record. A step past the fixed limits stays a blocker question.
 - **Standalone** there is no grant: ask the user before using any method the repo's instructions gate, and use the method once they agree.
 
 ## Evidence
@@ -61,7 +66,7 @@ Proved at <full SHA>.
 
 - <claim>: <method>, <what was observed> (`<evidence file>`)
 - CI checks: <commands run>: <result>
-- Granted methods used: <list, or none>
+- Granted methods used: <list, or none>; each method added mid-build carries the reason proof needed it
 - Tests kept: <test paths, or none>
 ```
 
