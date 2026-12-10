@@ -64,7 +64,7 @@ Begin the file with your own original prompt, verbatim, so whichever ancestor se
 
 The done set is the union of the `done` lists in the file you serve and in every file its `pending` reaches; a start is skipped when that set or a `pending` entry names its file and entry.
 
-1. Serve each `pending` file the same way: its `run` entries not done, then its continuation unless done, whose final report is the result of the file and entry the `pending` entry names.
+1. Serve each `pending` file the same way, children first: a file's continuation starts only after every `pending` file that names it as owner has finished. Serve its `run` entries not done, then its continuation unless done, whose final report is the result of the file and entry the `pending` entry names.
 2. Serve this file's `run` entries not done: a `worker` entry with the worker prompt, an `own` entry in the envelope.
 3. Start the continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.` The Results hold every report for that file's entries, done ones included. Entries are keyed by name; two instances of one worker are told apart by what they verify, e.g. `judge (memory)`.
 
