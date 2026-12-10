@@ -3,7 +3,7 @@ name: to-spec
 description: "Synthesize the current conversation into a spec (problem, user stories, implementation and testing decisions) without a new interview, and write it to its spec home: scratch, a Git path, or the issue tracker. Use when the user wants a settled design or conversation turned into a spec or PRD, or when a ship-feature run reaches its spec step."
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Synthesize what you already know; the deciding is done, so ask the user nothing beyond the seam check in step 2.
+This skill takes the current conversation context and codebase understanding and produces a spec. Synthesize what you already know; the deciding is done, so ask the user nothing as a routine step, only when an **Approval escalation** applies (step 2).
 
 ## Spec home
 
@@ -19,9 +19,7 @@ Choose the **spec home** before starting, taking the first that applies: the hom
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
-
-Check with the user that these seams match their expectations.
+2. Sketch out the seams at which you're going to test the feature. Call the Skill tool with `tdd` for its Seam approval section and follow it: it owns the picking rule (prefer existing seams, the highest seam available, as few as possible), the one-line reason each approved seam gets, and the **Approval escalation** triggers. Record each approved seam and its reason in the spec's **Testing Decisions** section. When an escalation applies, put it to the user; otherwise start writing with no question.
 
 3. Write the spec using the template below, to its home:
    - **Scratch:** Write only to the resolved path. Confirm before replacing an existing file.
@@ -74,6 +72,7 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 A list of testing decisions that were made. Include:
 
+- The approved test seams: one line per seam, what it catches and what it misses
 - A description of what makes a good test (only test external behavior, not implementation details)
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)

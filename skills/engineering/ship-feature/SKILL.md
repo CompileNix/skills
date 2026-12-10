@@ -68,13 +68,13 @@ Findings that matter beyond the run go into the spec, the glossary, or an ADR; t
 
 ### 5. Write the spec
 
-Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, and confirms the test seams with the user. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
+Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, and records the auto-approved test seams in the spec. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base.
 
 Record the spec's location, the approved seams, and the spec's content hash in `alignment.md`.
 
-### 6. Grant the testing methods
+### 6. Derive the testing grant
 
-Ask for the **Testing grant** once, from the finished spec, as one question in the grilling format. Call the Skill tool with `prove` for its Testing grant section first, and propose the grant within the limits every grant keeps. Recommend the `Testing grant` in `docs/agents/run-defaults.md`, else exactly the methods the spec's proof needs; either way, name the methods the spec's proof needs, so a default that lacks one shows. Record the approved method list in `alignment.md`.
+Call the Skill tool with `prove` for its Testing grant section, and derive the grant from the finished spec: the test methods the spec's proof needs, auto-approved for the run, within the limits every grant keeps. Record the method list in `alignment.md`, and post the grant to the user as a note: the methods and why proof needs each one. The note waits on nothing. The grant is settled last, from the finished spec, because only the finished spec says what proof needs.
 
 ### 7. Hand over to the build
 
