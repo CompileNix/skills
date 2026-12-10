@@ -46,7 +46,7 @@ One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer
 
 The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is approved before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
 
-The approval is `tdd`'s to make: it picks the seams and approves them itself, existing seams first, the highest available, as few as possible, and asks only when it can argue your approval is required or recommended, an **Approval escalation**. Each approved seam gets a one-line reason, what it catches and what it misses, and a short note lists them; the note waits on nothing.
+The approval is `tdd`'s to make: it picks the seams and approves them itself, with no question to you, existing seams first, the highest available, as few as possible. Each approved seam gets a one-line reason, what it catches and what it misses, and a short note lists them; the note waits on nothing.
 
 The spec is where the approved seams are recorded: in the chain, [to-spec](to-spec.md) records them, with their reasons, before any code exists. A run whose spec names no seams still gets `tdd`'s own approval, but the note belongs to the run and the spec outlives it. Naming the seams in the spec is what keeps the decision visible after the run.
 

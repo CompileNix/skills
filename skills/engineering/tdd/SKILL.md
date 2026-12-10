@@ -23,17 +23,13 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## Seam approval
 
-This skill owns the seam decision. Pick the seams, approve each one yourself, and ask the user only on an **Approval escalation**.
+This skill owns the seam decision. Pick the seams and approve each one yourself.
 
 - **Pick:** prefer existing seams; use the highest seam available; use as few as possible; the ideal number is one.
-- **Approve:** approve each seam yourself. No test is written at an unapproved seam; "approved" means your own approval or the user's answer to an escalation.
+- **Approve:** approve each seam yourself. No test is written at an unapproved seam.
 - **Record:** give each approved seam a one-line note on what it catches and what it misses.
 - **Tell:** send one short note listing the approved seams and their reasons, then start; the note waits on nothing.
-- **Escalate** only on a trigger:
-  - **Required:** the step is past the **Testing grant**'s fixed limits, as `prove` defines them (call the Skill tool with `prove` for its Testing grant section).
-  - **Recommended:** a new seam where no existing seam fits; more than one seam, or a seam below the highest available; a seam that adds or changes a public interface; only a too-shallow seam is available; a conflict with the spec, an ADR, or the user's earlier words; or any other reason you can state in one sentence of why the user's knowledge would change the answer. An escalation without such a sentence is not allowed.
-
-Attended (standalone use, or a **Run**'s alignment phase): an escalation is a question to the user. Unattended (**Build phase**): a recommended trigger is decided by the **Coordinator**, recorded with its argument, and leads the final report; a required trigger is a blocker question.
+- **Non-obvious calls:** a new seam where no existing seam fits; more than one seam, or a seam below the highest available; a seam that adds or changes a public interface; only a too-shallow seam is available; a conflict with the spec, an ADR, or the user's earlier words. Decide each of these yourself and record it with its one-sentence argument. No call is put to the user. In a **Run**, the calls are recorded with the run's decisions (the **Coordinator** puts them in the run record) and lead the final report; standalone, they are included in the seam note.
 
 ## Anti-patterns
 
