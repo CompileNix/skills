@@ -26,7 +26,7 @@ The **gate** is the readiness check on the latest head: required checks green, r
 | Ready PR (the default) | Stops and reports; the PR stays open and unmerged, with any auto-merge switched off |
 | Merged (only when you asked for the merge) | Re-reads the PR, merges with the repo's method pinned to the head that passed, never with `--admin` |
 
-When only a human approval stands in the way, it stops and says so rather than waiting on you. When the gate cannot pass, or another PR makes this one obsolete, it asks through the [harness](../ai-coding-terms.md#harness)'s question tool, and with no answer it leaves the PR open and unmerged.
+When only a human approval stands in the way, it stops and says so rather than waiting on you. When the gate cannot pass, or another PR makes this one obsolete, it asks through the [harness](../ai-coding-terms.md#harness)'s question tool, and with no answer it leaves the PR open and unmerged. A proof step past the testing grant's limits is not one of those questions: it takes [prove](prove.md)'s safe path, skipping the step and proving the claim with the strongest method inside the limits. If the claim stays unproven, the PR stays a draft, is never marked ready or merged whatever the endpoint, and babysitting still handles its CI and reviews so it is in good shape when you return.
 
 ## Waiting without polling
 
@@ -46,6 +46,7 @@ Each reply ends with `Note: AI-generated.`, the variant for text nobody reviewed
 - The PR's diff stays close to the size it was filed at.
 - No "still waiting" comments or messages appear while CI runs.
 - On a ready-PR run, the PR is still open and unmerged when it reports, and nothing is set to merge it behind you.
+- A PR with an unproven claim stays a draft and unmerged, and its CI and reviews are still handled.
 - The report names the final head SHA, and the proof it cites covers that SHA.
 
 ## Where it fits
