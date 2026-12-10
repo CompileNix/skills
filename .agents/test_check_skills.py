@@ -421,6 +421,14 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertPasses()
 
+    def test_section_heading_inside_a_tag_block_with_a_quoted_angle_bracket_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + '<span title="a > b">\n## Verify\n',
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
     def test_heading_after_inline_code_comment_opener_still_counts(self):
         self.repo.write(
             f"{BUILTIN_AXES}/standards/workers/scan.md",

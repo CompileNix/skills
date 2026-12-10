@@ -217,7 +217,8 @@ def html_block_end(line: str) -> tuple[str, str] | None:
             return end, rest
     if re.match(rf" {{0,3}}</?({HTML_BLOCK_TAGS})(\s|/?>|$)", lower):
         return "", ""
-    if re.fullmatch(r" {0,3}(<[a-z][a-z0-9-]*(\s[^<>]*)?/?>|</[a-z][a-z0-9-]*\s*>)\s*", lower):
+    attribute = r"""\s+[a-z_:][a-z0-9_.:-]*(\s*=\s*([^\s"'=<>`]+|'[^']*'|"[^"]*"))?"""
+    if re.fullmatch(rf" {{0,3}}(<[a-z][a-z0-9-]*({attribute})*\s*/?>|</[a-z][a-z0-9-]*\s*>)\s*", lower):
         return "", ""
     return None
 
