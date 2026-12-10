@@ -4,7 +4,7 @@
 
 `to-spec` turns the conversation you have just had into a **[spec](../ai-coding-terms.md#spec)** and writes it to its **spec home**: a scratch file outside the repo, a dated file in Git, or one [issue](../ai-coding-terms.md#issue) on your tracker.
 
-It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones. The test seams follow the same rule: the agent picks and approves them itself and records them in the spec, and you are asked about one only when it can argue your approval is required or recommended, an **Approval escalation**.
+It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones. The test seams follow the same rule: the agent picks, approves, and records them in the spec with no question to you.
 
 ## When to reach for it
 
@@ -46,7 +46,7 @@ So the spec does not validate or decide anything. It records what you decided, i
 
 ## Seams before prose
 
-Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and approves them itself. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one. Each approved seam is recorded in the spec with its one-line reason, what it catches and what it misses. You are asked about a seam only when the agent can argue your approval is required or recommended.
+Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and approves them itself. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one. Each approved seam is recorded in the spec with its one-line reason, what it catches and what it misses. A non-obvious seam call, such as a new seam where no existing seam fits or a seam below the highest available, is decided and recorded with its one-sentence argument. No seam reaches you as a question.
 
 Other skills use those approved seams later. [tdd](tdd.md) works only at approved seams. [code-review](code-review.md) reviews the diff against the spec, so a seam nobody approved shows up as a review finding. Both connections go through this document. That is why the seams are settled here, and not left for implementation.
 
