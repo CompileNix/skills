@@ -54,8 +54,12 @@ _Avoid_: reviewer, lens
 One problem a **Review axis** reports, with a severity: **blocker** (the intended case is wrong), **should** (a real problem callers will hit, within scope), or **nit** (everything else).
 
 **Axis worker**:
-A subagent a **Review axis** dispatches for part of its review, whose **Findings** reach the review only through that axis's one report.
+A subagent a **Review axis** dispatches for part of its review, declared by a file in that axis's workers folder and started by the axis directly or through a **Hand-up**. Its **Findings** reach the review only through that axis's one report.
 _Avoid_: sub-reviewer, sub-axis, helper
+
+**Hand-up**:
+What a review level does when it cannot start a subagent it needs: it ends its run with a dispatch request naming the subagents to start, and its parent starts them, then a fresh continuation of that level with its first-stage output and their results.
+_Avoid_: relay, fallback, escalation
 
 **Ledger**:
 The record, across review rounds, of each **Finding**'s id, severity, and outcome (fixed, disputed, or declined as a follow-up).

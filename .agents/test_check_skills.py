@@ -104,6 +104,18 @@ def axis_with(name: str, extra: str = "") -> str:
     )
 
 
+SECTIONS = ("Runs when", "Sources", "Brief", "Verify")
+
+
+def worker(header: str, sections: tuple[str, ...] = SECTIONS) -> str:
+    body = "".join(f"## {section}\n\nText.\n\n" for section in sections)
+    return f"---\n{header}---\n\nThe question?\n\n{body}"
+
+
+def worker_named(name: str, sections: tuple[str, ...] = SECTIONS) -> str:
+    return worker(f"name: {name}\nruns-when: always\n", sections)
+
+
 class Fixture:
     """A minimal repository that passes every check."""
 
@@ -281,36 +293,292 @@ class CheckSkillsTest(unittest.TestCase):
         self.repo.write(f"{REPO_AXES}/security/AXIS.md", axis_with("sec"))
         self.assertFails(f"{REPO_AXES}/security/AXIS.md: name 'sec' differs from folder 'security'")
 
-    def test_valid_workers_pass(self):
-        self.repo.write(
-            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, deep-judge2]\n")
-        )
-        self.repo.write(f"{REPO_AXES}/empty/AXIS.md", axis_with("empty", "workers: []\n"))
+    def test_valid_worker_file_passes(self):
+        self.repo.write(f"{BUILTIN_AXES}/standards/workers/deep-scan2.md", worker_named("deep-scan2"))
         self.assertPasses()
 
-    def test_workers_not_a_list_fails(self):
+    def test_worker_without_its_header_fails(self):
+        workers = f"{BUILTIN_AXES}/standards/workers"
+        self.repo.write(f"{workers}/scan.md", worker("runs-when: always\n"))
+        self.repo.write(f"{workers}/judge.md", worker("name: judge\nruns-when:\n"))
+        self.repo.write(f"{workers}/lint.md", "No frontmatter.\n")
+        self.assertFails(
+            f"{workers}/scan.md: header lacks name",
+            f"{workers}/judge.md: header lacks runs-when",
+            f"{workers}/lint.md: header lacks name, runs-when",
+        )
+
+    def test_worker_name_differing_from_its_file_fails(self):
+        self.repo.write(f"{BUILTIN_AXES}/standards/workers/scan.md", worker_named("scanner"))
+        self.assertFails(
+            f"{BUILTIN_AXES}/standards/workers/scan.md: name 'scanner' differs from file 'scan'"
+        )
+
+    def test_bad_worker_name_fails(self):
+        workers = f"{REPO_AXES}/security"
+        self.repo.write(f"{workers}/AXIS.md", axis_with("security"))
+        self.repo.write(f"{workers}/workers/Judge.md", worker_named("Judge"))
+        self.repo.write(f"{workers}/workers/2nd.md", worker_named("2nd"))
+        self.assertFails(
+            f"{workers}/workers/Judge.md: worker name 'Judge' is not lowercase",
+            f"{workers}/workers/2nd.md: worker name '2nd' is not lowercase",
+        )
+
+    def test_worker_without_a_required_section_fails(self):
+        workers = f"{BUILTIN_AXES}/standards/workers"
+        for name, dropped in (
+            ("a", "Runs when"),
+            ("b", "Sources"),
+            ("c", "Brief"),
+            ("d", "Verify"),
+        ):
+            kept = tuple(section for section in SECTIONS if section != dropped)
+            self.repo.write(f"{workers}/{name}.md", worker_named(name, kept))
+        self.assertFails(
+            f"{workers}/a.md: lacks section ## Runs when",
+            f"{workers}/b.md: lacks section ## Sources",
+            f"{workers}/c.md: lacks section ## Brief",
+            f"{workers}/d.md: lacks section ## Verify",
+        )
+
+    def test_section_heading_inside_a_code_fence_does_not_count(self):
         self.repo.write(
-            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: scan\n")
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```markdown\n## Verify\n```\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_section_heading_inside_a_tilde_fence_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "~~~markdown\n## Verify\n~~~\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_other_fence_delimiter_inside_a_fence_does_not_close_it(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "~~~markdown\n```\n## Verify\n~~~\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_shorter_or_other_closer_does_not_close_a_longer_fence(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "````markdown\n```\n## Verify\n````\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_closing_fence_with_trailing_text_does_not_close(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```markdown\n``` text\n## Verify\n```\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_heading_after_a_closed_fence_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```text\ncode\n```\n\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
+    def test_section_heading_inside_an_html_comment_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<!--\n## Verify\n-->\n<!-- ## Verify -->\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_section_heading_inside_an_html_block_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<div>\n## Verify\n</div>\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_section_heading_inside_a_raw_html_block_with_a_blank_line_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<pre>\n\n## Verify\n</pre>\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_heading_after_an_inline_tag_line_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<span>example</span>\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
+    def test_section_heading_inside_a_tag_block_with_a_quoted_angle_bracket_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + '<span title="a > b">\n## Verify\n',
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_heading_after_inline_code_comment_opener_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "Write `<!--` to open a comment.\n\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
+    def test_fence_delimiter_indented_four_spaces_does_not_close_a_fence(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "```markdown\n    ```\n## Verify\n```\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_section_heading_in_the_frontmatter_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            "---\nname: scan\nruns-when: always\n## Verify\n---\n\nThe question?\n\n"
+            + "".join(f"## {s}\n\nText.\n\n" for s in ("Runs when", "Sources", "Brief")),
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_only_the_verifying_worker_may_omit_verify(self):
+        axis = f"{BUILTIN_AXES}/security"
+        unverified = ("Runs when", "Sources", "Brief")
+        self.repo.write(f"{axis}/AXIS.md", axis_with("security", "verifier: judge\n"))
+        self.repo.write(f"{axis}/workers/judge.md", worker_named("judge", unverified))
+        self.repo.write(f"{axis}/workers/memory.md", worker_named("memory"))
+        self.assertPasses()
+        self.repo.write(f"{axis}/workers/input.md", worker_named("input", unverified))
+        result = run_checker(self.repo.root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{axis}/workers/input.md: lacks section ## Verify", result.stderr)
+        self.assertNotIn("judge.md", result.stderr)
+
+    def test_verifier_that_is_not_a_worker_name_fails(self):
+        self.repo.write(f"{REPO_AXES}/security/AXIS.md", axis_with("security", "verifier: Judge\n"))
+        self.repo.write(f"{REPO_AXES}/a11y/AXIS.md", axis_with("a11y", "verifier:\n"))
+        self.assertFails(
+            f"{REPO_AXES}/security/AXIS.md: verifier 'Judge' is not a lowercase worker name",
+            f"{REPO_AXES}/a11y/AXIS.md: verifier '' is not a lowercase worker name",
+        )
+
+    def test_builtin_verifier_without_its_worker_file_fails(self):
+        axis = f"{BUILTIN_AXES}/security"
+        self.repo.write(f"{axis}/AXIS.md", axis_with("security", "verifier: judge\n"))
+        self.assertFails(
+            f"{axis}/AXIS.md: verifier 'judge' has no worker file {axis}/workers/judge.md"
+        )
+
+    def test_workers_key_in_axis_md_fails_naming_the_workers_folder(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/AXIS.md", axis_with("standards", "workers: [scan]\n")
         )
         self.repo.write(
             f"{REPO_AXES}/blocky/AXIS.md", axis_with("blocky", "workers:\n  - scan\n")
         )
+        self.repo.write(f"{REPO_AXES}/empty/AXIS.md", axis_with("empty", "workers: []\n"))
+        self.repo.write(f"{REPO_AXES}/quoted/AXIS.md", axis_with("quoted", '"workers": [scan]\n'))
+        self.repo.write(f"{REPO_AXES}/spaced/AXIS.md", axis_with("spaced", "workers : [scan]\n"))
+        self.repo.write(f"{REPO_AXES}/explicit/AXIS.md", axis_with("explicit", "? workers\n: [scan]\n"))
+        self.repo.write(f"{REPO_AXES}/qexplicit/AXIS.md", axis_with("qexplicit", "? 'workers'\n: [scan]\n"))
+        self.repo.write(
+            f"{REPO_AXES}/commented/AXIS.md", axis_with("commented", "? workers # legacy\n: [scan]\n")
+        )
         self.assertFails(
-            f"{REPO_AXES}/security/AXIS.md: workers is not a list",
-            f"{REPO_AXES}/blocky/AXIS.md: workers is not a list",
+            *(
+                f"{axis}/AXIS.md: the workers key is no longer read,"
+                f" put one file per worker in {axis}/workers/"
+                for axis in (
+                    f"{BUILTIN_AXES}/standards",
+                    f"{REPO_AXES}/blocky",
+                    f"{REPO_AXES}/empty",
+                    f"{REPO_AXES}/quoted",
+                    f"{REPO_AXES}/spaced",
+                    f"{REPO_AXES}/explicit",
+                    f"{REPO_AXES}/qexplicit",
+                    f"{REPO_AXES}/commented",
+                )
+            )
         )
 
-    def test_uppercase_worker_name_fails(self):
-        self.repo.write(
-            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, Judge]\n")
+    def test_explicit_key_spread_over_lines_fails(self):
+        self.repo.write(f"{REPO_AXES}/spread/AXIS.md", axis_with("spread", "?\n  workers\n: [scan]\n"))
+        self.assertFails(
+            f"{REPO_AXES}/spread/AXIS.md: explicit ? keys are not supported,"
+            f" put one file per worker in {REPO_AXES}/spread/workers/ instead of a workers key"
         )
-        self.assertFails(f"{REPO_AXES}/security/AXIS.md: worker name 'Judge' is not lowercase")
 
-    def test_duplicate_worker_name_fails(self):
-        self.repo.write(
-            f"{REPO_AXES}/security/AXIS.md", axis_with("security", "workers: [scan, scan]\n")
+    def test_escaped_quoted_key_fails(self):
+        self.repo.write(f"{REPO_AXES}/escaped/AXIS.md", axis_with("escaped", '"\\x77orkers": [scan]\n'))
+        self.assertFails(
+            f"{REPO_AXES}/escaped/AXIS.md: escapes in quoted keys are not supported,"
+            f" put one file per worker in {REPO_AXES}/escaped/workers/ instead of a workers key"
         )
-        self.assertFails(f"{REPO_AXES}/security/AXIS.md: duplicate worker 'scan'")
+
+    def test_repo_workers_folder_for_a_builtin_axis_passes(self):
+        self.repo.write(f"{REPO_AXES}/standards/workers/graphql.md", worker_named("graphql"))
+        self.assertPasses()
+
+    def test_repo_workers_folder_without_a_builtin_axis_fails(self):
+        self.repo.write(f"{REPO_AXES}/secruity/workers/graphql.md", worker_named("graphql"))
+        self.assertFails(
+            f"{REPO_AXES}/secruity: workers folder without AXIS.md,"
+            f" but {BUILTIN_AXES} has no axis 'secruity'"
+        )
+
+    def test_repo_drop_in_worker_files_are_validated(self):
+        self.repo.write(
+            f"{REPO_AXES}/standards/workers/graphql.md",
+            worker_named("graphql", ("Runs when", "Sources", "Brief")),
+        )
+        self.assertFails(f"{REPO_AXES}/standards/workers/graphql.md: lacks section ## Verify")
+
+    def test_repo_replacement_of_the_builtin_verifier_may_omit_verify(self):
+        axis = f"{BUILTIN_AXES}/security"
+        unverified = ("Runs when", "Sources", "Brief")
+        self.repo.write(f"{axis}/AXIS.md", axis_with("security", "verifier: judge\n"))
+        self.repo.write(f"{axis}/workers/judge.md", worker_named("judge", unverified))
+        self.repo.write(f"{REPO_AXES}/security/workers/judge.md", worker_named("judge", unverified))
+        self.assertPasses()
+
+    def test_anything_beside_workers_in_a_drop_in_folder_fails(self):
+        folder = f"{REPO_AXES}/standards"
+        self.repo.write(f"{folder}/workers/graphql.md", worker_named("graphql"))
+        self.repo.write(f"{folder}/notes.md", "Notes.\n")
+        self.repo.write(f"{folder}/scripts/scan.sh", "#!/bin/sh\n")
+        self.assertFails(
+            f"{folder}/notes.md: a folder without AXIS.md may hold only workers/",
+            f"{folder}/scripts: a folder without AXIS.md may hold only workers/",
+        )
+
+    def test_builtin_workers_folder_without_axis_md_fails(self):
+        self.repo.write(f"{BUILTIN_AXES}/security/workers/memory.md", worker_named("memory"))
+        self.assertFails(f"{BUILTIN_AXES}/security: axis folder has no AXIS.md")
+
+    def test_other_files_in_a_workers_folder_pass(self):
+        workers = f"{BUILTIN_AXES}/standards/workers"
+        self.repo.write(f"{workers}/scan.sh", "#!/bin/sh\necho scan\n")
+        self.repo.write(f"{workers}/material/notes.md", "No header here.\n")
+        self.assertPasses()
+
+    def test_em_dash_in_a_worker_file_fails(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan") + "One \u2014 two.\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md:24: em-dash")
 
     def test_flat_axis_file_fails_naming_its_new_home(self):
         self.repo.write(f"{BUILTIN_AXES}/spec.md", axis_with("spec"))
