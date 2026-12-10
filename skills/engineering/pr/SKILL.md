@@ -17,7 +17,7 @@ Three branches reach this skill:
 | A PR body only (to paste, or for a caller to file) | Steps 2 to 5 |
 | The AI note rules (another skill posting forge text) | Step 4 |
 
-A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, and whether the review gate passed. Standalone, the session is attended: the user reviews what you file.
+A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the latest `verification.md` lists. Standalone, the session is attended: the user reviews what you file.
 
 ## 1. Find the existing PR
 
@@ -212,7 +212,7 @@ Screenshots are S-tier, when the environment is set up for it and the change is 
 
 Execution-based evidence is A-tier: test results, console output, the command or app actually run. Show the exact test that now fails and passes, using pseudocode.
 
-**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
+**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When the latest `verification.md` lists an unproven claim, copy that line here with what was tried and the limit or missing consent that stopped it. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
 
 ### Merge Danger
 
@@ -241,7 +241,7 @@ Before submission, read the title, body, quotes, screenshots, and attachments fo
 
 ## 6. File the PR
 
-Open it ready for review, so review bots run on it. Open a draft only when the caller reports a failed review gate; the draft carries the Open findings section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is a draft and the caller reports a passed gate, mark it ready.
+Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is a draft and the caller reports a passed gate with no unproven claim, mark it ready.
 
 Pick the filing route in this order:
 

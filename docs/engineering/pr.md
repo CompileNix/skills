@@ -26,7 +26,7 @@ Type `/pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatic
 
 ## Filing and the AI note
 
-`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. The PR opens ready for review so review bots run on it. It opens as a draft only when the review gate failed (a `ship-feature` run reports this), and the draft then lists each open finding with both sides.
+`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. The PR opens ready for review so review bots run on it, unless the review gate failed (a `ship-feature` run reports this) or the proof lists an unproven claim. It opens as a draft in either case, listing each open finding with both sides or the unproven claims in Verification, and an existing draft is never marked ready while a claim is unproven.
 
 Every piece of forge text ends with the **AI note** as its own final italic line, once, in the text's language (English or German). The wording depends on whether you review the text before it counts:
 

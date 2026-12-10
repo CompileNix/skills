@@ -29,7 +29,7 @@ This skill owns the seam decision. Pick the seams and approve each one yourself.
 - **Approve:** approve each seam yourself. No test is written at an unapproved seam.
 - **Record:** give each approved seam a one-line note on what it catches and what it misses.
 - **Tell:** send one short note listing the approved seams and their reasons, then start; the note waits on nothing.
-- **Non-obvious calls:** a new seam where no existing seam fits; more than one seam, or a seam below the highest available; a seam that adds or changes a public interface; only a too-shallow seam is available; a conflict with the spec, an ADR, or the user's earlier words. Decide each of these yourself and record it with its one-sentence argument. No call is put to the user. In a **Run**, the calls are recorded with the run's decisions (the **Coordinator** puts them in the run record) and lead the final report; standalone, they are included in the seam note.
+- **Non-obvious calls:** a new seam where no existing seam fits; more than one seam, or a seam below the highest available; a seam that adds or changes a public interface; only a too-shallow seam is available; a conflict with the spec, an ADR, or the user's earlier words. Decide each of these yourself and record it with its one-sentence argument. No call is put to the user. In a **Run**, the calls are recorded with the run's decisions (the **Coordinator** puts them in the run record) and are listed in the final report after any unproven claims; standalone, they are included in the seam note. A build step past the four hard noes in `prove`'s Testing grant section is skipped and recorded, never taken and never asked (call the Skill tool with `prove` for them).
 
 ## Anti-patterns
 

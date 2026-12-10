@@ -1,13 +1,15 @@
 # Fully autonomous seams and testing grant
 
-The agent decides test **Seams** and the **Testing grant** on its own everywhere: in a **Run** and in standalone `tdd`, `implement`, `implement-spec`, and `prove`. The **Approval escalation** is gone. A seam call that once escalated (a new seam where none fits, more than one seam or one below the highest, a seam that adds or changes a public interface, only a too-shallow seam, a conflict with the spec, an ADR, or the user's earlier words) is decided and recorded with its argument, and the final report lists these calls first. The seam note and the grant note stay, waiting on nothing.
+The agent decides test **Seams** and the **Testing grant** on its own everywhere: in a **Run** and in standalone `tdd`, `implement`, `implement-spec`, and `prove`. The **Approval escalation** is gone. A seam call that once escalated (a new seam where none fits, more than one seam or one below the highest, a seam that adds or changes a public interface, only a too-shallow seam, a conflict with the spec, an ADR, or the user's earlier words) is decided and recorded with its argument, and the final report lists these calls after any unproven claims. The seam note and the grant note stay, waiting on nothing.
 
 The grant's fixed limits become hard noes that are never put to the user:
 
 - no access to production systems, read-only included; an environment that might be production counts as production;
 - no deleting data the work did not create;
-- no writes outside the repository beyond consented environments and the run's working directories;
+- no writes outside the repository beyond consented environments and the run and scratch directories;
 - no step that triggers a harness or system approval prompt.
+
+The four hard noes and the consent rule bind the whole run, build steps as well as proof: a step past them is skipped and recorded, never taken and never asked.
 
 The one test question left is consent. Changing a dev, integration, or testing environment needs the user's explicit consent:
 

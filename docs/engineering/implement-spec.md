@@ -4,7 +4,7 @@
 
 `implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves the seams and derives the grant itself, records the reasons, and posts both as notes. The endpoint, the spec home, and the model map are settled before the build starts; on its own, one question joins that round only when the grant needs a change to a dev, integration, or testing environment, and it is consent to each change. Slicing the spec into a task graph needs none of those settings, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool: a gate that cannot pass, closing a PR or force-pushing another branch, an ambiguity that changes the result, a PR another change makes obsolete, or a role's model that became unreachable. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed or a claim is unproven.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves the seams and derives the grant itself, records the reasons, and posts both as notes. The endpoint, the spec home, and the model map are settled before the build starts; on its own, one question joins that round only when the grant needs a change to a dev, integration, or testing environment, and it is consent to each change. Slicing the spec into a task graph needs none of those settings, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool: a gate that cannot pass for a reason other than an unproven claim, closing a PR or force-pushing another branch, an ambiguity that changes the result, a PR another change makes obsolete, or a role's model that became unreachable. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed or a claim is unproven.
 
 ## When to reach for it
 
@@ -23,7 +23,7 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant needs a change to an environment, and it is consent to each change |
+| You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant, derived first from the spec, needs a change to an environment, and it is consent to each change |
 
 ## Prerequisites
 

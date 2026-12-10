@@ -85,7 +85,8 @@ Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
 | Ready | The gate passes on a ready-PR endpoint | Leave the PR open and unmerged |
 | Waiting for approval | Only a human approval (or a human's open change request) stands between the PR and the gate | Confirm that is the actual blocker, then stop |
 | Merged | The gate passes on a merged endpoint | Merge, per [Merging](#merging) |
-| Blocked | The gate cannot pass and you cannot fix it | Ask, per [Asking](#asking) |
+| Draft: unproven claim | CI is green and review comments are handled, and the latest `verification.md` lists an unproven claim | Leave the PR a draft and unmerged, report the claim, and ask nothing |
+| Blocked | The gate cannot pass for a reason other than an unproven claim, and you cannot fix it | Ask, per [Asking](#asking) |
 | Obsolete | Another PR makes this one redundant | Stop babysitting and ask; close the PR only when closing was explicitly authorized |
 
 A proof step past the grant's limits is not a block and not a question: it takes `prove`'s safe path. Skip the step, prove the claim with the strongest method inside the limits, and if the claim stays unproven, record it and carry on.

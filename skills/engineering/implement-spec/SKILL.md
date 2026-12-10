@@ -27,7 +27,7 @@ Create or resume the run directory and its record as [Scratch runs](scratch-runs
 
 Skip this step when every setting below was handed over or is already recorded, as in every ship-feature run. Otherwise the user is present, and this round settles everything the build could need from them.
 
-Present the missing settings in one round in the grilling format, numbered, each with its recommended answer so the user can accept in a word or change one. Show every setting you ask about, defaults included; nothing is silently assumed:
+Derive the Testing grant from the spec first, under `prove`'s Testing grant section (call the Skill tool with `prove` for it), so item 5 knows whether it needs an environment change. Then present the missing settings in one round in the grilling format, numbered, each with its recommended answer so the user can accept in a word or change one. Show every setting you ask about, defaults included; nothing is silently assumed:
 
 1. **Endpoint**: reviewed branch, ready PR, or merged.
 2. **Spec home** and the spec's location: the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes it, call the Skill tool with `to-spec` for the new home, then show the round again. When the old home was the tracker, the spec issue already published there stays: say so, and offer to close it.
@@ -37,7 +37,7 @@ Present the missing settings in one round in the grilling format, numbered, each
 
 Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
 
-The seams and the Testing grant are not round items, and nothing can make them one. The seams are approved under `tdd`'s Seam approval section (call the Skill tool with `tdd` for it); the grant is derived from the spec under `prove`'s Testing grant section. Post both to the user as a note, each with its reason; the note waits on nothing.
+The seams and the Testing grant are not round items, and nothing can make them one. The seams are approved under `tdd`'s Seam approval section (call the Skill tool with `tdd` for it); the grant is derived from the spec as above. Post both to the user as a note, each with its reason; the note waits on nothing.
 
 Record the approvals, the approved seams and the Testing grant (its method reasons and consented environments included), the resolved map with each role's route, the persistence decision (an approved **Repo map** as a pending request, as [Scratch runs](scratch-runs.md) says), and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
 
@@ -78,6 +78,7 @@ Each implementer:
 - receives the exact spec, issue, approved seams, and the notes serving its issue by absolute path (verify the worker can read them);
 - calls the Skill tool with `tdd` to build the issue test-first at the approved seams; a seam outside them comes back to you rather than being invented;
 - follows the commit checks in [Scratch runs](scratch-runs.md);
+- takes `prove`'s four hard noes and consent rule as binding its own build steps: a step past them, or an environment change nobody consented to, is never taken and never asked, only skipped and recorded (call the Skill tool with `prove` for its Testing grant section);
 - in parallel shape, merges the integration branch tip into its branch before reporting done, then reports its commit SHA and any non-obvious seam call it made under `tdd`'s rule, with its argument, so the coordinator can record it.
 
 On a seam that comes back to you, decide it yourself under `tdd`'s rule (call the Skill tool with `tdd` for its Seam approval section) and record it with its argument; the final report lists these calls.
@@ -129,9 +130,11 @@ Nobody prompts the run again once your turn ends, so stay active from the first 
 
 ## Blockers
 
+`prove`'s four hard noes and its consent rule bind every step of the run, build steps included, not only proof (call the Skill tool with `prove` for its Testing grant section). A step past a no, or an environment change nobody consented to, is never taken and never asked: it is skipped and recorded, and any claim it would have served ends unproven, so the PR stays a draft.
+
 Ask only when the build cannot continue alone:
 
-- the gate cannot pass and you cannot fix it;
+- the gate cannot pass for a reason other than an unproven claim, and you cannot fix it;
 - the next step closes a PR or force-pushes any branch other than this run's PR branch;
 - an ambiguity that changes the result, including a graph question the spec and notes cannot answer and a spec that needs to change (update it on the branch, and the approved hash in the record, only with the user's approval);
 - another PR makes this one obsolete;
