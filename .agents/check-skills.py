@@ -18,12 +18,22 @@ Checks:
   5. no em-dash in any tracked text file (every file when the root is not a
      git work tree)
   6. every review axis is a folder <axes dir>/<axis>/ with an AXIS.md entry
-     file (axes dirs: skills/engineering/code-review/axes and
-     docs/agents/review-axes). AXIS.md has frontmatter with non-empty name,
-     applies, gating and max-words, and name equals the folder name. An
-     optional workers key is an inline list of unique lowercase names
-     ([scan, judge], or []). A flat <axis>.md directly in an axes dir, or an
-     axis folder without AXIS.md, fails. Other files in the folder are free.
+     file (axes dirs: skills/engineering/code-review/axes, the built-in ones,
+     and docs/agents/review-axes, the repo's). AXIS.md has frontmatter with
+     non-empty name, applies, gating and max-words, and name equals the folder
+     name. A workers key fails: every *.md directly in <axis>/workers/ is a
+     worker file instead. It has frontmatter with non-empty name and
+     runs-when, name is lowercase (a-z, 0-9 and -, starting with a letter) and
+     equals the file's stem, and the body has the sections ## Runs when,
+     ## Sources, ## Brief and ## Verify. An optional verifier key in AXIS.md
+     names the axis's verifying worker, the only one that may omit ## Verify;
+     it is a lowercase worker name, and in a built-in axis its worker file
+     exists. A repo folder without AXIS.md that has a workers folder adds
+     workers to the built-in axis of its name: that axis exists, the folder
+     holds nothing else, and its worker files follow the same rules. A flat
+     <axis>.md directly in an axes dir, or any other axis folder without
+     AXIS.md, fails. Other files in an axis folder or its workers folder are
+     free.
 
 Usage: python3 .agents/check-skills.py [repo-root]   Exits non-zero on any failure.
 Tests: python3 -m unittest discover -s .agents -p 'test_*.py'
@@ -50,10 +60,11 @@ HEADING = re.compile(r"^#{1,6}[ \t]+(.*?)[ \t]*$")
 BOLD_GROUP = re.compile(r"^\*\*(User-invoked|Model-invoked)\*\*:?[ \t]*$")
 
 EM_DASH = "\u2014"
-AXIS_DIRS = ("skills/engineering/code-review/axes", "docs/agents/review-axes")
+BUILTIN_AXES, REPO_AXES = "skills/engineering/code-review/axes", "docs/agents/review-axes"
+AXIS_DIRS = (BUILTIN_AXES, REPO_AXES)
 AXIS_KEYS = ("name", "applies", "gating", "max-words")
-WORKERS = re.compile(r"^workers:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
-WORKERS_LIST = re.compile(r"^\[(.*)\]$")
+WORKER_KEYS = ("name", "runs-when")
+WORKER_SECTIONS = ("Runs when", "Sources", "Brief", "Verify")
 WORKER_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 
 
@@ -137,40 +148,109 @@ def skill_dirs(root: Path) -> list[Path]:
     )
 
 
-def axis_failures(folder: Path, rel) -> list[str]:
+def missing_keys(header: str, keys: tuple[str, ...]) -> list[str]:
+    """The keys the frontmatter header does not give a non-empty value."""
+    return [
+        key for key in keys if not re.search(rf"^{re.escape(key)}:[ \t]*\S", header, re.MULTILINE)
+    ]
+
+
+def header_value(header: str, key: str) -> str | None:
+    """The key's value in the frontmatter header, "" if empty, None if absent."""
+    found = re.search(rf"^{re.escape(key)}:[ \t]*(.*?)[ \t]*$", header, re.MULTILINE)
+    return found.group(1) if found else None
+
+
+def sections(text: str) -> set[str]:
+    """The level-2 headings outside fenced code blocks."""
+    found = set()
+    fenced = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            heading = HEADING.match(line)
+            if heading and line.startswith("## "):
+                found.add(heading.group(1))
+    return found
+
+
+def worker_failures(path: Path, rel, verifier: str | None) -> list[str]:
+    """Check one worker file of an axis whose verifying worker is verifier."""
+    text = path.read_text(encoding="utf-8")
+    header = frontmatter(text)
+    failures = []
+    missing = missing_keys(header, WORKER_KEYS)
+    if missing:
+        failures.append(f"{rel(path)}: header lacks {', '.join(missing)}")
+    name = header_value(header, "name")
+    if name and not WORKER_NAME.match(name):
+        failures.append(
+            f"{rel(path)}: worker name {name!r} is not lowercase "
+            "(a-z, 0-9 and -, starting with a letter)"
+        )
+    elif name and name != path.stem:
+        failures.append(f"{rel(path)}: name {name!r} differs from file {path.stem!r}")
+    present = sections(text)
+    for section in WORKER_SECTIONS:
+        if section not in present and not (section == "Verify" and path.stem == verifier):
+            failures.append(f"{rel(path)}: lacks section ## {section}")
+    return failures
+
+
+def workers_failures(folder: Path, rel, verifier: str | None) -> list[str]:
+    """Check every worker file in the axis folder's workers folder."""
+    return [
+        failure
+        for path in sorted((folder / "workers").glob("*.md"))
+        for failure in worker_failures(path, rel, verifier)
+    ]
+
+
+def drop_in_failures(folder: Path, rel, builtin_axis: Path) -> list[str]:
+    """Check a repo folder that only adds workers to a built-in axis."""
+    entry = builtin_axis / "AXIS.md"
+    if not entry.is_file():
+        return [
+            f"{rel(folder)}: workers folder without AXIS.md,"
+            f" but {BUILTIN_AXES} has no axis {folder.name!r}"
+        ]
+    failures = [
+        f"{rel(other)}: a folder without AXIS.md may hold only workers/"
+        for other in sorted(folder.iterdir())
+        if other.name != "workers"
+    ]
+    verifier = header_value(frontmatter(entry.read_text(encoding="utf-8")), "verifier")
+    return failures + workers_failures(folder, rel, verifier)
+
+
+def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
     """Check one axis folder: its AXIS.md header, folder name, and workers."""
     entry = folder / "AXIS.md"
     if not entry.is_file():
         return [f"{rel(folder)}: axis folder has no AXIS.md"]
     path = rel(entry)
     header = frontmatter(entry.read_text(encoding="utf-8"))
-    missing = [
-        key
-        for key in AXIS_KEYS
-        if not re.search(rf"^{re.escape(key)}:[ \t]*\S", header, re.MULTILINE)
-    ]
+    missing = missing_keys(header, AXIS_KEYS)
     failures = []
     if missing:
         failures.append(f"{path}: header lacks {', '.join(missing)}")
-    name = re.search(r"^name:[ \t]*(\S.*?)[ \t]*$", header, re.MULTILINE)
-    if name and name.group(1) != folder.name:
-        failures.append(f"{path}: name {name.group(1)!r} differs from folder {folder.name!r}")
-    workers = WORKERS.search(header)
-    if workers:
-        listed = WORKERS_LIST.match(workers.group(1))
-        if not listed:
-            failures.append(f"{path}: workers is not a list, write it as [scan, judge]")
-        else:
-            seen = set()
-            for item in (n.strip() for n in listed.group(1).split(",") if listed.group(1).strip()):
-                if not WORKER_NAME.match(item):
-                    failures.append(
-                        f"{path}: worker name {item!r} is not lowercase "
-                        "(a-z, 0-9 and -, starting with a letter)"
-                    )
-                elif item in seen:
-                    failures.append(f"{path}: duplicate worker {item!r}")
-                seen.add(item)
+    name = header_value(header, "name")
+    if name and name != folder.name:
+        failures.append(f"{path}: name {name!r} differs from folder {folder.name!r}")
+    if header_value(header, "workers") is not None:
+        failures.append(
+            f"{path}: the workers key is no longer read,"
+            f" put one file per worker in {rel(folder)}/workers/"
+        )
+    verifier = header_value(header, "verifier")
+    if verifier is not None and not WORKER_NAME.match(verifier):
+        failures.append(f"{path}: verifier {verifier!r} is not a lowercase worker name")
+    elif verifier and builtin and not (folder / "workers" / f"{verifier}.md").is_file():
+        failures.append(
+            f"{path}: verifier {verifier!r} has no worker file {rel(folder)}/workers/{verifier}.md"
+        )
+    failures.extend(workers_failures(folder, rel, verifier))
     return failures
 
 
@@ -273,7 +353,7 @@ def main(argv: list[str]) -> int:
             if EM_DASH in line:
                 failures.append(f"{rel(path)}:{number}: em-dash")
 
-    # 6: review axes are folders with an AXIS.md entry file
+    # 6: review axes and their worker files
     for axis_dir in AXIS_DIRS:
         base = root / axis_dir
         if not base.is_dir():
@@ -285,7 +365,15 @@ def main(argv: list[str]) -> int:
                     f"{axis_dir}/{entry.stem}/AXIS.md"
                 )
             elif entry.is_dir():
-                failures.extend(axis_failures(entry, rel))
+                drop_in = (
+                    axis_dir == REPO_AXES
+                    and not (entry / "AXIS.md").is_file()
+                    and (entry / "workers").is_dir()
+                )
+                if drop_in:
+                    failures.extend(drop_in_failures(entry, rel, root / BUILTIN_AXES / entry.name))
+                else:
+                    failures.extend(axis_failures(entry, rel, axis_dir == BUILTIN_AXES))
 
     if failures:
         for failure in failures:

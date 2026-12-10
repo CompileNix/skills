@@ -37,6 +37,7 @@ Fixed point: <sha>. Spec: <source, or none>. Budget: 3 rounds (5: <reason, when 
 | correctness-1 | correctness | should (was blocker) | 1 | fixed in <sha> | <file:line, output, or reason> |
 | standards-2 | standards | nit | 1 | declined: follow-up | <one line> |
 | spec-1 | spec | blocker | 1 | disputed, reply 1 | <file:line, test, or output> |
+| security-1 | security (api-authz) | blocker | 1 | open | <file:line, output, or reason> |
 
 ## Rounds
 
@@ -53,13 +54,15 @@ Fixed point: <sha>. Spec: <source, or none>. Budget: 3 rounds (5: <reason, when 
 
 Outcomes: `open`, `fixed in <sha>`, `resolved` (a later round or a re-proof confirmed it), `disputed, reply <n>`, `declined: follow-up`, `cannot fix: <reason>`. Write only what happened; a field you do not know stays empty, never guessed. **Open ids** are the blockers and shoulds whose outcome is `open`, `disputed`, or `fixed in <sha>`; a comment-only or doc-only fix closes its id without a round to confirm it.
 
+A finding from an axis with workers keeps its finding line's worker tag in the axis cell, `security (api-authz)`, in every round.
+
 A Proof finding (`P<n>`, axis `proof`, from `prove`) is a gating blocker like any other, with two differences: its severity is never re-graded, since the evidence decides it, and it is resolved only by proving the failed claim again on a later commit (call the Skill tool with `prove` for those claims; in a run, through the `prove` role).
 
 ## The loop
 
 ### 1. Review
 
-Call the Skill tool with `code-review`, passing the fixed point, the spec source, the intent, and the resolved map. Round 1 reviews the whole change. Every later round passes the narrower diff since the last reviewed commit (`git diff <last reviewed sha>`), the open review ids with their ledger lines and your replies (Proof ids close by re-proof, not review), and asks the reviewers to mark each open id `resolved` or `still open: <reason>` and number new findings after the highest id so far. Reviewers still read surrounding code; the narrow diff only sets what they judge.
+Call the Skill tool with `code-review`, passing the fixed point, the spec source, the intent, and the resolved map. Round 1 reviews the whole change. Every later round passes the narrower diff since the last reviewed commit (`git diff <last reviewed sha>`), the open review ids with their ledger lines and your replies (Proof ids close by re-proof, not review), and asks the reviewers to mark each open id `resolved` or `still open: <reason>` and number new findings after the highest id so far. A ledger line's worker tag goes with it: `code-review` routes that open id back to the worker it names. Reviewers still read surrounding code; the narrow diff only sets what they judge.
 
 Enter every finding and every resolved or still-open mark in the ledger, and add the round's line with its reviewed commit and gate.
 

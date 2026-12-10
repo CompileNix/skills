@@ -16,7 +16,7 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
-| `review.<axis>.<worker>` | One **Axis worker**: a worker named in a discovered axis's `workers` (`review.security.scan`). |
+| `review.<axis>.<worker>` | One **Axis worker**: a worker file in a discovered axis's `workers` folder (`review.security.judge`). |
 
 The **Coordinator** is the user's own session. It is never mapped and never re-dispatched to another model.
 
@@ -30,13 +30,13 @@ Resolve each role through five layers, most specific first. The first layer that
 4. **Role defaults**: the kind of model and the effort this skill gives each base role (see Role defaults below), picked from the available models.
 5. **Coordinator's model**: the model the coordinator itself runs on, for a role whose role default finds no available model of its kind.
 
-Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.security` beats a personal map's `review.security.scan`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on its role default.
+Within a layer the most specific line wins: `review.<axis>.<worker>`, then `review.<axis>`, then `review`. Layers come first, so a repo map's `review.security` beats a personal map's `review.security.judge`, and a repo map's `review` beats a personal map's `review.visual`. Outside a run there is no run override; resolution starts at the repo map. A missing file is an empty layer, so a run with no map at all puts every role on its role default.
 
 Model and effort resolve together: a role takes both from the layer that wins. A winning map line without an effort leaves the effort at the harness default. A role that reaches the Role defaults takes the role default's effort, and so does a role that falls through to the coordinator's model (for `implement`, its first candidate's effort, `high`).
 
 ### Worker roles
 
-Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes as `code-review` step 3 does. An axis's `workers` frontmatter (an inline list such as `workers: [scan, judge]`, possibly empty) declares the worker names, each giving one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes and their workers as `code-review` step 3 does: an axis's workers are the Markdown files in its built-in and repo `workers` folders, after that step's replacement rules, and each file `<worker>.md` gives one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
 
 ## Role defaults
 
@@ -91,17 +91,15 @@ Both files (repo map and personal map) use the same format: a Markdown list with
 
 - `<model>` is the model as the harness or T3 Code's model catalog reports it (`claude-opus-4-5`, `gpt-5`), optionally prefixed by its provider and a slash (`codex/gpt-5`) where the name alone is ambiguous.
 - `[effort: <level>]` is optional and written with its brackets; `<level>` is a level of the effort vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`), translated at dispatch as Effort says. A level outside the vocabulary is passed through unchanged only when the target model reports it exactly (`ultrathink` on Claude); otherwise report the line as an error at alignment.
-- Headings and prose around the list are comments. A list line naming no known role, including a worker no discovered axis declares, is an error: report it at alignment rather than ignoring it.
+- Headings and prose around the list are comments. A list line naming no known role, including a worker the named axis does not have, is an error: report it at alignment rather than ignoring it.
 
 ```markdown
 - explore: claude-haiku-4-5
 - implement: claude-sonnet-4-5 [effort: medium]
 - review: claude-opus-4-5 [effort: high]
 - review.visual: codex/gpt-5
-- review.security.scan: claude-haiku-4-5
+- review.security.judge: claude-opus-4-5 [effort: xhigh]
 ```
-
-The last line assumes a repo axis `security` that declares `workers: [scan]`.
 
 ## Dispatch
 
