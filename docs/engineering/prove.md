@@ -4,7 +4,7 @@
 
 `prove` shows that a change works for its user, with evidence the [agent](../ai-coding-terms.md#agent) observed itself in this [session](../ai-coding-terms.md#session): a reproduction that fails before the change and passes after it, the repo's CI checks, the app or command actually run, screenshots. It saves that evidence outside the repository and writes the summary a PR's Verification section is built from.
 
-A passing test suite is not proof. Tests at a seam prove a slice, and a green mocked test proves only the mock, so `prove` exercises the assembled change from the outside and counts only what it saw happen. When nothing it can do would show the change working, it says so and stops, because a change it cannot prove is a change nobody should be confident in.
+A passing test suite is not proof. Tests at a seam prove a slice, and a green mocked test proves only the mock, so `prove` exercises the assembled change from the outside and counts only what it saw happen. When nothing it can do would show the change working, it says so: the claim is flagged as unproven, never presented as proved.
 
 ## When to reach for it
 
@@ -25,13 +25,15 @@ Type `/prove`, or the agent reaches for it automatically when a task fits: you a
 | --- | --- | --- |
 | Proved | Evidence on the commit under test shows it working | It appears in the Verification summary |
 | Failed | Evidence shows it broken | A blocker finding goes back to whoever owns the change; `prove` fixes nothing itself |
-| Unprovable | No available method could observe it | A blocker: no proof means no confidence, so it asks rather than guesses |
+| Unproven | No method inside the grant's limits could observe it | Flagged in the Verification summary under `Unproven claims` and printed first in the report; the work carries on |
 
 Proof is tied to a commit. A fix that changes behaviour means proving again on the new commit, and so does a rebase that changes behaviour: a non-trivial conflict resolution, or new base commits that touch the change's files. A clean rebase onto unrelated base changes keeps the proof. Either way, the summary describes what is actually shipped.
 
 ## The testing grant
 
-Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. A `ship-feature` run does not ask you for a grant: it derives the methods the spec's proof needs and approves them itself, so the unattended build uses them without asking. The grant lasts for that run only, keeps every rule about *how* to test, and never reaches production, data deletion, anything outside the repository, or the [harness](../ai-coding-terms.md#harness)'s own approval prompts. If the build needs a method the repo gates and the grant lacks, proof adds it within those limits, records the reason, and reports it, so the build never stalls on a method that should have been approved anyway. Run on its own, `prove` has no grant and asks you before any method the repo gates.
+Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. `prove` grants itself those methods instead, in a run from the spec's proof needs and on its own from the claims it is proving, and shows the list as a note. The grant lasts for that run or that proof only, keeps every rule about *how* to test, and never crosses four hard noes: no access to production systems of any kind (`read-only` included, and anything that might be production counts as production), no deleting data the work did not create, no writes outside the repository except to the run and scratch directories and the environments you consented to change, and no step that triggers a [harness](../ai-coding-terms.md#harness) or system approval prompt. The noes and the consent rule bind every step of the work, build steps included, not proof alone: a step past them is skipped and recorded, never put to you as a question.
+
+Changing a dev, integration, staging, or test environment is the one thing proof asks you about: in a run the question comes once during alignment, and the answer is recorded per environment and per kind of change, so the build never stops to ask. A step past a no, or a change you did not consent to, is skipped and the claim is proved another way inside the limits. If that also fails, the claim is reported as unproven, flagged in the Verification section and first in the report, and the work carries on. If the build needs a method the repo gates and the grant lacks, proof adds it inside the limits, records the reason, and reports it.
 
 ## Common questions
 
@@ -39,14 +41,17 @@ Many repos ask the agent to check before running the app, driving a browser, or 
 A temporary test that fails before and passes after is good proof, but most such tests are not worth keeping. One survives only if it clears the repo's testing bar. Its red and green output stays in the evidence folder, and the Verification summary says `Tests kept: none`.
 
 **Where does the evidence go?**
-Outside every worktree, so it can never be committed by accident: in a run, under the run directory; on its own, under the scratch root named in your agent instructions (it asks once if there is none).
+Outside every worktree, so it can never be committed by accident: in a run, under the run directory; on its own, under the scratch root named in your agent instructions (it asks once if there is none). The summary there also records the grant it used and any consent you gave, so a standalone proof reads like a run's.
+
+**It ran the app without asking me first. Why?**
+`prove` gives itself a testing grant for the work: the methods the claims need, chosen from the canonical test methods and shown to you as a note. Repo rules that gate those methods, such as asking before driving a browser, do not stop it; its four hard noes do. The one question left is consent to change a dev, integration, or test environment, because that is the only effect that reaches beyond the repository and the run's own files.
 
 ## It's working if
 
 - Every claim in the summary points at a saved file you can open: command output or a screenshot, not a sentence saying it worked.
 - For a bug fix, the evidence shows the same reproduction failing before and passing after.
 - The SHA in the Verification summary is the commit that gets published.
-- A change it could not observe is reported as a blocker, not as a pass.
+- A change it could not observe is flagged as unproven, not shown as a pass.
 - No new test files appear in the diff unless the summary lists them under `Tests kept`.
 
 ## Where it fits

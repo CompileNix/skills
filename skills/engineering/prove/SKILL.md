@@ -11,7 +11,7 @@ Proof sits beside `tdd`, never in its place. The tests `tdd` writes at the appro
 
 - **The change:** the diff since a fixed point (a commit, branch, or merge-base), on a named commit. In a ship-feature run this is the integration tip and the run's fixed point.
 - **The intent:** in a run, the spec's user stories (the run directory's `spec.md`); standalone, the user's request, the issue, or the commit messages. If the intent is unclear, ask before proving anything.
-- **The testing grant** (in a run): the list of test methods in the run record. See [Testing grant](#testing-grant).
+- **The testing grant:** the test methods this proof may use, each with its reason. In a run, take it from the run record; standalone, derive it from the claims being proved, as [Testing grant](#testing-grant) describes.
 
 In a run, proof is the `prove` role's work: the coordinator dispatches it to a subagent on the model the run's resolved model map gives `prove`, started with a fresh context window and briefed with pointers to the run directory, the spec, the commit to prove, and the grant. That subagent follows this skill.
 
@@ -26,26 +26,32 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
    Also run the checks the repo's CI runs (typecheck, lint, tests), since a change that breaks them is not proved. Before using a method that the repo's instructions gate behind asking first, check the grant.
 
-3. **Gather the evidence.** Run each method yourself and save what you saw in the [evidence folder](#evidence): the command and its output, before and after, screenshots. Each claim ends **proved**, **failed** (the evidence shows it broken), or **unprovable** (no method available to you could observe it).
+3. **Gather the evidence.** Run each method yourself and save what you saw in the [evidence folder](#evidence): the command and its output, before and after, screenshots. Each claim ends **proved**, **failed** (the evidence shows it broken), or **unproven** (no method inside the grant's limits could observe it).
 
 4. **Settle temporary tests.** Keep a temporary test only when it clears the repo's testing bar (with no written bar: it guards a realistic user-facing regression that types, lint, and existing tests miss). Delete every other one before anything is committed; its red and green output stays in the evidence folder.
 
 5. **Report the verdict.** Every claim proved: the change is proved at that commit. Otherwise:
    - each **failed** claim is a blocker finding: id `P<n>`, axis Proof, severity blocker, the claim, where it fails, and the evidence path. In a run, hand these to the coordinator for the ledger, where they go to fix workers like review findings;
-   - each **unprovable** claim means no confidence, which is a blocker too. In a run, it is the coordinator's blocker question; standalone, tell the user what you tried and what would make it provable (a method to allow, an environment, a fixture). Never present an unproved claim as proved.
+   - each **unproven** claim is flagged in the Verification section under `Unproven claims`, with what was tried and the limit or missing consent that stopped it, and it leads the report (in a run, the run's final report). It is not a blocker finding and never a question, so the run continues. Never present an unproven claim as proved.
 
 6. **Write the Verification summary** (below) into the evidence folder and return it with the verdict.
 
 ## Testing grant
 
-The **Testing grant** is every test method the spec's proof needs, drawn from the canonical methods (running the app, a dev server, browser automation, computer use, simulators or devices, screenshots, visual checks) and auto-approved for the run. Derive it from the finished spec: map each claim and the step that proves it to the canonical methods it needs, and list only those; the agent approves the list without asking the user. For that run only, a granted method may be used even where the repo's instructions say to ask first or to leave testing to the user.
+The **Testing grant** is every test method a proof needs, drawn from the canonical methods (running the app, a dev server, browser automation, computer use, simulators or devices, screenshots, visual checks), each with the reason proof needs it. In a run, derive it from the finished spec; standalone, from the claims being proved. Either way: map each claim and the step that proves it to the canonical methods it needs, list only those, approve the list itself with no question, and post it as a note that waits on nothing. A granted method may be used even where the repo's instructions say to ask first or to leave testing to the user.
 
-Rules about *how* to test still apply: the named command, fixture, environment, or check the repo prescribes, and its testing bar for kept tests. The grant covers proof only. Every grant keeps the same fixed limits: production systems, deleting data, anything outside the repository, and harness or system approval prompts stay outside it whatever the list says; such a step is a blocker question.
+Rules about *how* to test still apply: the named command, fixture, environment, or check the repo prescribes, and its testing bar for kept tests. The grant (its method list) covers proof only: the four hard noes and the consent rule below bind every step of the work, build steps included, and a step past them is skipped and recorded, never asked. Every grant keeps the same four hard noes, whatever its list says. None of them is ever put to the user as a question:
 
-The grant then applies differently in a run and on its own:
+1. **No access to production systems of any kind**, `read-only` included. An environment that might be production counts as production.
+2. **No deleting data the work did not create.**
+3. **No writes outside the repository**, beyond the environments consented to below and the run and scratch directories.
+4. **No step that triggers a harness or system approval prompt.**
 
-- In a run, a gated method that proof finds the grant lacks is added to the grant within the fixed limits, with the reason proof needs it, recorded in the evidence summary and returned with the verdict so the Coordinator can add it to the run record. A step past the fixed limits stays a blocker question.
-- **Standalone** there is no grant: ask the user before using any method the repo's instructions gate, and use the method once they agree.
+**Environment change.** Changing an environment means writing to anything that exists outside the work itself: a deployed dev, integration, staging, or test system, a shared database or queue, cloud resources, or an already running local service and its data. Starting something the work creates for itself and tearing it down again (a dev server, a container, a fresh database seeded from the repo's fixtures, files in the repository or the run and scratch directories) is not an environment change, though the noes above still hold. A change is in the grant only with the user's `explicit consent`, recorded per environment and per `kind of change`. A change nobody consented to is never made. In a run, consent is asked once in the Alignment phase, while the grant is derived, as the grant's only question; standalone, ask at the point of need. Consent is never added mid-build.
+
+**Safe path.** A step past a no, or a change nobody consented to, is skipped, and the claim is proved with the strongest method inside the limits instead. If the claim still cannot be observed, it stays **unproven**. The run continues with no question: the claim is flagged in the Verification section and leads the report.
+
+The grant widens only inside those limits: a gated method that proof finds the grant lacks is added to it, with the reason proof needs it, recorded in the evidence summary and returned with the verdict so the Coordinator can add it to the run record.
 
 ## Evidence
 
@@ -64,8 +70,12 @@ Proved at <full SHA>.
 - <claim>: <method>, <what was observed> (`<evidence file>`)
 - CI checks: <commands run>: <result>
 - Granted methods used: <list, or none>; each method added mid-build carries the reason proof needed it
+- Consented environments: <environment: kind of change consented, or none>
+- Unproven claims: <list, or none>; each with what was tried and the limit or missing consent that stopped it
 - Tests kept: <test paths, or none>
 ```
+
+The grant and every consent this proof used are recorded here too, so a standalone proof can be audited the same way a run's is.
 
 Keep secrets, tokens, and private data out of saved output; redact them in the file before anything can quote it.
 

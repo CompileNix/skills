@@ -4,7 +4,7 @@
 
 `implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves them itself from the spec and records each with its reason, putting one to you only when it can argue your approval is required or recommended. The endpoint, the spec home, and the model map are settled before the build starts; slicing the spec into a task graph needs none of them, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves the seams and derives the grant itself, records the reasons, and posts both as notes. The endpoint, the spec home, and the model map are settled before the build starts; on its own, one question joins that round only when the grant needs a change to a dev, integration, or testing environment, and it is consent to each change. Slicing the spec into a task graph needs none of those settings, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool: a gate that cannot pass for a reason other than an unproven claim, closing a PR or force-pushing another branch, an ambiguity that changes the result, a PR another change makes obsolete, or a role's model that became unreachable. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed or a claim is unproven.
 
 ## When to reach for it
 
@@ -23,7 +23,7 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; the seams and the testing grant join the round only on an escalation |
+| You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant, derived first from the spec, needs a change to an environment, and it is consent to each change |
 
 ## Prerequisites
 
@@ -40,7 +40,7 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | One issue, nothing else running | **Solo**: one fresh implementer builds it directly on the integration branch, no merge |
 | Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
-Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides a recommended escalation itself and records its argument, stopping to ask you only for a required one. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides it under [tdd](tdd.md)'s seam rule and records its argument; each implementer reports any non-obvious seam call it made, so the run record holds them all. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
 When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
 
@@ -61,13 +61,13 @@ With a tracker spec home, only the spec lives on the tracker. The issues stay in
 prove → review-loop → publish to the endpoint
 ```
 
-[prove](prove.md) exercises the assembled feature against the spec's user stories; a failed claim enters the review ledger as a blocker. [review-loop](review-loop.md) fixes and re-reviews until the gate passes, and a fix that changes behaviour sends the run back to proof. Then the endpoint decides:
+[prove](prove.md) exercises the assembled feature against the spec's user stories; a failed claim enters the review ledger as a blocker, and a claim no method inside the grant's limits could observe is flagged as unproven, asks nothing, and keeps the PR a draft. [review-loop](review-loop.md) fixes and re-reviews until the gate passes, and a fix that changes behaviour sends the run back to proof. Then the endpoint decides:
 
-| Endpoint | Gate passes | Gate fails |
-| --- | --- | --- |
-| Reviewed branch | Report the branch; nothing is pushed | Report the open findings |
-| Ready PR | [pr](pr.md) files it ready, [babysit-pr](babysit-pr.md) carries it through CI and bots; never merged | A draft PR listing the open findings with both sides, and a question to you |
-| Merged | As ready PR, then merged through branch protection | As ready PR |
+| Endpoint | Gate passes | Gate passes, proof has an unproven claim | Gate fails |
+| --- | --- | --- | --- |
+| Reviewed branch | Report the branch; nothing is pushed | Report the branch and its unproven claim; nothing is pushed | Report the open findings |
+| Ready PR | [pr](pr.md) files it ready, [babysit-pr](babysit-pr.md) carries it through CI and bots; never merged | [pr](pr.md) files it as a draft, with the unproven claim in Verification, and [babysit-pr](babysit-pr.md) carries CI and bots; never marked ready, never merged | A draft PR listing the open findings with both sides, and a question to you |
+| Merged | As ready PR, then merged through branch protection | As ready PR's draft: the PR stays a draft, so it is never merged | As ready PR |
 
 ## Common questions
 
@@ -81,7 +81,10 @@ A worktree holds only what Git tracks. Tests that read gitignored fixtures, loca
 
 **Why did it stop with a draft PR?**
 
-The review loop ended failed (budget exhausted, a dispute unresolved, a fix that would not land) or proof could not pass. The draft lists each open finding with the reviewer's side and the agent's, so you decide what the run could not.
+One of two reasons:
+
+- A claim is **unproven**: no method inside the grant's limits could observe it after the safe path. This asks you nothing, and its Verification section names the claim; the PR stays a draft until you decide what to do with it.
+- The review loop ended failed (budget exhausted, a dispute unresolved, a fix that would not land) or a claim failed outright. The draft lists each open finding with the reviewer's side and the agent's, and the run asks you what it could not decide.
 
 ## It's working if
 
@@ -92,6 +95,7 @@ The review loop ended failed (budget exhausted, a dispute unresolved, a fix that
 - Every issue's trace shows `tdd` running, with a failing test before the code.
 - The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
 - A ready-PR run ends with the PR open and unmerged, ready or waiting only for your approval, and a report naming its head, proof, and remaining risks.
+- A run whose proof leaves an unproven claim ends with a draft PR, that claim first in the report and in the PR's Verification section, and no question about it.
 
 ## Where it fits
 

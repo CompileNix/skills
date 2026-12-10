@@ -27,7 +27,7 @@ The session that drives a **Run**: it holds the conversation with the user, disp
 _Avoid_: orchestrator (that names the skill, not the session running it)
 
 **Alignment phase**:
-The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note, unless an **Approval escalation** puts one to the user. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
+The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note; the only test question left is the user's consent to any environment change the grant needs. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
 _Avoid_: planning phase
 
 **Build phase**:
@@ -44,15 +44,11 @@ The single branch on which a **Run** lands all of its work.
 Evidence the agent observed itself that the assembled feature works for its user: the app or command actually run, a reproduction before and after. Tests passing at a seam prove a slice, not the feature.
 
 **Testing grant**:
-Permission for the test methods **Proof** needs, overriding a repo's ask-first rules for that **Run** only. The agent approves it itself from the spec's proof needs, and extends it when proof finds another method during the **Build phase**, but never past its fixed limits: production systems, deleting data, anything outside the repository, and harness or system approval prompts.
+Permission for the test methods **Proof** needs, overriding a repo's ask-first rules. The agent derives and approves it itself, from the spec's proof needs in a **Run** or from the claims being proved on its own, and extends it when proof finds another method. Changing a dev, integration, or testing environment is in it only with the user's explicit consent. Its fixed limits are never crossed and never asked about: no access to production systems at all, no deleting data the work did not create, no writes outside the repository beyond the consented environments and the run and scratch directories, and no step that triggers a harness or system approval prompt. A claim that cannot be proved inside the limits stays unproven, and its PR stays a draft.
 
 **Seam**:
 The public boundary a test observes behaviour at, without reaching inside. Tests live at seams, never against internals.
 _Avoid_: test point, hook
-
-**Approval escalation**:
-A **Seam** or test-method decision the agent puts to the user instead of approving it itself, because it can argue that the user's approval is required (the step is past the **Testing grant**'s fixed limits) or recommended (the user's knowledge would change the answer). An escalation without such an argument is not one.
-_Avoid_: confirmation, check-in
 
 **Review axis**:
 One independent question a code review asks of a change (does it follow the standards, match the spec, work correctly, still look right), reported apart from every other axis. Each axis is either **gating** (its open findings block the gate) or **advisory**.
