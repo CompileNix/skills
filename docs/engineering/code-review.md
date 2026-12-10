@@ -2,9 +2,9 @@
 
 ## What it does
 
-`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) in one read-only pass along independent **review axes**. Four are built in. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating [issue](../ai-coding-terms.md#issue) or [spec](../ai-coding-terms.md#spec) asked for. **Correctness** asks whether it works as intended: no bugs, no broken callers, nothing the intent did not need. **Visual**, which joins only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [subagent](../ai-coding-terms.md#subagent) so none sees another's reasoning, and a repo can add axes of its own, including big ones that split their review across subagents of their own.
+`code-review` reviews the diff between your working tree and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) in one read-only pass along independent **review axes**. Five are built in. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating [issue](../ai-coding-terms.md#issue) or [spec](../ai-coding-terms.md#spec) asked for. **Correctness** asks whether it works as intended: no bugs, no broken callers, nothing the intent did not need. **Security** asks whether the change gives an attacker something to use: corrupted memory, an abused parser, an action without permission, or a dangerous call they can steer. **Visual**, which joins only when the repo advertises a visual-capture hook, asks whether the rendered UI still looks right. Each axis runs in its own [subagent](../ai-coding-terms.md#subagent) so none sees another's reasoning, and a repo can add axes of its own, including big ones that split their review across subagents of their own.
 
-The skill never merges or re-ranks the axes. Each one reports under its own heading and gets its own gate status, so the report never names a single winner. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that matches the spec on paper but breaks a caller fails Correctness. Code that is correct and conventional but renders with clipped text fails Visual. A blended verdict lets a passing axis hide a failing one.
+The skill never merges or re-ranks the axes. Each one reports under its own heading and gets its own gate status, so the report never names a single winner. A change can pass one axis and fail another. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that matches the spec on paper but breaks a caller fails Correctness. Code that works for honest input but lets a crafted request read another user's data fails Security. Code that is correct and conventional but renders with clipped text fails Visual. A blended verdict lets a passing axis hide a failing one.
 
 ## When to reach for it
 
@@ -12,7 +12,7 @@ Type `/code-review`, or the agent reaches for it automatically when you ask to r
 
 | Your situation | Reach for |
 | --- | --- |
-| A diff exists and you want to know if it is built right, is the right thing, and works | `code-review` |
+| A diff exists and you want to know if it is built right, is the right thing, works, and opens no hole | `code-review` |
 | You want the findings fixed and re-reviewed until the gate passes | [review-loop](review-loop.md), which runs this skill each round |
 | You want to see the change actually work, not read it | [prove](prove.md) |
 | Nothing is written yet and you want it written test-first | [tdd](tdd.md) |
@@ -23,7 +23,7 @@ You must supply the fixed point. If you do not, the skill asks for one rather th
 
 ## Prerequisites
 
-Standards and Correctness need nothing. Standards reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing. The dispatch also hands the Standards reviewer the applicable global agent instructions (e.g. the no-em-dash rule from a global `AGENTS.md`), each checked exactly once and scoped to the diff.
+Standards, Correctness, and Security need nothing. Standards reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing. The dispatch also hands the Standards reviewer the applicable global agent instructions (e.g. the no-em-dash rule from a global `AGENTS.md`), each checked exactly once and scoped to the diff.
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
@@ -43,15 +43,15 @@ Each axis's reviewer runs on the model your model map gives `review.<axis>`, els
 
 ## The axes
 
-| | Standards | Spec | Correctness | Visual |
-| --- | --- | --- | --- | --- |
-| Question | Is it built right? | Is it the right thing? | Does it work as intended? | Does it still look right? |
-| Applies | always | when a spec is available | always | when the repo has a capture hook |
-| Gating | yes | yes | yes | no, advisory |
-| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec | The diff, the code around it, and every caller | Images of the surfaces the diff touches |
-| blocker | Breach of a standard that says "must" | Requirement missing, partial, or wrong | The intended case is wrong | Surface broken for its user |
-| should | Any other documented-standard breach | Scope creep | A real bug callers will hit within the intent | A defect a user will notice |
-| nit | Every baseline smell | (none) | Rare cases, polish, code the intent does not need | Polish |
+| | Standards | Spec | Correctness | Security | Visual |
+| --- | --- | --- | --- | --- | --- |
+| Question | Is it built right? | Is it the right thing? | Does it work as intended? | Does it give an attacker something to use? | Does it still look right? |
+| Applies | always | when a spec is available | always | always | when the repo has a capture hook |
+| Gating | yes | yes | yes | yes | no, advisory |
+| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec | The diff, the code around it, and every caller | The diff and the code paths from untrusted input | Images of the surfaces the diff touches |
+| blocker | Breach of a standard that says "must" | Requirement missing, partial, or wrong | The intended case is wrong | A verified flaw the diff introduced or exposed, open to any user of the interface | Surface broken for its user |
+| should | Any other documented-standard breach | Scope creep | A real bug callers will hit within the intent | Such a flaw that needs an attacker precondition or sits on an internal-only route | A defect a user will notice |
+| nit | Every baseline smell | (none) | Rare cases, polish, code the intent does not need | Cannot verify, hardening, a flaw that was already there | Polish |
 
 Every finding carries a stable id (`correctness-2`), a severity, a location, the claim, and a suggested fix. The mapping from finding to severity is fixed per axis, so the same finding grades the same way in every round and on every reviewer model. The **gate** is simple: no open blocker or should on any gating axis. Nits never hold a change back.
 
@@ -81,6 +81,25 @@ Some [harnesses](../ai-coding-terms.md#harness) don't let a subagent start subag
 
 **Scripts.** An axis may ship scripts and tools. They run by absolute path from the axis folder, never change the reviewed repo or its Git state, and write only to a scratch directory. A tool the axis needs beyond the repo's own is named in its `## Inputs`; when it is missing, the axis reports "unavailable" rather than failing.
 
+## Inside the security axis
+
+Security is the built-in axis with Axis workers. Its reviewer only triages and merges: it picks the **finders** the diff calls for (a deleted check counts as much as an added call), runs them in parallel, and has the **judge** check what they report.
+
+| Finder | Covers | Looks for |
+| --- | --- | --- |
+| `memory` | C, C++, Objective-C, unsafe Rust, FFI and cgo | Bounds and integer width, lifetimes, ownership across FFI, uninitialized data, races |
+| `input` | Parsers, decoders, deserializers, protocol framing | Trusted length and offset fields, decompression blow-ups, archive paths, parser disagreement, resource exhaustion |
+| `api-authz` | REST, GraphQL, RPC and webhook handlers with their auth code | Who may perform each operation: object and function authorization, mass assignment, token claims, CSRF and CORS, webhook signatures |
+| `api-sinks` | The same handlers, plus data access and outbound calls | Where request data lands: injection, SSRF, unsafe deserialization, path traversal, over-exposure, missing limits, blind trust in third-party responses |
+
+The point is a **verified** finding rather than a plausible one:
+
+- A `judge` instance per finder tries to refute that finder's findings. It traces each one back to where untrusted input enters, checks that the code ships, and decides whether the diff introduced or exposed the flaw.
+- It rejects a finding only by naming the protecting line. "It is behind auth" names nothing.
+- The evidence sets the severity, never the bug class. A false positive is dropped, and a guard outside the repository, such as a gateway, leaves a "cannot verify" nit that stays visible without blocking.
+- A diff no finder covers, such as a docs edit, passes with `no findings (no worker applies)` and starts no worker.
+- It reads source only: no scanners, and nothing under review is built or run.
+
 ## Common questions
 
 **After every issue, or once at the end?**
@@ -93,7 +112,16 @@ It is a single read-only pass by design: its report is a verdict on one commit. 
 
 **How do I add a security or accessibility review?**
 
-Add a folder `docs/agents/review-axes/<axis>/` holding an `AXIS.md` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill. Add a `workers/` folder, or scripts beside `AXIS.md`, only once one reviewer can no longer carry the axis alone.
+Security is built in, so you extend or replace it. Accessibility is not, so it is a new axis. Either way the next review picks up your files in `docs/agents/review-axes/` with no change to the skill.
+
+| You want | Add |
+| --- | --- |
+| One more security specialist, say for your GraphQL resolvers | `security/workers/graphql.md` |
+| A built-in specialist tuned to your stack | `security/workers/<name>.md` under the built-in worker's name, which replaces it |
+| Your own security review instead | `security/AXIS.md`, which replaces the axis and all its workers |
+| An accessibility review | `accessibility/AXIS.md` with the four header fields, a brief, and a severity mapping; `workers/` or scripts only once one reviewer can no longer carry it |
+
+A finder you add needs a `name` and `runs-when` header, its question, and `## Runs when`, `## Sources`, `## Brief`, and `## Verify` sections. The `judge` checks its findings against that last one.
 
 **Does it review my uncommitted work?**
 
@@ -102,10 +130,11 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 ## It's working if
 
 - It refuses to start on a bad ref, an empty diff, a flat axis file, or a workers folder for an axis that does not exist, before any subagent is spawned.
-- The report arrives as separate blocks, one per axis that ran (`## Standards`, `## Spec`, `## Correctness`, plus `## Visual` with a capture hook, plus your repo's axes), not one merged list.
+- The report arrives as separate blocks, one per axis that ran (`## Standards`, `## Spec`, `## Correctness`, `## Security`, plus `## Visual` with a capture hook, plus your repo's axes), not one merged list.
 - Every finding has an id like `standards-3`, a severity of blocker, should, or nit, and a suggested fix; every baseline smell is a nit.
 - The report ends with a gate line per axis and an overall `Gate: pass` or `Gate: fail`, never a ranking of one axis against another.
 - On an axis with workers, the header names each worker that ran and its model, their findings carry the worker's name, and a harness that cannot nest shows up as a Hand-up count, with every worker still run as its own subagent.
+- A docs-only diff passes Security with `no findings (no worker applies)` and starts no security worker.
 - With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
 - Run with an unmapped role, it asks once about saving the map, and a repo map answer shows up as a separate map-only commit after the report, never in the reviewed diff.
 - A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
