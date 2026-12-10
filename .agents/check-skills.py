@@ -164,27 +164,22 @@ def header_value(header: str, key: str) -> str | None:
 def sections(text: str) -> set[str]:
     """The level-2 headings of the Markdown body (after the frontmatter),
     outside fenced code blocks (``` or ~~~, indented at most three spaces)
-    and HTML blocks (a comment, or a tag line, up to its end)."""
+    and HTML blocks, each with its CommonMark start and end condition."""
     header = frontmatter(text)
     body = text.splitlines()[len(header.splitlines()) + 2 :] if header else text.splitlines()
     found = set()
     fence = None
-    block = None  # "comment" until a line holds -->, "html" until a blank line
+    block = None  # the end marker of the open HTML block; "" ends at a blank line
     for line in body:
         opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if fence is None:
-            if block == "comment":
-                if "-->" in line:
-                    block = None
-            elif block == "html":
-                if not line.strip():
+            if block is not None:
+                if (block and block in line.lower()) or (not block and not line.strip()):
                     block = None
             elif opening:
                 fence = opening.group(1)
-            elif re.match(r" {0,3}<!--", line):
-                block = None if "-->" in line else "comment"
-            elif re.match(r" {0,3}</?[A-Za-z][A-Za-z0-9-]*(\s|>|/>|$)", line):
-                block = "html"
+            elif start := html_block_end(line):
+                block = None if start[0] and start[0] in start[1] else start[0]
             else:
                 heading = HEADING.match(line)
                 if heading and line.startswith("## "):
@@ -197,6 +192,34 @@ def sections(text: str) -> set[str]:
         ):
             fence = None
     return found
+
+
+HTML_BLOCK_TAGS = (
+    "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details"
+    "|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head"
+    "|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p"
+    "|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul"
+)
+
+
+def html_block_end(line: str) -> tuple[str, str] | None:
+    """When line starts a CommonMark HTML block, its end marker ("" for a blank
+    line) and the rest of the line after the opener; otherwise None."""
+    lower = line.lower()
+    raw = re.match(r" {0,3}<(pre|script|style|textarea)(\s|>|$)", lower)
+    if raw:
+        return f"</{raw.group(1)}>", lower[raw.end() :]
+    for opener, end in (("<!--", "-->"), ("<?", "?>"), ("<![cdata[", "]]>"), ("<!", ">")):
+        if re.match(rf" {{0,3}}{re.escape(opener)}", lower):
+            rest = lower.split(opener, 1)[1]
+            if opener == "<!" and not rest[:1].isalpha():
+                continue
+            return end, rest
+    if re.match(rf" {{0,3}}</?({HTML_BLOCK_TAGS})(\s|/?>|$)", lower):
+        return "", ""
+    if re.fullmatch(r" {0,3}(<[a-z][a-z0-9-]*(\s[^<>]*)?/?>|</[a-z][a-z0-9-]*\s*>)\s*", lower):
+        return "", ""
+    return None
 
 
 def worker_failures(path: Path, rel, verifier: str | None) -> list[str]:
@@ -268,6 +291,11 @@ def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
         failures.append(
             f"{path}: the workers key is no longer read,"
             f" put one file per worker in {rel(folder)}/workers/"
+        )
+    elif re.search(r'^"[^"\n]*\\', header, re.MULTILINE):
+        failures.append(
+            f"{path}: escapes in quoted keys are not supported,"
+            f" put one file per worker in {rel(folder)}/workers/ instead of a workers key"
         )
     elif re.search(r"^\?", header, re.MULTILINE):
         failures.append(

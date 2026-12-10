@@ -405,6 +405,22 @@ class CheckSkillsTest(unittest.TestCase):
         )
         self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
 
+    def test_section_heading_inside_a_raw_html_block_with_a_blank_line_does_not_count(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<pre>\n\n## Verify\n</pre>\n",
+        )
+        self.assertFails(f"{BUILTIN_AXES}/standards/workers/scan.md: lacks section ## Verify")
+
+    def test_heading_after_an_inline_tag_line_still_counts(self):
+        self.repo.write(
+            f"{BUILTIN_AXES}/standards/workers/scan.md",
+            worker_named("scan", ("Runs when", "Sources", "Brief"))
+            + "<span>example</span>\n## Verify\n\nText.\n",
+        )
+        self.assertPasses()
+
     def test_heading_after_inline_code_comment_opener_still_counts(self):
         self.repo.write(
             f"{BUILTIN_AXES}/standards/workers/scan.md",
@@ -494,6 +510,13 @@ class CheckSkillsTest(unittest.TestCase):
         self.assertFails(
             f"{REPO_AXES}/spread/AXIS.md: explicit ? keys are not supported,"
             f" put one file per worker in {REPO_AXES}/spread/workers/ instead of a workers key"
+        )
+
+    def test_escaped_quoted_key_fails(self):
+        self.repo.write(f"{REPO_AXES}/escaped/AXIS.md", axis_with("escaped", '"\\x77orkers": [scan]\n'))
+        self.assertFails(
+            f"{REPO_AXES}/escaped/AXIS.md: escapes in quoted keys are not supported,"
+            f" put one file per worker in {REPO_AXES}/escaped/workers/ instead of a workers key"
         )
 
     def test_repo_workers_folder_for_a_builtin_axis_passes(self):
