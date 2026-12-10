@@ -170,6 +170,7 @@ def sections(text: str) -> set[str]:
     found = set()
     fence = None
     block = None  # the end marker of the open HTML block; "" ends at a blank line
+    paragraph = False  # the previous line is paragraph text
     for line in body:
         opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if fence is None:
@@ -178,12 +179,15 @@ def sections(text: str) -> set[str]:
                     block = None
             elif opening:
                 fence = opening.group(1)
-            elif start := html_block_end(line):
+            elif start := html_block_end(line, paragraph):
                 block = None if start[0] and start[0] in start[1] else start[0]
             else:
                 heading = HEADING.match(line)
                 if heading and line.startswith("## "):
                     found.add(heading.group(1))
+                paragraph = bool(line.strip()) and not heading
+                continue
+            paragraph = False
         elif (
             opening
             and opening.group(1)[0] == fence[0]
@@ -202,9 +206,10 @@ HTML_BLOCK_TAGS = (
 )
 
 
-def html_block_end(line: str) -> tuple[str, str] | None:
+def html_block_end(line: str, paragraph: bool) -> tuple[str, str] | None:
     """When line starts a CommonMark HTML block, its end marker ("" for a blank
-    line) and the rest of the line after the opener; otherwise None."""
+    line) and the rest of the line after the opener; otherwise None. A line of
+    one lone tag cannot start a block right after paragraph text."""
     lower = line.lower()
     raw = re.match(r" {0,3}<(pre|script|style|textarea)(\s|>|$)", lower)
     if raw:
@@ -218,7 +223,7 @@ def html_block_end(line: str) -> tuple[str, str] | None:
     if re.match(rf" {{0,3}}</?({HTML_BLOCK_TAGS})(\s|/?>|$)", lower):
         return "", ""
     attribute = r"""\s+[a-z_:][a-z0-9_.:-]*(\s*=\s*([^\s"'=<>`]+|'[^']*'|"[^"]*"))?"""
-    if re.fullmatch(rf" {{0,3}}(<[a-z][a-z0-9-]*({attribute})*\s*/?>|</[a-z][a-z0-9-]*\s*>)\s*", lower):
+    if not paragraph and re.fullmatch(rf" {{0,3}}(<[a-z][a-z0-9-]*({attribute})*\s*/?>|</[a-z][a-z0-9-]*\s*>)\s*", lower):
         return "", ""
     return None
 
