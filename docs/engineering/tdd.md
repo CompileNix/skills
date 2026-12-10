@@ -4,7 +4,7 @@
 
 `tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
 
-It writes no test at a seam you have not agreed to first. Before any test exists, it names the public boundaries it intends to test at and stops for your confirmation. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](implement.md)) runs the [session](../ai-coding-terms.md#session) that applies them.
+It writes no test at an unapproved seam, and approval usually asks nothing of you: `tdd` picks the seams and approves them itself, and asks only when it can argue that your approval is required or recommended. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](implement.md)) runs the [session](../ai-coding-terms.md#session) that applies them.
 
 ## When to reach for it
 
@@ -15,7 +15,7 @@ Reach for it when there is a concrete behaviour to build, with an input and an o
 | Your situation | Where to go |
 | --- | --- |
 | A behaviour with defined inputs and outputs (business logic, a request/response contract, a transformation, validation) | `tdd` |
-| The behaviour isn't pinned down yet | [to-spec](to-spec.md), which also agrees the test seams before any code is written |
+| The behaviour isn't pinned down yet | [to-spec](to-spec.md), which records the approved test seams before any code is written |
 | The question is really the shape of the interface, not the tests | [codebase-design](codebase-design.md) |
 | You have a [spec](../ai-coding-terms.md#spec) or [issues](../ai-coding-terms.md#issue) and want the whole build run for you | [implement](implement.md), which drives `tdd` per issue |
 | Config, wiring, glue, type annotations, straight CRUD delegation | Nothing here fits well; see the open gap below |
@@ -34,7 +34,7 @@ The skill rests on three terms.
 
 **Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **tracer bullet** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
 
-**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during [to-spec](to-spec.md): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` asks you directly.
+**Seam approval.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions: no test goes at an unapproved seam. `tdd` approves the seams itself: existing seams first, the highest available, as few as possible, one if it can. Each approved seam gets a one-line reason, what it catches and what it misses, and one short note lists them all; the note waits on nothing. You are asked only when `tdd` can argue your approval is required or recommended, an **Approval escalation**. In the full chain the seams are settled earlier, during [to-spec](to-spec.md), which records them in the spec; invoked on its own, `tdd` does the picking and the approving itself.
 
 The three anti-patterns it is written to prevent:
 
@@ -48,7 +48,7 @@ Mocks are for system boundaries only: external APIs, time, randomness, sometimes
 
 ## It's working if
 
-- It stops and names the seams it intends to test at, and waits, before any test file exists.
+- It names the seams it will test at, with a one-line reason for each, in a note that waits on nothing, before any test file exists.
 - One test appears, goes red, gets just enough code to pass, and only then does the next test appear, not a batch of tests followed by a batch of code.
 - Test names read as capabilities ("user can checkout with valid cart"), not as internals ("checkout calls paymentService.process").
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
@@ -64,4 +64,4 @@ ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
-[to-spec](to-spec.md) agrees the test seams up front, [implement](implement.md) drives `tdd` per issue, and [code-review](code-review.md) checks afterwards that only the agreed seams were used, and owns the refactoring `tdd` no longer does. Its other neighbour is [codebase-design](codebase-design.md), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [which-skill](which-skill.md) routes you.
+[to-spec](to-spec.md) records the approved test seams up front, [implement](implement.md) drives `tdd` per issue, and [code-review](code-review.md) checks afterwards that only the approved seams were used, and owns the refactoring `tdd` no longer does. Its other neighbour is [codebase-design](codebase-design.md), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [which-skill](which-skill.md) routes you.
