@@ -241,7 +241,7 @@ Before submission, read the title, body, quotes, screenshots, and attachments fo
 
 ## 6. File the PR
 
-Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim applies. An unproven claim applies when the latest `verification.md` the caller passed lists one on its `Unproven claims` line, or the caller reports one. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is ready and the caller reports a failed review gate or an unproven claim applies, convert it to a draft, and when it is a draft and the caller reports a passed gate with no unproven claim, mark it ready. Never mark a draft ready while an unproven claim applies.
+Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim applies. An unproven claim applies when the latest `verification.md` the caller passed lists one on its `Unproven claims` line, or the caller reports one. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is ready and the caller reports a failed review gate or an unproven claim applies, convert it to a draft, and when it is a draft, the caller reports a passed gate, and no unproven claim applies, mark it ready. Never mark a draft ready while an unproven claim applies.
 
 Pick the filing route in this order:
 
