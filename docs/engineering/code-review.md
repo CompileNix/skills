@@ -63,11 +63,21 @@ Visual is **reference-free** and **advisory**: no golden image, no pixel compari
 
 ## Axes are folders
 
-Each axis is a folder named after the axis, with an entry file called `AXIS.md`. Its header holds the axis's `name` (the same as the folder), when it `applies`, whether it is `gating`, the `max-words` cap on its report file, and optionally `workers`. The body holds the brief and the severity mapping. Any other file in the folder (more Markdown, a script) belongs to the axis, and the reviewer reads or runs it as `AXIS.md` directs. The built-ins live in the skill's `axes/` folder; your repo adds its own as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis with a built-in's name replaces it, so a UI-heavy repo can ship its own `visual/AXIS.md` with `gating: true`.
+Each axis is a folder named after the axis, with an entry file called `AXIS.md`. Its header holds the axis's `name` (the same as the folder), when it `applies`, whether it is `gating`, the `max-words` cap on its report file, and optionally the `verifier` among its workers. The body holds the brief and the severity mapping. A `workers/` folder holds its workers. Any other file in the folder (more Markdown, a script) belongs to the axis, and the reviewer reads or runs it as `AXIS.md` directs. The built-ins live in the skill's `axes/` folder; your repo's live in `docs/agents/review-axes/`, where you can change the review in three ways:
 
-A flat `<axis>.md` directly in either axis directory is no longer an axis. The review stops before any reviewer starts, names the file and its new home `<axis>/AXIS.md`, and the repo check fails on it too. An axis folder with no `AXIS.md` stops it the same way.
+| You want | Put in `docs/agents/review-axes/<axis>/` |
+| --- | --- |
+| A new axis | An `AXIS.md`, plus `workers/` if it needs them |
+| One more specialist on a built-in axis | Only `workers/<worker>.md`, no `AXIS.md`; a built-in worker's name replaces that worker |
+| A built-in axis replaced, workers and all | An `AXIS.md` with its name, so a UI-heavy repo can ship its own `visual` with `gating: true` |
 
-**Axis workers.** An axis that needs a big review declares `workers: [scan, judge]`. Its reviewer then dispatches those **Axis workers** for parts of the review, each in a fresh [context window](../ai-coding-terms.md#context-window), read-only, on the model your map gives `review.<axis>.<worker>` (falling back to `review.<axis>`, then `review`). Each worker writes its share to its own report file; the reviewer merges the files into the axis's one report file, so the report looks like any other axis. Workers may start subagents of their own down to the harness's nesting limit. Where a level cannot dispatch (no nesting, the limit reached, a model out of reach), it does that share itself on its own model and says so, and the axis header in the report shows it: `## Perf (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`.
+A flat `<axis>.md` directly in either axis directory is no longer an axis. The review stops before any reviewer starts, names the file and its new home `<axis>/AXIS.md`, and the repo check fails on it too. So does a folder with no `AXIS.md`, unless it only adds workers to a built-in axis: a misspelt axis name is caught here.
+
+**Axis workers.** An axis that needs a big review splits it among **Axis workers**, one Markdown file each in its `workers/` folder; the folder is the whole declaration. Each file says when the worker runs, what to look for, where that guidance comes from, and how its findings are checked. The reviewer picks the workers the diff calls for and merges their findings into the axis's one report, each tagged with the worker that raised it (`perf-2 [should] (scan) ...`). An axis can name one worker as its `verifier`, which runs last and checks what the others found.
+
+Every worker is its own subagent with a fresh [context window](../ai-coding-terms.md#context-window), read-only, on the model your map gives `review.<axis>.<worker>` (falling back to `review.<axis>`, then `review`). A worker may split its share further, on its own model.
+
+Some [harnesses](../ai-coding-terms.md#harness) don't let a subagent start subagents. The stuck level then makes a **Hand-up**: it ends with a request naming what to start, its parent starts those, then a fresh continuation of that level, which carries on with the results. A worker's share is never folded into the reviewer's own context. The axis header lists the workers that ran and, where Hand-ups happened, how many: `## Perf (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`.
 
 **Scripts.** An axis may ship scripts and tools. They run by absolute path from the axis folder, never change the reviewed repo or its Git state, and write only to a scratch directory. A tool the axis needs beyond the repo's own is named in its `## Inputs`; when it is missing, the axis reports "unavailable" rather than failing.
 
@@ -83,7 +93,7 @@ It is a single read-only pass by design: its report is a verdict on one commit. 
 
 **How do I add a security or accessibility review?**
 
-Add a folder `docs/agents/review-axes/<axis>/` holding an `AXIS.md` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill. Add `workers`, or scripts beside `AXIS.md`, only once one reviewer can no longer carry the axis alone.
+Add a folder `docs/agents/review-axes/<axis>/` holding an `AXIS.md` with the four header fields, a brief, and a severity mapping. The next review discovers it with no change to the skill. Add a `workers/` folder, or scripts beside `AXIS.md`, only once one reviewer can no longer carry the axis alone.
 
 **Does it review my uncommitted work?**
 
@@ -91,10 +101,11 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 ## It's working if
 
-- It refuses to start on a bad ref, an empty diff, or a flat axis file, before any subagent is spawned.
+- It refuses to start on a bad ref, an empty diff, a flat axis file, or a workers folder for an axis that does not exist, before any subagent is spawned.
 - The report arrives as separate blocks, one per axis that ran (`## Standards`, `## Spec`, `## Correctness`, plus `## Visual` with a capture hook, plus your repo's axes), not one merged list.
 - Every finding has an id like `standards-3`, a severity of blocker, should, or nit, and a suggested fix; every baseline smell is a nit.
 - The report ends with a gate line per axis and an overall `Gate: pass` or `Gate: fail`, never a ranking of one axis against another.
+- On an axis with workers, the header names each worker that ran and its model, their findings carry the worker's name, and a harness that cannot nest shows up as a Hand-up count, with every worker still run as its own subagent.
 - With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
 - Run with an unmapped role, it asks once about saving the map, and a repo map answer shows up as a separate map-only commit after the report, never in the reviewed diff.
 - A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
