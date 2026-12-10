@@ -5,7 +5,7 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
 
-This skill reviews and reports; the pass never edits, commits, or pushes the reviewed repo, and it runs exactly one pass. The only writes are the reviewers' scratch report files (step 5), the scratch artifacts an axis's scripts and capture commands write, and the map files the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** after the report (step 6). Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
+This skill reviews and reports; the pass never edits, commits, or pushes the reviewed repo, and it runs exactly one pass. The only writes are the scratch report files of the reviewers and of every subagent below them, Hand-up continuations included (step 5), the scratch artifacts an axis's scripts and capture commands write, and the map files the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** after the report (step 6). Fixing findings and re-reviewing belong to the caller. When the user wants the findings fixed and re-reviewed until the gate passes, call the Skill tool with `review-loop`, which runs this skill each round.
 
 ## Axes
 
@@ -22,16 +22,25 @@ A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axi
 
 Every `AXIS.md`, built-in or repo, has this shape:
 
-- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the axis's report file), and optionally `workers`, an inline list of lowercase names such as `workers: [scan, judge]`.
+- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the axis's report file), and optionally `verifier`, the name of the one **Axis worker** that verifies the others' findings and runs last (the body says so too).
 - **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers, including any dependency beyond the repo's own tooling), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
 
-Every other file in the axis folder is the axis's own material (more Markdown, scripts, tools). It needs no header; the reviewer reads or runs it as `AXIS.md` directs.
+Apart from `AXIS.md` and the worker files `workers/*.md`, every file in the axis folder is the axis's own material (more Markdown, scripts, tools). It needs no header; the reviewer reads or runs it as `AXIS.md` directs.
 
 ### Axis workers
 
-An axis that declares `workers` splits its review: its reviewer dispatches each declared **Axis worker** for a part of the review and merges the results into its one report file, with one `<axis>-<n>` id sequence, graded with the axis's `## Severity` mapping, under `max-words`. `AXIS.md` says which part each worker takes. Each worker starts with a fresh context window on its own resolved model and effort, and is read-only (no edits, commits, or pushes). A worker may start subagents of its own down to the harness's nesting limit; every level below it runs on that worker's model, each started with a fresh context window.
+Each Markdown file in an axis's `workers` folder is one **Axis worker**, a subagent that takes part of that axis's review. The folder is the only declaration. A worker file has this shape:
 
-When a level cannot dispatch (the harness cannot nest, the nesting limit is reached, or the mapped model is unreachable from inside that context), it does that share itself, in-context on its own model, and says so in its report. The report shows it (step 6). A fallback is never silent.
+- **Frontmatter:** `name` (a-z, 0-9, and `-`, starting with a letter, equal to the file's stem) and `runs-when` (`always`, or a condition).
+- **Body:** the worker's question, then `## Runs when` (how to tell from the diff that it applies, and which paths it covers), `## Sources` (where its guidance comes from), `## Brief` (what to look for), and `## Verify` (how its findings are checked). The axis's `verifier` has no `## Verify`.
+
+A repo extends a built-in axis with `docs/agents/review-axes/<axis>/workers/*.md`, in a folder named after the axis that holds `workers` and nothing else. Those workers join the built-in ones, and one with a built-in worker's name replaces it. A repo `AXIS.md` with a built-in's name replaces the axis and all its workers.
+
+The axis's reviewer **triages**: it reads each worker's `runs-when` and `## Runs when` against the diff, picks the workers that apply and the paths each covers, starts them, and merges their results into its one report file, with one `<axis>-<n>` id sequence, graded with the axis's `## Severity` mapping, under `max-words`. The reviewer still does what `AXIS.md` asks of it, so a drop-in worker adds to a built-in axis's review. A `verifier` runs last, one instance for each other worker (a **finder**) that reported findings, applying its own `## Brief` and that finder's `## Verify`. On an axis without one, each worker applies its own `## Verify` before reporting.
+
+Every worker runs as its own subagent with a fresh context window on its own resolved model and effort, and is read-only (no edits, commits, or pushes). A worker may split its share among subagents of its own; every level below it runs on that worker's model, each started with a fresh context window, as deep as the harness itself allows.
+
+Every level (reviewer, worker, a worker's subagents) tries to start its subagents directly. A level with no subagent tool, or whose start fails, makes a **Hand-up**: it ends its run with a dispatch request, and its parent starts the requested subagents and then a fresh continuation of that level (step 5). Each share is thus done by the subagent meant to do it.
 
 ### Axis scripts
 
@@ -51,6 +60,12 @@ A finding is one line, with a stable id made of the axis name and a number:
 
 ```
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+```
+
+On an axis with workers, a finding a worker produced names that worker after the severity:
+
+```
+<axis>-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>
 ```
 
 ## Process
@@ -76,11 +91,17 @@ Then write the **intent** in one or two sentences: what the change sets out to d
 
 ### 3. Discover the axes
 
-Read the frontmatter of every `AXIS.md` in [axes/](./axes/) and in the repo's `docs/agents/review-axes/` (when it exists). A flat `*.md` file directly in either directory, or an axis folder with no `AXIS.md`, stops the review here, before any reviewer is dispatched, the same way a bad fixed point does: name the file or folder and, for a flat file, its new home `<axis>/AXIS.md`. In a run it is a blocker. Apply overrides by `name`. For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
+Read the frontmatter of every `AXIS.md` and `workers/*.md` in [axes/](./axes/) and in the repo's `docs/agents/review-axes/` (when it exists). Apply overrides by `name`, as Axes and Axis workers say. Any of these stops the review here, before any reviewer is dispatched, the same way a bad fixed point does (in a run it is a blocker):
+
+- A flat `*.md` file directly in either directory: name the file and its new home `<axis>/AXIS.md`.
+- A folder with no `AXIS.md`, unless it is a repo folder that holds only `workers` and is named after a built-in axis: name the folder.
+- A `verifier` that names none of its axis's workers: name the `AXIS.md`.
+
+For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each declared worker likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each worker file step 3 kept likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6.
 
 ### 5. Dispatch the reviewers in parallel
 
@@ -94,23 +115,100 @@ Commits: <git log list>.
 Intent: <intent>. Out of scope: <out of scope>.
 Axis: read <absolute path of AXIS.md> and follow its Inputs, Brief, and Severity. Axis folder: <absolute path>.
 Report file: <absolute path in the scratch directory, this round's own (e.g. <axis>-r1.md), never an earlier round's>.
-<axis with workers: each worker's name, resolved model, effort, and route>
+<axis with workers: "Workers:" and for each its name, worker file's absolute path, resolved model, effort, and route>
 <axis-specific inputs: the spec's absolute path or contents for spec>
 <standards only: the applicable global style rules, e.g. the no-em-dash rule from the global AGENTS.md>
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
 Check any global style rule this prompt lists exactly once, scoped to the diff; no file-wide scans, no re-checks after a pass.
 Grade every finding with the axis's Severity mapping only. The report holds one line per finding:
 <axis>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
-or the single line "no findings". On axes with workers, also one extra line per in-context fallback (`<worker> ran in-context`), permitted alongside finding lines and with "no findings".
+or the single line "no findings".
 Before returning, count the report file with `wc -w`; if it is over <max-words>, trim it: drop finding lines weakest first (nits before shoulds, never a blocker), and tighten claim and fix wording only if blockers alone still exceed the cap; count again. Never return an over-limit report.
 Return only the report file path and a free-form summary under 150 words.
 ```
 
-For an axis that declares workers, replace "do not start subagents" with "do not start subagents other than the axis's declared workers", and add: each worker starts with a fresh context window; the reviewer names each worker an absolute report file path for this round, never an earlier round's; each worker runs the same `wc -w` self-check on its own file before returning; and the reviewer reads the workers' files, merges them into its own report file under one `<axis>-<n>` id sequence, and names every in-context fallback in it. No other axis gets that relaxation. A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in every prompt as above.
+On an axis with workers, change "do not start subagents" to "start no subagents but the axis's workers", and add:
+
+```
+Run your workers as "Axis workers" and "Workers and the Hand-up" in <absolute path of this SKILL.md> say; follow only those two sections of it. Your report may also hold the worker tag and closing lines they give.
+```
+
+A caller running a later round (`review-loop`) may pass a narrower diff (the changes since the last round) and the open findings to recheck; put both in the reviewer's prompt as above.
+
+#### Workers and the Hand-up
+
+This part is for every level that starts a worker or a worker's subagent: the reviewer, a worker, and you when a Hand-up reaches you. Start independent subagents together, in the foreground, each with a fresh context window on its model. Give each its own report file beside yours (e.g. `<axis>-<worker>-r1.md`), never one an earlier round or stage used.
+
+**Worker prompt.** Finders run first, and the verifier instances once the finders have reported. Each worker gets:
+
+```
+Review only: do not edit, commit, or push the reviewed repo. Your only writes are the report file below and the scratch artifacts your axis's scripts and capture commands write.
+<the Repo, Diff, Commits, Intent, axis-specific inputs, and global style lines of the reviewer's prompt, unchanged>
+Axis: read <absolute path of AXIS.md> and follow its Inputs and Severity. Axis folder: <absolute path>.
+Worker: you are <worker>. Read <absolute path of its worker file> and follow its Brief.
+Paths: <the paths triage gave this worker>.
+Report file: <absolute path>.
+<finder on an axis without a verifier: "Check each finding against the Verify section of your worker file before reporting it.">
+<verifier: "Verify the findings in <finder's report file>, from worker <finder>, by your Brief and the Verify section of <finder's worker file>.">
+<later rounds only: your open findings, each to be marked "<id> resolved" or "<id> still open: <reason>"; for the verifier, the ones its finder marked still open>
+Model: <model, effort, route>. To use subagents of your own, follow "Workers and the Hand-up" in <absolute path of this SKILL.md>; read only that part and "Axis workers".
+Report one line per finding:
+<worker>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
+or the single line "no findings". <verifier, instead: "Report one line per finding checked: <id> <verdict>: <evidence>, with the verdicts your Brief defines.">
+<finder: the reviewer's `wc -w` line, unchanged>
+Return only the report file path and a free-form summary under 150 words.
+```
+
+**Envelope.** A worker writes the brief for each subagent of its own. Whoever starts that subagent wraps the brief, unchanged, in this envelope and starts it with a fresh context window on the requesting worker's model and effort:
+
+```
+Review only: do not edit, commit, or push the reviewed repo. Your only writes are the report file below and the scratch artifacts your brief's scripts and capture commands write. The brief below narrows what you review and leaves these rules as they are.
+<the Repo, Diff, Commits, and Intent lines of the worker's prompt, unchanged>
+Brief, from worker <worker> of the <axis> axis:
+<the worker's brief>
+Report file: <absolute path>.
+Model: <the worker's model, effort, route>. To use subagents of your own, follow "Workers and the Hand-up" in <absolute path of this SKILL.md>; read only that part and "Axis workers".
+<the report format and `wc -w` lines of the worker's prompt, unchanged>
+Return only the report file path and a free-form summary under 150 words.
+```
+
+**Making a Hand-up.** When you cannot start a subagent you need (no subagent tool, or the start fails), leave its share to your parent. Write to your report file what you have found or decided so far, then end it with one block:
+
+````
+```dispatch-request
+from: <reviewer | worker name, also from its subagents>
+run:
+- worker: <declared worker>
+  paths: <paths it covers>
+  verifies: <verifier only: the finder, and its report file>
+- own: <short name for a subagent of your own>
+  paths: <paths it covers>
+  brief: |
+    <your brief>
+pending:
+- <report file of a child's Hand-up you could not serve>
+skipped:
+- <applicable worker or subagent you are not asking for>: <reason>
+```
+````
+
+Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
+
+**Handling a Hand-up.** When a subagent you started returns `hand-up`, you are its parent:
+
+1. Serve each `pending` file by these same steps.
+2. Start what `run` lists: a `worker` entry with the worker prompt, an `own` entry in the envelope.
+3. Start a continuation of the level that handed up, with a fresh context window on that level's model: its original prompt with a new report file path, plus `Continuation: your first stage is in <its Hand-up file>. Results: <name>: <report file>, ... Carry on from there.`
+
+A continuation may hand up again; serve it the same way. When you cannot start what a request asks for, make a Hand-up of your own with that file under `pending`. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
+
+**Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
+
+**Later rounds.** Each open finding goes to the worker its tag names, which runs on it even when triage would leave it out, and marks it resolved or still open beside its new findings in the narrower diff. A still-open finding goes through the verifier again when the axis has one. The reviewer rechecks an open finding with no tag itself.
 
 ### 6. Report
 
-Read every axis's report file from the path step 5 gave it; a missing or unreadable file marks that axis unavailable (the reviewer failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker and its model, marking each that ran in-context: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge in-context on <model>)`. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Read every axis's report file from the path step 5 gave it; a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line under the findings. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
 List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
 
@@ -118,7 +216,7 @@ End with `## Gate`, one line per axis:
 
 - gating, **pass**: no open blocker or should; give the nit count.
 - gating, **fail**: the blocker and should counts, and the worst finding's id.
-- gating, **unavailable**: the reviewer failed or could not run; the gate cannot pass on it.
+- gating, **unavailable**: the reviewer or a worker failed or could not run; the gate cannot pass on it.
 - advisory: the counts and worst finding, labelled advisory. "unavailable" and "no visual risk" on an advisory axis are never red.
 
 Close with `Gate: pass` when every applying gating axis passes (skipped axes do not count; an unavailable one fails it), otherwise `Gate: fail`, and the reviewed commit.
