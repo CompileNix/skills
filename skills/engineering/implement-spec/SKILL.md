@@ -29,16 +29,16 @@ Skip this step when every setting below was handed over or is already recorded, 
 
 Present the missing settings in one round in the grilling format, numbered, each with its recommended answer so the user can accept in a word or change one. Show every setting you ask about, defaults included; nothing is silently assumed:
 
-1. **Seams**: as the spec records them, or proposed here at the highest seams the codebase offers.
-2. **Endpoint**: reviewed branch, ready PR, or merged.
-3. **Spec home** and the spec's location: the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes it, call the Skill tool with `to-spec` for the new home, then show the round again. When the old home was the tracker, the spec issue already published there stays: say so, and offer to close it.
-4. **Testing grant**: the test methods this spec's proof needs, which proof may then use even where the repo says to ask first, within the limits every grant keeps (call the Skill tool with `prove` for its Testing grant section before you propose the grant).
-5. **Model map**: call the Skill tool with `model-map` and resolve every role, checking each route; show each role with its resolved model, effort, and layer, and flag every unreachable role and ask how to resolve it. Any change the user makes becomes the run override.
-6. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 5.
+1. **Endpoint**: reviewed branch, ready PR, or merged.
+2. **Spec home** and the spec's location: the home the spec already has (tracker for a tracker issue, git for an uncommitted file at the repo's spec path, else scratch). When the user changes it, call the Skill tool with `to-spec` for the new home, then show the round again. When the old home was the tracker, the spec issue already published there stays: say so, and offer to close it.
+3. **Model map**: call the Skill tool with `model-map` and resolve every role, checking each route; show each role with its resolved model, effort, and layer, and flag every unreachable role and ask how to resolve it. Any change the user makes becomes the run override.
+4. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 3.
 
-Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint and a grant listing exactly the methods the spec's proof needs. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
+Take defaults from `docs/agents/run-defaults.md`; without it, recommend the ready-PR Endpoint. A correction is applied and the round shown again. Done when the user has approved every setting, and you know of no ambiguity in the spec that would change the result.
 
-Record the approvals, the resolved map with each role's route, the persistence decision (an approved **Repo map** as a pending request, as [Scratch runs](scratch-runs.md) says), and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
+The seams and the Testing grant are not round items. Call the Skill tool with `tdd` for its Seam approval section and approve the seams yourself; call the Skill tool with `prove` for its Testing grant section and derive the grant from the spec. An **Approval escalation** keeps either of them a round item: attended, an escalation is a question to the user.
+
+Record the approvals, the approved seams and the Testing grant with their reasons, the resolved map with each role's route, the persistence decision (an approved **Repo map** as a pending request, as [Scratch runs](scratch-runs.md) says), and the spec's content hash, and set the phase to `build`. From here on, ask only blocker questions (see [Blockers](#blockers)).
 
 ### 3. Plan the graph (unattended)
 
@@ -79,6 +79,8 @@ Each implementer:
 - follows the commit checks in [Scratch runs](scratch-runs.md);
 - in parallel shape, merges the integration branch tip into its branch before reporting done, then reports its commit SHA.
 
+On a seam that comes back to you, apply `tdd`'s escalation list (call the Skill tool with `tdd` for its Seam approval section): a **recommended** trigger you decide yourself, record with its argument, and lead the final report with it; a **required** trigger is a blocker question.
+
 ### 6. Land each issue
 
 - **Solo:** verify the worker's commits are on the integration tip, then record the issue as landed.
@@ -93,6 +95,7 @@ Dispatch a fresh `prove`-role subagent that calls the Skill tool with `prove`, b
 - Every claim proved: go to step 8.
 - A **failed** claim comes back as a Proof finding (`P<n>`, blocker). Record it in the review loop's ledger: pass it as a seed finding to the first review-loop call, or append it as open to an existing ledger.
 - An **unprovable** claim is a blocker question.
+- A gated method `prove` adds within the fixed limits comes back with the verdict and the reason proof needs it: add it to the run record's Testing grant, and the final report lists it. A step past the fixed limits is a blocker question.
 
 ### 8. Review
 
@@ -116,7 +119,7 @@ Once the PR is filed, `babysit-pr` owns the gate on the PR's head, including whe
 
 - For supplied tracker issues without a PR that closes them, resolve each issue as the tracker doc says.
 - Remove implementer worktrees whose work is reachable from the integration tip. Keep and report any with pending or unmerged work. Leave the run directory in place.
-- Report: the Endpoint reached (or the blocker), the integration branch and tip SHA, the run directory, the planned graph and build shape, the proof summary with its SHA, the review verdict with rounds used, the PR link and state (open and unmerged, or merged with its merge commit), follow-ups from the ledger, the decisions you took without asking, and the risks that remain.
+- Report: first any recommended seam decision you took, with its argument, then the Endpoint reached (or the blocker), the integration branch and tip SHA, the run directory, the planned graph and build shape, the proof summary with its SHA, the Testing grant methods added mid-build and the reason proof needed them, the review verdict with rounds used, the PR link and state (open and unmerged, or merged with its merge commit), follow-ups from the ledger, the decisions you took without asking, and the risks that remain.
 
 ## Staying active
 
@@ -126,7 +129,7 @@ Nobody prompts the run again once your turn ends, so stay active from the first 
 
 Ask only when the build cannot continue alone:
 
-- proof is impossible (an unprovable claim, a gated method missing from the grant);
+- proof is impossible (an unprovable claim);
 - the gate cannot pass and you cannot fix it;
 - the next step is outside the grant or the limits every grant keeps (call the Skill tool with `prove` for them), closes a PR, or force-pushes any branch other than this run's PR branch;
 - an ambiguity that changes the result, including a graph question the spec and notes cannot answer and a spec that needs to change (update it on the branch, and the approved hash in the record, only with the user's approval);
