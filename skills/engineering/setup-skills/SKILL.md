@@ -10,7 +10,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md`, ADRs, and Git-tracked specs live, and the consumer rules for reading them
-- **Run defaults** (optional): the endpoint, spec home, and testing grant a `ship-feature` run proposes
+- **Run defaults** (optional): the endpoint and spec home a `ship-feature` run proposes
 - **Model map** (optional): which model does which role in this repo's delegated work
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
@@ -30,7 +30,6 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
-- How this repo's changes get proved: a CLI to run, a web app with a dev server, a UI that needs a browser or screenshots. This seeds Section D's testing grant.
 
 ### 2. Present findings and ask
 
@@ -71,9 +70,8 @@ The layout also records the **spec path**, where a spec whose home is Git is com
 
 - **Endpoint**: ready PR (alternatives: reviewed branch, merged)
 - **Spec home**: scratch (alternatives: git, tracker; tracker only when Section A configured one)
-- **Testing grant**: the test methods exploration showed this repo's changes need (run the app or command, a local dev server, browser automation, computer use, screenshots)
 
-Call the Skill tool with `prove` for the limits every grant keeps (its Testing grant section); leave anything beyond them out even if asked, and say why. On **skip**, write nothing: runs then recommend the same endpoint and spec home and a grant derived from each spec.
+On **skip**, write nothing: runs then recommend the same endpoint and spec home.
 
 **Section E: Model map.** Optional. Records which model each role uses in this repo, above the user's personal map at `~/.config/agents/model-map.md`. Recommend **skip** unless the user names a repo-specific need (for example a vision-capable model for `review.visual`). Collect only the roles the user wants to pin, each as `<role>: <model>` with an optional effort; the [model-map.md](./model-map.md) seed lists the roles and the line format.
 
@@ -118,7 +116,7 @@ The block:
 
 ### Run defaults
 
-[one-line summary: endpoint, spec home, granted test methods]. See `docs/agents/run-defaults.md`.
+[one-line summary: endpoint, spec home]. See `docs/agents/run-defaults.md`.
 
 ### Model map
 
