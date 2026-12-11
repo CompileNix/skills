@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro Many"
+  short_description: "Run a retrospective over several sessions at once, compiled into one summary"
+policy:
+  allow_implicit_invocation: false

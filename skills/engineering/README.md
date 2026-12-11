@@ -11,6 +11,7 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 - **[to-issue](./to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, whether as text in a local file or as native blocking links on a real tracker.
 - **[wayfinder](./wayfinder/SKILL.md)**: Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision issues on the issue tracker, resolved one at a time until the way to the destination is clear.
 - **[retro](./retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
+- **[retro-many](./retro-many/SKILL.md)**: Run a retrospective over several sessions at once: one retro subagent per session in parallel, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none.
 - **[chief-of-staff](./chief-of-staff/SKILL.md)**: Pursue a long-running goal by delegating the work to fresh subagents and remembering what it taught you in a dated, commit-cited wiki per goal, offering environment fixes when a task hits friction.
 
 ## Model-invoked

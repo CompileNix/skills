@@ -1,0 +1,47 @@
+# retro-many
+
+## What it does
+
+`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session in parallel. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report; the sweep then compiles those reports into one summary.
+
+It scales the same retro out over many sessions and compiles the result, changing nothing. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment), and the sweep's only writes are its own report files in a scratch run directory outside any repo.
+
+## When to reach for it
+
+You invoke this by typing `/retro-many`, and the agent won't reach for it on its own.
+
+Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, and the [model](../ai-coding-terms.md#model) that will do the work, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
+
+| Your situation | Reach for |
+| --- | --- |
+| One session's struggles | [retro](retro.md) |
+| Several sessions: a project, a date range, the last N, or a mix | `/retro-many` |
+| A long-running goal that retrospects its own subagent sessions along the way | [chief-of-staff](chief-of-staff.md) |
+
+## Prerequisites
+
+- **The retro procedure beside it.** It reads [retro](retro.md)'s `SKILL.md` from the folder next to its own (`../retro/SKILL.md`), so install the two together. The [orchestrator rule](../../.agents/invocation.md#orchestrators) explains why a user-invoked skill may follow it as a procedure.
+- **A [harness](../ai-coding-terms.md#harness) that runs subagents.** One per session, in parallel; without them there is no sweep.
+
+## Patterns, not a stack of retros
+
+The compiled summary leads with **recurrence**: candidates that recurred across sessions, merged into one entry each with its category, the sessions it recurred in, the evidence, and the proposed fix, ordered by severity then by how often it recurred. That is what a single retro cannot see: it reads one session, so it cannot tell you that a rule now fires too often or that the same mistake came back next week. What appeared in only one session follows, then the sessions that could not be read or were skipped, each with its reason.
+
+Every per-session candidate carries the same three severity tags, `high`, `medium`, or `low`, so candidates from different sessions can be compared and ranked. The sweep skips any **Retro session**, a session where a retro already ran, so a sweep never feeds on earlier retros. Its files land in one scratch run directory: `summary.md`, `index.md`, and one report per session, every report linked from the summary.
+
+## It's working if
+
+- The summary's first section lists patterns that recurred across sessions, each naming the sessions it recurred in.
+- Candidates from different sessions carry the same `high`, `medium`, `low` tags, so you can rank them together.
+- Sessions where a retro already ran appear as skipped with their reason, never analysed.
+- The sweep leaves its files in one scratch run directory; the repo is untouched.
+- Every per-session report is reachable by a link in the summary.
+
+## Where it fits
+
+`retro-many` takes the main chain's closing step, the retro, and runs it over many sessions at once: the look back after a week of work or a project's worth of them. It is a standalone you run by hand; nothing dispatches it.
+
+- [retro](retro.md) is the procedure it follows, one session at a time.
+- [chief-of-staff](chief-of-staff.md) is the other user-invoked orchestrator: it retrospects its own subagents' sessions as part of a goal, while `retro-many` runs a sweep you ask for.
+
+[which-skill](which-skill.md) routes across the whole set when you are unsure which skill the situation needs.
