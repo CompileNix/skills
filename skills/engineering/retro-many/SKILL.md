@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 The user has asked for a **retrospective over several sessions**. You are the coordinator: resolve the sessions, run one retro subagent per session in parallel, and compile their reports into one summary. You follow the retro procedure at `../retro/SKILL.md`, relative to this skill's directory, and you never name `retro` to the Skill tool: `retro` is user-invoked, and this skill is the orchestrator sanctioned to follow it as a procedure and hand its path to the subagents it dispatches (see `.agents/invocation.md`, Orchestrators).
 
-Everything is a proposal: nothing is applied, committed, or published. The only writes are the sweep's run directory.
+Everything is a proposal: nothing is applied, committed, or published. The only writes are the sweep's run directory and the map file the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** only after the summary is presented (step 5).
 
 ## Steps
 
@@ -36,7 +36,7 @@ Ask one confirmation before any dispatch. It is both the session confirmation an
 2. The skipped sessions, each with its reason.
 3. The count and total size of the sessions that will run. The skipped sessions are listed separately and are not in these numbers.
 4. The `retro` Role's model: the model, the effort (requested and translated), the layer it came from, and the route, as `model-map`'s standalone confirmation requires.
-5. The persist offer, while `retro` is an **Unmapped role** per `model-map` (the only base Role the sweep resolves), in the format `model-map` gives.
+5. The persist offer, per `model-map`'s own rule: whenever at least one base Role is an **Unmapped role**, in the format `model-map` gives, listing every Unmapped role with its model and effort. The sweep dispatches only `retro`, so any other Unmapped base Role is resolved for the offer only.
 
 A correction, a different session list or a different model, is applied and the confirmation shown again.
 
@@ -67,14 +67,17 @@ Write `summary.md` in the run directory:
 
 - **Patterns** first: candidates that recurred across sessions, merged into one entry each, carrying its retro category, its recurrence count and the sessions it recurred in, the evidence, and the proposed fix. Order patterns by severity (`high`, then `medium`, then `low`), then by recurrence count, so the most important, most frequent friction is at the top.
 - **One-off candidates** next: each seen in one session only, with its session, category, severity, evidence, and fix.
+- **Sessions with nothing to report** then: every analysed session whose report holds no candidate, one line each, linking its report.
 - **Unavailable and skipped** last: every session without a report, and every skipped Retro session, each with its reason.
 
-Link every per-session report from the entries that mention its session.
+Link every per-session report from `summary.md`: from the entries that mention its session, and from its own line when the session found no candidate.
 
 Write `index.md`, one line per report: the session, the report's path, and its state (done, unavailable, or missing).
 
 Present the summary in chat with the absolute paths of `summary.md`, `index.md`, and the run directory. The sweep proposes only: the user decides which candidates to pursue.
 
+Only after the summary is presented, write and commit a **Repo map** the user approved at the confirmation, as `model-map` says. That commit holds only the map file, follows the repo's commit conventions, and is never pushed.
+
 ## Run directory
 
-Create a new run directory under the scratch root named in the user's agent instructions (`AGENTS.md` or `CLAUDE.md`); with none named, use the OS temp directory. Never write inside a Git worktree. Name it `retro-many-<YYYY-MM-DD>-<slug>`, the slug from the selection (the project's name, or `sweep`); if the name is taken, append `-2`, `-3`, and so on. Never reuse or delete an existing directory.
+Create a new run directory under the scratch root named in the user's agent instructions (`AGENTS.md` or `CLAUDE.md`); with none named, use the OS temp directory. Name it `retro-many-<YYYY-MM-DD>-<slug>`, the slug from the selection (the project's name, or `sweep`). Before writing, resolve its physical path and verify the directory sits outside every Git worktree, and create it fresh: an existing name or a symlink fails the create rather than being reused, so append `-2`, `-3`, and so on and try the next name. Never reuse or delete an existing directory. The map file the persist offer approved is the sweep's one write outside the run directory, and the only write that may land inside a Git worktree.
