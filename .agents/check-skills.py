@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check this repo's mechanical skill rules (see CLAUDE.md and .agents/invocation.md).
+"""Check this repo's mechanical skill rules (see AGENTS.md and .agents/invocation.md).
 
 A skill is a directory skills/<bucket>/<name>/. The promoted buckets are
 engineering/ and productivity/; misc/, in-progress/ and deprecated/ are not.
