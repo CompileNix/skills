@@ -69,7 +69,7 @@ _Avoid_: relay, fallback, escalation
 The record, across review rounds, of each **Finding**'s id, severity, and outcome (fixed, disputed, or declined as a follow-up).
 
 **Role**:
-A kind of delegated work in a **Run**: explore, plan, implement, merge, prove, or review (with an optional override per **Review axis** and per **Axis worker**).
+A kind of delegated work: explore, plan, implement, merge, prove, review, or retro (with an optional override per **Review axis** and per **Axis worker**).
 _Avoid_: agent type, persona
 
 **Model map**:
@@ -88,6 +88,10 @@ The **Model map** file a user keeps for themselves, applying in every repository
 **Unmapped role**:
 A base **Role** that neither the **Repo map** nor the **Personal map** names, so it resolves from the **Role defaults** unless the run overrides it.
 _Avoid_: missing role, default role
+
+**Retro session**:
+A session in which retro or retro-many ran, or that a retro-many worker ran in; retro-many skips it.
+_Avoid_: retro run
 
 ## Relationships
 
