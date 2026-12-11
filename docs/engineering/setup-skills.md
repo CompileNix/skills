@@ -62,7 +62,7 @@ The run defaults and the model map never decide anything on their own. A run's a
 | --- | --- | --- |
 | **Endpoint** | reviewed branch, ready PR, merged | ready PR |
 | **Spec home** | scratch, git, tracker | scratch |
-| **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>`, `review.<axis>.<worker>` | your personal map at `~/.config/agents/model-map.md`, then the role defaults (see [model-map](model-map.md)), then the coordinator's own model |
+| **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `retro`, `review.<axis>`, `review.<axis>.<worker>` | your personal map at `~/.config/agents/model-map.md`, then the role defaults (see [model-map](model-map.md)), then the coordinator's own model |
 
 A `Testing grant` line left in an existing `docs/agents/run-defaults.md` is ignored, so an old config neither breaks nor changes a run. The repo map sits between a run's override and your personal map, so it is the place for a repo's own need, such as a vision-capable model reviewing the Visual axis.
 

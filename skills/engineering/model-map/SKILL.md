@@ -1,6 +1,6 @@
 ---
 name: model-map
-description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, retro, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
 ---
 
 The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, or `research`) or dispatch a subagent for a role.
@@ -15,6 +15,7 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `merge` | Resolving a conflicting merge onto the integration branch. |
 | `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
+| `retro` | The per-session retro subagents of `retro-many`. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
 | `review.<axis>.<worker>` | One **Axis worker**: a worker file in a discovered axis's `workers` folder (`review.security.judge`). |
 
@@ -40,7 +41,7 @@ Whenever you resolve the map, also resolve every worker role of every discovered
 
 ## Role defaults
 
-Role defaults name only the six base roles:
+Role defaults name only the seven base roles:
 
 | Role | Kind | Effort |
 | --- | --- | --- |
@@ -50,8 +51,9 @@ Role defaults name only the six base roles:
 | `merge` | cheap | medium |
 | `prove` | cheap | medium |
 | `review` | strongest | high |
+| `retro` | middle ground; else cheap | high; else max |
 
-`implement` takes a middle-ground model on `high`; only when no available model is middle ground, a cheap model on `max`.
+`implement` takes a middle-ground model on `high`; only when no available model is middle ground, a cheap model on `max`. `retro` takes a middle-ground model on `high`; only when no available model is middle ground, a cheap model on `max`.
 
 A `review.<axis>` or `review.<axis>.<worker>` role that no map names resolves exactly as its parent does (a worker as its axis, an axis as `review`), ending at the `review` default, so it runs on its parent's model and effort. Role defaults never name an axis or worker role of their own.
 
@@ -121,7 +123,7 @@ Outside a run, a skill that resolves the map itself (`code-review`, `review-loop
 
 ## Offering to persist the map
 
-A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `prove`, and `review` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
+A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `prove`, `review`, and `retro` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
 
 Whenever you resolve and show the map yourself and at least one base role is unmapped, add one numbered item to the same settings round or standalone confirmation, in its grilling format:
 

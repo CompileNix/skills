@@ -40,7 +40,7 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 | One issue, nothing else running | **Solo**: one fresh implementer builds it directly on the integration branch, no merge |
 | Wider than one | **Parallel**: one implementer per issue, each in its own worktree; the coordinator merges clean results itself and hands only a conflicting merge to a merge subagent |
 
-Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides it under [tdd](tdd.md)'s seam rule and records its argument; each implementer reports any non-obvious seam call it made, so the run record holds them all. Each kind of work (explore, plan, implement, merge, prove, review) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
+Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides it under [tdd](tdd.md)'s seam rule and records its argument; each implementer reports any non-obvious seam call it made, so the run record holds them all. Each kind of work (explore, plan, implement, merge, prove, review, retro) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
 When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
 

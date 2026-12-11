@@ -2,7 +2,7 @@
 
 ## What it does
 
-`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning [effort](../ai-coding-terms.md#effort), runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `review.<axis>` for a single review axis, and `review.<axis>.<worker>` for each **axis worker** (a [subagent](../ai-coding-terms.md#subagent) an axis dispatches for part of its review, declared by a file in that axis's `workers` folder). The skills that hand work to subagents ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md), [research](research.md)) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review. With no map at all it still puts a cheap model on mechanical work and the strongest model it can reach on planning and review, picked from every model your [session](../ai-coding-terms.md#session) can reach, T3 Code providers included.
+`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning [effort](../ai-coding-terms.md#effort), runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `retro`, `review.<axis>` for a single review axis, and `review.<axis>.<worker>` for each **axis worker** (a [subagent](../ai-coding-terms.md#subagent) an axis dispatches for part of its review, declared by a file in that axis's `workers` folder). The skills that hand work to subagents ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md), [research](research.md)) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review. With no map at all it still puts a cheap model on mechanical work and the strongest model it can reach on planning and review, picked from every model your [session](../ai-coding-terms.md#session) can reach, T3 Code providers included.
 
 It never substitutes a model behind your back. A role whose model the [harness](../ai-coding-terms.md#harness) cannot run is reported with the model and where it came from, and you choose what happens instead; a lower layer is never used as a silent fallback.
 
@@ -36,6 +36,7 @@ A role that no run override, repo map, or personal map names gets a model by kin
 | `merge` | cheap model, medium |
 | `prove` | cheap model, medium |
 | `review` | strongest model, high |
+| `retro` | middle-ground model, high, else cheap model, max |
 
 A `review.<axis>` or `review.<axis>.<worker>` role no map names follows its parent, ending at the `review` default.
 
@@ -48,7 +49,7 @@ Effort is one vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`) fo
 
 ## Saving the map
 
-A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the six base roles count, never an axis or worker role, and a run override does not make a role mapped. Whenever the settings round or the one standalone confirmation shows you the map and at least one base role is unmapped, it adds one more numbered item that offers to save it:
+A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the seven base roles count, never an axis or worker role, and a run override does not make a role mapped. Whenever the settings round or the one standalone confirmation shows you the map and at least one base role is unmapped, it adds one more numbered item that offers to save it:
 
 | Choice | What happens |
 | --- | --- |
@@ -68,7 +69,7 @@ A repo map answer lands at different moments:
 - A run's settings round lists every role with its model, effort, and the layer it came from, before anything is dispatched.
 - A model the harness cannot reach shows up as a question before anything runs on it, never as a quiet switch to another model.
 - A resumed run dispatches on the same models it recorded, without resolving the map again.
-- With no map at all, the settings round shows `explore`, `merge`, and `prove` on a cheap model and `plan` and `review` on the strongest model you can reach, each with the layer "role defaults".
+- With no map at all, the settings round shows `explore`, `merge`, and `prove` on a cheap model, `plan` and `review` on the strongest model you can reach, and `retro` on a middle-ground model, each with the layer "role defaults".
 - Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), or [research](research.md) lists the models it will use and asks you once before it dispatches anything; a review loop does not ask again each round.
 - With no map at all, the confirmation or settings round also carries a numbered item listing every role it would save, with Personal map first and recommended. With every base role named in a map file, it does not.
 - After you pick Personal map, a new file holds one line per unmapped role and nothing else (an existing file keeps its content and gains those lines), and the next resolution shows those roles under "personal map".
