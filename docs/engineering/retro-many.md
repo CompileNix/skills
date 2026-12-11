@@ -2,7 +2,7 @@
 
 ## What it does
 
-`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session in parallel. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report; the sweep then compiles those reports into one summary.
+`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session in parallel. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; the sweep then compiles those reports into one summary.
 
 It scales the same retro out over many sessions and compiles the result. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment): no candidate is applied. The sweep's only writes are its files in a scratch run directory outside any repo, plus the map file you approved in the confirmation, a Repo map commit being the one write that may touch the repo.
 
