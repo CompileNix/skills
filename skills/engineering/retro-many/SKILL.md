@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 The user has asked for a **retrospective over several sessions**. You are the coordinator: resolve the sessions, run one retro subagent per session in parallel, and compile their reports into one summary. You follow the retro procedure at `../retro/SKILL.md`, relative to this skill's directory, and you never name `retro` to the Skill tool: `retro` is user-invoked, and this skill is the orchestrator sanctioned to follow it as a procedure and hand its path to the subagents it dispatches (see `.agents/invocation.md`, Orchestrators).
 
-Everything is a proposal: nothing is applied, committed, or published. The only writes are the sweep's run directory and the map file the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** only after the summary is presented (step 5).
+Everything is a proposal: no candidate is applied, committed, or published. The only writes are the sweep's run directory and the map file the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** written and committed only after the summary is presented (step 5).
 
 ## Steps
 
@@ -68,7 +68,7 @@ Write `summary.md` in the run directory:
 - **Patterns** first: candidates that recurred across sessions, merged into one entry each, carrying its retro category, its recurrence count and the sessions it recurred in, the evidence, and the proposed fix. Order patterns by severity (`high`, then `medium`, then `low`), then by recurrence count, so the most important, most frequent friction is at the top.
 - **One-off candidates** next: each seen in one session only, with its session, category, severity, evidence, and fix.
 - **Sessions with nothing to report** then: every analysed session whose report holds no candidate, one line each, linking its report.
-- **Unavailable and skipped** last: every session without a report, and every skipped Retro session, each with its reason.
+- **Unavailable and skipped** last: every unavailable session, with or without a report, and every skipped Retro session, each with its reason, linking the report when one exists.
 
 Link every per-session report from `summary.md`: from the entries that mention its session, and from its own line when the session found no candidate.
 
@@ -80,4 +80,4 @@ Only after the summary is presented, write and commit a **Repo map** the user ap
 
 ## Run directory
 
-Create a new run directory under the scratch root named in the user's agent instructions (`AGENTS.md` or `CLAUDE.md`); with none named, use the OS temp directory. Name it `retro-many-<YYYY-MM-DD>-<slug>`, the slug from the selection (the project's name, or `sweep`). Before writing, resolve its physical path and verify the directory sits outside every Git worktree, and create it fresh: an existing name or a symlink fails the create rather than being reused, so append `-2`, `-3`, and so on and try the next name. Never reuse or delete an existing directory. The map file the persist offer approved is the sweep's one write outside the run directory, and the only write that may land inside a Git worktree.
+Create a new run directory under the scratch root named in the user's agent instructions (`AGENTS.md` or `CLAUDE.md`); with none named, use the OS temp directory. Name it `retro-many-<YYYY-MM-DD>-<slug>`, the slug from the selection (the project's name, or `sweep`). Before writing, resolve its physical path and verify the directory sits outside every Git worktree, and create it fresh, owner-only (mode 700): an existing name or a symlink fails the create rather than being reused, so append `-2`, `-3`, and so on and try the next name. Never reuse or delete an existing directory. The map file the persist offer approved is the only write that may land inside a Git worktree.
