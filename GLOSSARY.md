@@ -23,8 +23,12 @@ One pass of `ship-feature` taking a single feature from idea to its **Endpoint**
 _Avoid_: job, session (a session may host several runs, or resume one)
 
 **Coordinator**:
-The session that drives a **Run**: it holds the conversation with the user, dispatches subagents, and alone updates the run's record.
+The session that drives a **Run**: it holds the conversation with the user, dispatches subagents, and alone updates the run's record. In a **Delegated build** the user's session coordinates the **Alignment phase** and stays the only one that talks to the user, while the subagent it starts coordinates the **Build phase**.
 _Avoid_: orchestrator (that names the skill, not the session running it)
+
+**Delegated build**:
+A **Build phase** coordinated by a subagent that another coordinator started, not by the user's session. It never addresses the user: it hands every question and every wait back to the coordinator that started it, which resumes it afterwards.
+_Avoid_: background build, child run
 
 **Alignment phase**:
 The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note; the only test question left is the user's consent to any environment change the grant needs. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
@@ -99,6 +103,7 @@ _Avoid_: retro run
 - An **Issue** carries one **Triage role** at a time
 - A **Decision issue** is an **Issue** (a child of a `wayfinder:map`)
 - A **Run** has one **Alignment phase** followed by one **Build phase**, lands on one **Integration branch**, and stops at one **Endpoint**
+- A **Delegated build** is a **Build phase**; the coordinator that started it relays its questions and waits
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
 - The **Model map** assigns one model to each **Role**
 - **Role defaults** fill each **Role** no map names, before the **Coordinator**'s own model
