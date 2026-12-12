@@ -1,9 +1,9 @@
 ---
 name: model-map
-description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, retro, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research, retro-many), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, retro, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research, retro-many, chief-of-staff), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
 ---
 
-The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, `research`, or `retro-many`) or dispatch a subagent for a role.
+The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, `research`, or `retro-many`, or `chief-of-staff` for the subagents it dispatches itself) or dispatch a subagent for a role.
 
 ## Roles
 
@@ -15,11 +15,11 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `merge` | Resolving a conflicting merge onto the integration branch. |
 | `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
-| `retro` | The per-session retro subagents of `retro-many`. |
+| `retro` | The per-session retro subagents of `retro-many` and of `chief-of-staff`'s Retro procedure. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
 | `review.<axis>.<worker>` | One **Axis worker**: a worker file in a discovered axis's `workers` folder (`review.security.judge`). |
 
-The **Coordinator** is the user's own session. It is never mapped and never re-dispatched to another model.
+The **Coordinator** is the user's own session. In a **Delegated build**, the subagent another coordinator starts to run the Build phase is a coordinator too, and it runs on the model of the coordinator that started it. No coordinator is ever mapped or re-dispatched to another model.
 
 ## Layers
 
