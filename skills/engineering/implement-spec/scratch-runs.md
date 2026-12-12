@@ -23,6 +23,8 @@ Every build keeps its working state in one **run directory** under the user's sc
 `run.md` is the source of truth for the run's progress. Only the coordinator updates it, replacing it atomically after each state change. It stores:
 
 - **Identity:** the canonical Git common directory, the origin remote, the integration branch, the base SHA (the fixed point for proof and review), the current phase.
+- **Delegated:** whether the build is a **Delegated build**, as its caller said (see `implement-spec`'s Delegated build section), and in a delegated build one line per resume with the reason it was given.
+- **Pending report:** in a delegated build, the full text of the report the last turn ended with (`Blocker report`, `Wait report`, or `Final report`), written before that turn ended, so a fresh resume finds it; none once a resume has consumed it.
 - **Settings as approved:** the start (a proof start's branch) and any preset, the Endpoint, the spec home and the spec's location (repo path or issue reference), the Testing grant, the approved seams, the spec's approved content hash. Mark each setting as handed over by the caller (every setting of a ship-feature run) or approved in `implement-spec`'s own settings round, so a resume never asks for it again.
 - **The Testing grant:** its method list, each method with the reason proof needs it, and a **Consented environments** list, one line per environment as `<environment>: <kind of change consented>`. An environment change the user declined is recorded there as not granted. Methods added mid-build are appended with their reasons.
 - **The resolved Model map:** per role, the model, effort, layer, and route, as the `model-map` skill says, including any run override.
@@ -31,13 +33,13 @@ Every build keeps its working state in one **run directory** under the user's sc
 - **The planned graph:** the build shape, whether the plan note was posted to the user, the gaps with their notes, and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference for a supplied tracker issue.
 - **Proof:** per proved SHA, the verdict and its evidence folder.
 - **Review:** the ledger path, and the review loop's verdict with the SHA it covers.
-- **PR:** its reference, head SHA, and state (draft, ready, merged), and whether a watch is on.
+- **PR:** its reference, head SHA, and state (draft, ready, merged), and whether a watch is on. A delegated build holds no watch: its caller watches the PR.
 
 Report the run directory's path, so a later session can resume it.
 
 ## Resume
 
-Verify the Git common directory. If initialization never finished, complete it from the recorded spec, domain-doc handoff, and pending Repo map request; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded approvals, settings (handed over or approved), persistence decision, and resolved map; a completed Repo map commit is never written or committed again, and a pending request is checked against the branch first, since its commit may have landed before it was recorded; a recorded route that no longer works is a blocker. Reuse the recorded graph, reconciling in-flight work before dispatching again: never start another worker for an issue while an earlier one is active or its changes are unreconciled. Reuse a proof or review verdict only for the SHA it covers. An existing ledger resumes the review loop with its budget, and an existing PR is updated and babysat rather than filed again.
+Verify the Git common directory. If initialization never finished, complete it from the recorded spec, domain-doc handoff, and pending Repo map request; otherwise verify the recorded integration branch exists and descends from the recorded base. Reuse the recorded approvals, settings (handed over or approved), persistence decision, and resolved map; a completed Repo map commit is never written or committed again, and a pending request is checked against the branch first, since its commit may have landed before it was recorded; a recorded route that no longer works is a blocker. Reuse the recorded graph, reconciling in-flight work before dispatching again: never start another worker for an issue while an earlier one is active or its changes are unreconciled. Reuse a proof or review verdict only for the SHA it covers. An existing ledger resumes the review loop with its budget, and an existing PR is updated and babysat rather than filed again. A delegated build's resume also records the reason it was given and clears the Pending report, as `implement-spec`'s Delegated build section says.
 
 ## Task graph
 
