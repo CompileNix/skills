@@ -30,7 +30,7 @@ When the gate has not passed yet, what it does depends on who called it. A **del
 
 | Situation | You, or a direct ship-feature run | A delegated build |
 | --- | --- | --- |
-| CI or review bots are still running | Waits with the forge's watch, below | Starts no watch: hands back the PR and what to wait for, and the coordinator ends its turn with a wait report |
+| CI or review bots are still running | Waits with the forge's watch, below | Starts no watch: hands back the PR and what to wait for, and the coordinator ends its [turn](../ai-coding-terms.md#turn) with a wait report |
 | The gate cannot pass for a reason other than an unproven claim, or another PR makes this one obsolete | Asks through the [harness](../ai-coding-terms.md#harness)'s question tool; with no answer, leaves the PR open and unmerged | Leaves the PR open and unmerged and hands the question up; the coordinator ends its turn with a blocker report, which reaches you in chief-of-staff's session |
 | Only a human approval stands in the way | Stops and says so rather than waiting on you | The same |
 
@@ -40,7 +40,7 @@ A proof step past the testing grant's limits is not one of those questions: it t
 
 It waits with the forge's own watch, never with a script or a loop of its own. In T3 Code that is `watch_pull_request`, which wakes the thread on a failed check, a new comment, or a conflict, and is released before any report or question so the thread lands in your inbox. Elsewhere it runs `gh pr checks --watch` or `glab ci status --wait` as one background command and reads the new comments when it exits. A wake with nothing to act on ends quietly: no "still waiting" messages.
 
-In a delegated build it waits on nothing itself. Once the current checks, comments, and base drift are handled, it hands back what to wait for (passing checks on a ready-PR endpoint, the merge on a merged one), and the session that owns the PR, chief-of-staff's, holds the watch and resumes the build when it wakes.
+In a delegated build it waits on nothing itself, every wait going back, the merge's included: once the current checks, comments, and base drift are handled, it hands back what to wait for (passing checks on a ready-PR endpoint, the merge on a merged one), and the session that owns the PR, chief-of-staff's, holds the watch and resumes the build when it wakes.
 
 ## Common questions
 
