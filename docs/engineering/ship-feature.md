@@ -6,6 +6,8 @@
 
 Alignment front-loads every decision, so the build can run [AFK](../ai-coding-terms.md#afk). The run settings come first, then the design, the [spec](../ai-coding-terms.md#spec) and its test seams, and last the testing grant, all settled before the first implementer starts: you approve the settings and the design, and the agent settles the seams and the grant itself and shows them as notes. The only test question alignment asks you is consent to an environment change proof needs, put last, with the grant. Afterwards the run interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool.
 
+A caller that owns the build ([chief-of-staff](chief-of-staff.md) does) gets the same alignment with you, in its own session: alignment stays with you while the caller owns the build, so the build runs in a subagent that never addresses you and the caller's session stays free for you and its other work. Called directly, the run behaves as above.
+
 ## When to reach for it
 
 Type `/ship-feature`, or the agent reaches for it automatically when you explicitly ask it to ship a feature end to end ("ship this feature", "ship it"), say "full stop" or "full send", or hand back a run directory to resume. A misfire costs one question: the run opens by asking whether you want one.
@@ -68,4 +70,4 @@ Slicing the work into a task graph is the build's job, because once the spec, it
 
 ## Where it fits
 
-`ship-feature` is the one-command entry to the main chain: [grill-with-docs](grill-with-docs.md) settles the design, [to-spec](to-spec.md) writes the spec in its home, and [implement-spec](implement-spec.md) owns the build from there, through [prove](prove.md), [review-loop](review-loop.md), [pr](pr.md), and [babysit-pr](babysit-pr.md). Each stage is its own skill and still works on its own. [which-skill](which-skill.md) maps the routes.
+`ship-feature` is the one-command entry to the main chain: [grill-with-docs](grill-with-docs.md) settles the design, [to-spec](to-spec.md) writes the spec in its home, and [implement-spec](implement-spec.md) owns the build from there, through [prove](prove.md), [review-loop](review-loop.md), [pr](pr.md), and [babysit-pr](babysit-pr.md). Each stage is its own skill and still works on its own. [chief-of-staff](chief-of-staff.md) calls it for each feature of a goal and owns the build: alignment runs in its session, then a subagent it starts resumes the run directory as a delegated build, so the goal's session stays free for you. [which-skill](which-skill.md) maps the routes.

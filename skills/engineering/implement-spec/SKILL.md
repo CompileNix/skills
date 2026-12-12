@@ -7,7 +7,7 @@ You take an approved spec to its **Endpoint** in a **Run**, and you ask only for
 
 The issues are not a list of steps. They are a **task graph** with blocking edges, so there is always a **frontier** of issues whose blockers have all landed and which are ready to build. The build plans the graph itself at its start (step 3); the user sees it as a note, not a question.
 
-You are the **Coordinator**. Delegate all hands-on work (exploring, planning, implementing, debugging, resolving conflicts, proving, fixing) to subagents, each started with a fresh context window and briefed by **context pointers** (absolute paths to the spec, the issue, notes, commits) rather than pasted context. Dispatch every subagent on the model its **Role** resolves to, by the routes the `model-map` skill gives (call the Skill tool with it); in a run, use the resolved map in the run record. Run implementers in the background where the harness allows. You yourself only merge clean candidates, keep the run record, call the skills named below, and talk to the user.
+You are the **Coordinator**. Delegate all hands-on work (exploring, planning, implementing, debugging, resolving conflicts, proving, fixing) to subagents, each started with a fresh context window and briefed by **context pointers** (absolute paths to the spec, the issue, notes, commits) rather than pasted context. Dispatch every subagent on the model its **Role** resolves to, by the routes the `model-map` skill gives (call the Skill tool with it); in a run, use the resolved map in the run record. Run implementers in the background where the harness allows. You yourself only merge clean candidates, keep the run record, call the skills named below, and talk to the user (in a [Delegated build](#delegated-build), your caller does that instead).
 
 ## Inputs
 
@@ -15,13 +15,13 @@ You are the **Coordinator**. Delegate all hands-on work (exploring, planning, im
   - **Supplied issues:** issues with blocking edges, on the configured tracker or handed over by the caller. Use them and their edges; never generate replacements. On a tracker, keep its closure workflow; if the tracker config is missing, call the Skill tool with `setup-skills`.
   - **Scratch build:** a spec with no issues, whose graph is planned in step 3. A **tracker spec home** is a scratch build too: only the spec lives on the tracker, and the build's issues stay in the run directory, unpublished.
 - **The run directory:** the caller's, or a new one. Read [Scratch runs](scratch-runs.md) before writing or delegating; it holds the run record, the notes index, the bookkeeping rules, and the working-document rules.
-- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, the persistence decision with any deferred **Repo map** request (kept separate from the domain-doc handoff), and the domain-doc handoff. Every handed-over setting is settled: use it as given, the map and its persistence decision included, without resolving or asking again.
+- **What the caller handed over:** a ship-feature run hands over its run directory (with the spec's working copy and the alignment notes indexed in `notes/index.md`), the start (a proof start names the feature's existing branch), any preset, the spec home and location, the spec's content hash, the approved seams, the Endpoint, the **Testing grant**, the resolved **Model map** with any run override, the persistence decision with any deferred **Repo map** request (kept separate from the domain-doc handoff), and the domain-doc handoff. A caller that resumes the run for another coordinator also says the build is delegated (see [Delegated build](#delegated-build)). Every handed-over setting is settled: use it as given, the map and its persistence decision included, without resolving or asking again.
 
 ## Steps
 
 ### 1. Open the run
 
-Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering everything the caller handed over and marking each setting as handed over. When the handover leaves step 2 nothing to settle, as in every ship-feature run, also set the phase to `build`. On resume, reuse every recorded approval, setting, resolved role, and planned graph, and reconcile in-flight work before dispatching anything.
+Create or resume the run directory and its record as [Scratch runs](scratch-runs.md) says, entering everything the caller handed over and marking each setting as handed over, and noting in the record whether the build is delegated. When the handover leaves step 2 nothing to settle, as in every ship-feature run, also set the phase to `build`. On resume, reuse every recorded approval, setting, resolved role, and planned graph, and reconcile in-flight work before dispatching anything.
 
 ### 2. Settle what was not handed over (attended)
 
@@ -128,6 +128,8 @@ With any unproven claim, the PR is opened or kept as a draft, never marked ready
 
 Nobody prompts the run again once your turn ends, so stay active from the first dispatch to the Endpoint. End a turn only while something is set to wake you (a background subagent, `babysit-pr`'s watcher), with a blocker question, or with the final report. While CI or review bots run, wait through `babysit-pr`'s watcher, never by ending the turn without one.
 
+A delegated build ends a turn only while its own background subagents run, or with a blocker report, a wait report, or the final report (see [Delegated build](#delegated-build)). It never ends with a question, and nothing it starts watches the PR.
+
 ## Blockers
 
 `prove`'s four hard noes and its consent rule bind every step of the run, build steps included, not only proof (call the Skill tool with `prove` for its Testing grant section). A step past a no, or an environment change nobody consented to, is never taken and never asked: it is skipped and recorded, and the claim it would have served goes through `prove`'s safe path, proved with the strongest method inside the limits and unproven only when that cannot observe it, and the PR stays a draft while that claim stays unproven.
@@ -141,3 +143,32 @@ Ask only when the build cannot continue alone:
 - a role's model became unreachable.
 
 Decide everything else yourself and list those decisions in the report. Ask through the harness's question tool, never in a plain message, after releasing any PR watch (`unwatch_pull_request` in T3 Code): the PR link if there is one, what blocks the run, what you tried, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave any PR open and unmerged (a draft while the gate has not passed or a claim is unproven), and lead the final report with the question.
+
+In a delegated build, none of this paragraph's asking applies: see [Delegated build](#delegated-build).
+
+## Delegated build
+
+Follow this section only when your caller says the build is delegated: you are then the Coordinator of a **Delegated build**, a subagent another coordinator started, and that coordinator alone talks to the user. A standalone run, and a ship-feature run whose caller does not say so, never follow it. The run record notes that the build is delegated and that its caller, not this build, owns the watch on the PR. This section overrides the user-facing wording of steps 1 to 10, [Staying active](#staying-active), and [Blockers](#blockers) only where it says so; every other rule of the run stands, `prove`'s hard noes, consent rule, and safe path included.
+
+You never address the user: no message to the user, no question tool, no PR watch.
+
+- **Notes.** A note the steps would post to the user (the approved seams and the Testing grant, the planned graph and build shape, a method added to the grant mid-build, a non-obvious seam call) is written where the run record already holds it and carried into your next report. Nothing is posted.
+- **Blockers.** Every case [Blockers](#blockers) would ask about, any setting step 2 would ask for, any recorded handover gap, and every blocker question the steps name (a gate that fails at step 9, a recorded route that no longer works on resume), is never asked. A role's model that became unreachable is one too: never substitute another model for it. Record the blocker, leave any PR in the safe state Blockers gives (open and unmerged, a draft while the gate has not passed or a claim is unproven), and end the turn with a blocker report.
+- **Waits on a PR.** At step 9, call the Skill tool with `babysit-pr` as the table says, and also tell it the build is delegated: it starts no watch, and after handling the current checks, comments, and base drift it hands back what to wait for, or a question, instead of waiting or asking. Record what it hands back and end the turn with a wait report, or with a blocker report for a question. Your caller owns the watch on the PR; start none.
+- **The final report.** Step 10's report ends the run's last turn under the same rule as the other two reports, below.
+
+### Reports
+
+Each report opens with its heading on a line of its own, exactly as written, so your caller can match it: `Blocker report`, `Wait report`, or `Final report`. A blocker report or a wait report ends the turn only after every background worker you started has reported: while one still runs, end the turn without a report, waiting on the workers' notices your caller forwards, and end with the report once the last one lands and you have recorded its result. Before ending the turn, write the report's full text into the run record as its **Pending report**, then end the turn with that text as your last message.
+
+| Report | Content, in this order |
+| --- | --- |
+| `Blocker report` | The question; the PR link, if there is one; what blocks the run; what you tried; the options, with your recommendation first. Then the notes recorded since your last report. |
+| `Wait report` | The PR; what to wait for: `checks` on a ready-PR Endpoint, `merged` on a merged one; the run directory. Then the notes recorded since your last report. |
+| `Final report` | Step 10's report in its order, then any recorded note it does not already hold. |
+
+### Resume
+
+Each resume of a delegated build is a fresh subagent, briefed with the run directory and the reason it was resumed: the user's answer to the recorded blocker report, relayed by the caller, the kind of the wake on the PR with its reference, or the reason that its watch was released and is being re-armed; the wake and the re-arm reason carry no text, since the resumed build re-reads the PR itself. Record that reason in the run record against the pending report it answers, clear the Pending report, and continue from the run record as [Scratch runs](scratch-runs.md) says: only the user's answer, relayed by the caller, settles a blocker; the wake and the re-arm reason never do, and both go back to `babysit-pr`, which reads the PR itself. A resume with no pending report (the last coordinator stopped before writing one) reconciles and continues from the record the same way.
+
+The build stays delegated only when the resumer says so. A resume that does not say so is an ordinary run, but one never takes a delegated record over silently: where the record says the build is delegated, it stops and asks the user before taking over, naming the watch owner the record holds, and takes over only on the user's yes: mark the record not delegated, drop the watch owner, and treat a pending report as the state it describes (a blocker report's question is asked as Blockers says, a wait report's PR is babysat with a watch) before clearing it.
