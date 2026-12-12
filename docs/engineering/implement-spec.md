@@ -23,7 +23,7 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| A subagent resuming a ship-feature run as a delegated build, for [chief-of-staff](chief-of-staff.md) | None, as in a ship-feature run. It never addresses you: each turn ends with a report that chief-of-staff relays to you |
+| A subagent resuming a ship-feature run as a delegated build, for [chief-of-staff](chief-of-staff.md) | None, as in a ship-feature run. It never addresses you: each [turn](../ai-coding-terms.md#turn) ends with a report that chief-of-staff relays to you |
 | You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant, derived first from the spec, needs a change to an environment, and it is consent to each change |
 
 ## Prerequisites
@@ -72,7 +72,7 @@ prove → review-loop → publish to the endpoint
 
 ## Delegated build: three reports, no watch
 
-When [chief-of-staff](chief-of-staff.md) ships a feature, alignment runs in its session with you, and a background subagent it starts runs this skill as a **delegated build**, so the goal's session stays free. That build never posts a note, never calls the question tool, and never watches the PR. Each of its turns ends with one of three reports, written into the run record first so the next resume finds it:
+When [chief-of-staff](chief-of-staff.md) ships a feature, alignment runs in its session with you, and a background subagent it starts runs this skill as a **delegated build**, so the goal's session stays free. That build never posts a note, never calls the question tool, and never watches the PR. Each of its turns ends with one of three reports, written into the run record first so the next resume finds it; a blocker or wait report ends the turn only after every background worker the build started has reported:
 
 | Report | What it carries | What chief-of-staff does with it |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ When [chief-of-staff](chief-of-staff.md) ships a feature, alignment runs in its 
 | Wait report | The PR, what to wait for (checks on a ready-PR endpoint, the merge on a merged one), and the run directory | Watches the PR itself and resumes the run on each wake |
 | Final report | The same report a direct run ends with | Relays it to you, outcome first |
 
-The notes a direct run would post (seams, grant, task graph) ride along in the next report. A PR left waiting on a blocker sits in its safe state, open and a draft until the gate passes, with no watch held open. Only a resume that says the build is delegated keeps it delegated; a run directory you hand back yourself becomes an ordinary run that asks you directly.
+The notes a direct run would post (seams, grant, task graph) ride along in the next report. A PR left waiting on a blocker sits in its safe state, open and a draft until the gate passes, with no watch held open. Only a resume that says the build is delegated keeps it delegated; hand the run directory back yourself and the build stops and asks you before taking over, naming the watch owner its record holds, and an ordinary run then asks you directly.
 
 ## Common questions
 

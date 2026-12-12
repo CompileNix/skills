@@ -33,7 +33,7 @@ Every build keeps its working state in one **run directory** under the user's sc
 - **The planned graph:** the build shape, whether the plan note was posted to the user, the gaps with their notes, and, per issue: status, branch, worker task handle when available, candidate SHA once reported, tracker reference for a supplied tracker issue.
 - **Proof:** per proved SHA, the verdict and its evidence folder.
 - **Review:** the ledger path, and the review loop's verdict with the SHA it covers.
-- **PR:** its reference, head SHA, and state (draft, ready, merged), and whether a watch is on. A delegated build holds no watch: its caller watches the PR.
+- **PR:** its reference, head SHA, and state (draft, ready, merged), and the watch: whether one is on and its owner. A delegated build holds no watch: its caller owns it and is named here.
 
 Report the run directory's path, so a later session can resume it.
 

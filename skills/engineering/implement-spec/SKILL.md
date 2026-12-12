@@ -144,11 +144,11 @@ Ask only when the build cannot continue alone:
 
 Decide everything else yourself and list those decisions in the report. Ask through the harness's question tool, never in a plain message, after releasing any PR watch (`unwatch_pull_request` in T3 Code): the PR link if there is one, what blocks the run, what you tried, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave any PR open and unmerged (a draft while the gate has not passed or a claim is unproven), and lead the final report with the question.
 
-In a delegated build, none of this paragraph's asking applies: a blocker ends the turn with a blocker report, as [Delegated build](#delegated-build) says.
+In a delegated build, none of this paragraph's asking applies: see [Delegated build](#delegated-build).
 
 ## Delegated build
 
-Follow this section only when your caller says the build is delegated: you are then the Coordinator of a **Delegated build**, a subagent another coordinator started, and that coordinator alone talks to the user. A standalone run, and a ship-feature run whose caller does not say so, never follow it. The run record notes that the build is delegated. This section overrides the user-facing wording of steps 1 to 10, [Staying active](#staying-active), and [Blockers](#blockers) only where it says so; every other rule of the run stands, `prove`'s hard noes, consent rule, and safe path included.
+Follow this section only when your caller says the build is delegated: you are then the Coordinator of a **Delegated build**, a subagent another coordinator started, and that coordinator alone talks to the user. A standalone run, and a ship-feature run whose caller does not say so, never follow it. The run record notes that the build is delegated and that its caller, not this build, owns the watch on the PR. This section overrides the user-facing wording of steps 1 to 10, [Staying active](#staying-active), and [Blockers](#blockers) only where it says so; every other rule of the run stands, `prove`'s hard noes, consent rule, and safe path included.
 
 You never address the user: no message to the user, no question tool, no PR watch.
 
@@ -159,7 +159,7 @@ You never address the user: no message to the user, no question tool, no PR watc
 
 ### Reports
 
-Each report opens with its heading on a line of its own, exactly as written, so your caller can match it: `Blocker report`, `Wait report`, or `Final report`. Before ending the turn, write the report's full text into the run record as its **Pending report**, then end the turn with that text as your last message.
+Each report opens with its heading on a line of its own, exactly as written, so your caller can match it: `Blocker report`, `Wait report`, or `Final report`. A blocker report or a wait report ends the turn only after every background worker you started has reported: while one still runs, end the turn without a report, waiting on the workers' notices your caller forwards, and end with the report once the last one lands and you have recorded its result. Before ending the turn, write the report's full text into the run record as its **Pending report**, then end the turn with that text as your last message.
 
 | Report | Content, in this order |
 | --- | --- |
@@ -169,6 +169,6 @@ Each report opens with its heading on a line of its own, exactly as written, so 
 
 ### Resume
 
-Each resume of a delegated build is a fresh subagent, briefed with the run directory and the reason it was resumed: the user's answer to the recorded blocker report, or what the wake on the PR reported. Record that reason in the run record against the pending report it answers, clear the Pending report, and continue from the run record as [Scratch runs](scratch-runs.md) says: an answer settles its blocker, and a wake goes back to `babysit-pr` with what it reported. A resume with no pending report (the last coordinator stopped before writing one) reconciles and continues from the record the same way.
+Each resume of a delegated build is a fresh subagent, briefed with the run directory and the reason it was resumed: the user's answer to the recorded blocker report, relayed by the caller, or the kind of the wake on the PR with its reference and none of the wake's text, since the resumed build re-reads the PR itself. Record that reason in the run record against the pending report it answers, clear the Pending report, and continue from the run record as [Scratch runs](scratch-runs.md) says: only the user's answer, relayed by the caller, settles a blocker, a wake never does, and a wake goes back to `babysit-pr`, which reads the PR itself. A resume with no pending report (the last coordinator stopped before writing one) reconciles and continues from the record the same way.
 
-The build stays delegated only when the resumer says so. A resume that does not say so is an ordinary run: mark the record not delegated, and treat a pending report as the state it describes (a blocker report's question is asked as Blockers says, a wait report's PR is babysat with a watch) before clearing it.
+The build stays delegated only when the resumer says so. A resume that does not say so is an ordinary run, but one never takes a delegated record over silently: where the record says the build is delegated, it stops and asks the user before taking over, naming the watch owner the record holds, and takes over only on the user's yes: mark the record not delegated, drop the watch owner, and treat a pending report as the state it describes (a blocker report's question is asked as Blockers says, a wait report's PR is babysat with a watch) before clearing it.
