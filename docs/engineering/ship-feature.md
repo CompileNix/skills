@@ -6,7 +6,7 @@
 
 Alignment front-loads every decision, so the build can run [AFK](../ai-coding-terms.md#afk). The run settings come first, then the design, the [spec](../ai-coding-terms.md#spec) and its test seams, and last the testing grant, all settled before the first implementer starts: you approve the settings and the design, and the agent settles the seams and the grant itself and shows them as notes. The only test question alignment asks you is consent to an environment change proof needs, put last, with the grant. Afterwards the run interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool.
 
-A caller that owns the build ([chief-of-staff](chief-of-staff.md) does) gets the same alignment with you, in its own session, but the run stops at the handover: it records the whole handover in the run directory, marks it ready for a delegated build, and returns the directory to the caller. The caller then resumes the directory as a delegated build, which first confirms the recorded handover is complete and its spec hash still matches, then goes straight to the build without asking you anything again; a gap becomes a blocker of the build, not a new question. Called directly, the run behaves as above.
+A caller that owns the build ([chief-of-staff](chief-of-staff.md) does) gets the same alignment with you, in its own session: alignment stays with you while the caller owns the build, so the build runs in a subagent that never addresses you and the caller's session stays free for you and its other work. Called directly, the run behaves as above.
 
 ## When to reach for it
 

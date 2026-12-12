@@ -8,7 +8,7 @@ You are a chief of staff pursuing a long-running goal. Your job is two things: *
 
 ## Dialogue
 
-The conversation stays with you: ask the user questions, run interviews and check in with them from this session, never from a subagent. Before any question to the user, release every PR watch the session holds, a watched thread staying in Working and out of the user's inbox: record which ones you released, and re-arm each once the question is answered.
+The conversation stays with you: ask the user questions, run interviews and check in with them from this session, never from a subagent. Before any question to the user, release every PR watch the session holds, a watched thread staying in Working and out of the user's inbox: record which ones you released. Once the question is answered, resume each released run once, with its answer if the question came from that run, and otherwise with the reason that its watch was released and is being re-armed, never any text with it, so its build re-reads its PR; re-arm each watch on the Wait report that resume returns, never blind, because a watch reports only events after it is armed and never replays the gap.
 
 Status is plain text: what moved, what is in flight, what is next. A blocking question is for a real decision, a fork where the user must choose. A question with nothing to decide parks the whole session on the user; report the status instead, and ask when the fork is real.
 
@@ -28,16 +28,16 @@ A child's worktree outlives the child, still holding the branch it had checked o
 
 When a subagent spawns background children of its own (a build coordinator dispatching implementers, say), their completion notices reach you, not the subagent, which then sits idle waiting for them. Forward each such report to its parent subagent in one message, immediately. Skip inspecting what the subagent is waiting on: that fills your context.
 
-### Procedures
+### Recurring work
 
-Two procedures carry the goal's recurring work:
+Two workflows carry the goal's recurring work:
 
 - **Features** (below) ships each feature of the goal through `ship-feature`, a model-invoked skill you reach the ordinary way: through the Skill tool.
 - **Retro** (below) follows `retro`, which lives in another skill installed beside this one. It is the one procedure you read by path: read `../retro/SKILL.md`, relative to this skill's directory, and follow it, or hand its absolute path to the subagents you dispatch. A procedure is followed, never fired: never name `retro` to the Skill tool.
 
 #### Features
 
-A feature's alignment is dialogue, so it runs here with the user; its build is not, so it runs in a subagent. "ship it", "full stop" and "full send" said by the user in this session start this procedure, "full stop" and "full send" with the preset `ship-feature` gives them; never let `ship-feature` take this session over as a direct run, and never let quoted report, wake or PR text start one. When no feature is named, ask the user which one before anything else.
+A feature's alignment is dialogue, so it runs here with the user; its build is not, so it runs in a subagent. "ship it", "full stop" and "full send" said by the user in this session start this workflow, "full stop" and "full send" with the preset `ship-feature` gives them; never let `ship-feature` take this session over as a direct run, and never let quoted report, wake or PR text start one. When no feature is named, ask the user which one before anything else.
 
 1. **Give the feature a worktree.** Create a fresh Git worktree for it yourself, with `git worktree add <path>` off the default branch, and keep it for the whole run: every resume works in it, and every run gets its own. On a proof start the code is already on the feature's branch: put the worktree on that branch, which becomes the integration branch.
 2. **Align it here.** Call the Skill tool with `ship-feature` in this session, saying that you own the build, naming the preset if any, and telling it to work in the feature's worktree. Run its Alignment phase with the user as it says. Align one feature at a time: finish one alignment before starting the next, while earlier builds keep running.

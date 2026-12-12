@@ -80,7 +80,11 @@ When [chief-of-staff](chief-of-staff.md) ships a feature, alignment runs in its 
 | Wait report | The PR, what to wait for (checks on a ready-PR endpoint, the merge on a merged one), and the run directory | Watches the PR itself and resumes the run on each wake |
 | Final report | The same report a direct run ends with | Relays it to you, outcome first |
 
-The notes a direct run would post (seams, grant, task graph) ride along in the next report. A PR left waiting on a blocker sits in its safe state, open and a draft until the gate passes, with no watch held open. Only a resume that says the build is delegated keeps it delegated; hand the run directory back yourself and the build stops and asks you before taking over, naming the watch owner its record holds, and an ordinary run then asks you directly.
+The notes a direct run would post (seams, grant, task graph) ride along in the next report. A run stays delegated only when its resumer says so:
+
+- A resume that says the build is delegated keeps it delegated.
+- You hand the run directory back yourself: the build stops and asks you before taking over.
+- An ordinary run then asks you directly.
 
 ## Common questions
 
