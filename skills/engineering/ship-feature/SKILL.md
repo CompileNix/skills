@@ -80,13 +80,24 @@ Call the Skill tool with `prove` for its Testing grant section, and derive the g
 
 Before handing over, check that nothing left in the spec, the notes, or the conversation needs the user's decision; settle any such question with them now.
 
-Call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset if any, the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant with its consent record (the environments consented to, and any change not consented to), the resolved Model map with any run override and each role's route, the persistence decision with any deferred Repo map request (kept separate from the domain-doc handoff), and the domain-doc handoff. Every setting is handed over, so `implement-spec` never has to ask again, the consent included. The handover ends the Alignment phase.
+Unless your caller owns the build (below), call the Skill tool with `implement-spec`, passing the run directory (with the spec's working copy and the notes indexed in `notes/index.md`) and everything alignment settled: the start (on a proof start, the feature's existing branch), the preset if any, the Endpoint, the spec home and location, the spec's content hash, the approved seams, the Testing grant with its consent record (the environments consented to, and any change not consented to), the resolved Model map with any run override and each role's route, the persistence decision with any deferred Repo map request (kept separate from the domain-doc handoff), and the domain-doc handoff. Every setting is handed over, so `implement-spec` never has to ask again, the consent included. The handover ends the Alignment phase.
 
 From there `implement-spec` owns the run to the Endpoint: it plans the task graph, builds, proves, runs the review loop, publishes, babysits, and writes the final report. The user hears from the run only through a note or a blocker question, as `implement-spec` says.
 
+**Caller-owned build.** When the skill that called you says it owns the build (`chief-of-staff` does), the pre-handover check above still runs here, with the user, but you do not call `implement-spec`. Instead, record the whole handover in `alignment.md`: every item the call above would pass, the Testing grant in full (its methods, the claim each proves, and the consent record) rather than only the consent answers, and the path of the worktree alignment worked in. Then end `alignment.md` with this line, on its own and exactly as written, which Resume looks for:
+
+```
+Handover: ready for a delegated build
+```
+
+Return the run directory to your caller. That ends the Alignment phase; the caller starts the build by resuming the run directory (see Resume).
+
 ## Resume
 
-When the user hands back a run directory, verify it belongs to this repository, then continue from where it stopped:
+When the user, or a caller that owns the build, hands back a run directory, verify it belongs to this repository, then continue from where it stopped:
 
 - **A run record (`run.md`) exists:** call the Skill tool with `implement-spec`, passing the run directory. It resumes from its record with the recorded settings and resolved Model map.
-- **Only `alignment.md`:** continue from the first alignment step it does not show as done, reusing every setting, note, and approval it records, the persistence decision included. Check each recorded role's route again; an unreachable one goes back to the user as in the settings round. A spec that was never completed needs the design confirmed with the user before it is written.
+- **No run record, and `alignment.md` ends with `Handover: ready for a delegated build`:** go straight to step 7's call to `implement-spec`, passing the run directory and the handover recorded in `alignment.md`. Alignment settled all of it: re-ask no setting, and neither re-run the pre-handover check nor check anything with the user. A recorded route that no longer works never reopens the settings round; it becomes a blocker of the build, which `implement-spec` handles as it says.
+- **Only `alignment.md`, without that line:** continue from the first alignment step it does not show as done, reusing every setting, note, and approval it records, the persistence decision included. Check each recorded role's route again; an unreachable one goes back to the user as in the settings round. A spec that was never completed needs the design confirmed with the user before it is written.
+
+The build is delegated only when whoever hands the run directory back says so (the build subagent `chief-of-staff` starts for a run it aligned does); pass that on to `implement-spec` with the run directory. A user who hands the run directory back directly gets an ordinary run, even one a caller aligned.
