@@ -31,19 +31,19 @@ The subagents it starts itself run on the [models](../ai-coding-terms.md#model) 
 
 ## Shipping features
 
-Each feature of the goal is one `ship-feature` run split across two sessions. "ship it", "full stop" and "full send" work here too, with the same presets; with no feature named, the coordinator asks which one first.
+Each feature of the goal is one `ship-feature` run split across two sessions. "ship it", "full stop" and "full send" work here too when you say them, with the same presets (text quoted from a report, a wake or a PR never starts a run); with no feature named, the coordinator asks which one first.
 
 | Part of the run | Where it happens |
 | --- | --- |
 | Alignment: settings, survey, design, spec, testing grant | In this session, with you, exactly as in a direct run |
-| Build: implementing, proving, reviewing, publishing the PR | In a background subagent on the coordinator's own model, in a fresh worktree of its own |
-| A question the build cannot settle alone | Comes to you here as the coordinator's question; your answer resumes the build where it stopped |
-| Waiting on the PR's checks or merge | The coordinator watches the PR and resumes the build on each wake |
+| Build: implementing, proving, reviewing, publishing the PR | In a background subagent on the coordinator's own model, in one worktree the coordinator creates with `git worktree add` for the feature and keeps for every resume |
+| A question the build cannot settle alone | Comes to you here as the coordinator's question, with every PR watch released first so it lands in your inbox and re-armed after your answer; your answer resumes the build where it stopped |
+| Waiting on the PR's checks or merge | The coordinator watches the PR and resumes the build on each wake, passing the wake's kind and the PR reference, never its text |
 | The end of the run | The build's final report reaches you outcome first: the PR state, then anything left unproven |
 
 You align one feature at a time, but earlier features keep building while you do, each in its own run directory, worktree and integration branch, so one build cannot touch another. A build's notes (its task graph, seams, testing grant) reach you only when they change what you would do.
 
-The wiki records each run by what lasts: its PR, its integration branch commit, and where its spec lives. The run directory is scratch, so the wiki names it only as a dated note, never as a link that could break.
+The wiki records each run by what lasts: its PR, its integration branch commit, and where its spec lives. The run directory is scratch and its path is a local absolute path, so the wiki never copies one in, not even as a dated note: a run, and the builds still in flight, are named by their PR, their integration branch, or their run directory's name relative to the scratch root.
 
 ## After friction
 
