@@ -10,6 +10,7 @@ To **babysit** a PR is to carry it from filed to its **Endpoint**'s gate without
 - **The PR:** a URL or number, or the open PR whose source branch is the current branch.
 - **The Endpoint:** **ready PR** (stop at the gate, never merge) or **merged** (merge once the gate passes). Standalone, the endpoint is ready PR unless the user explicitly asked for the merge. A ship-feature run passes its endpoint.
 - **In a run:** the run directory, for the Ledger, the proof evidence (the latest `verification.md`, whose `Unproven claims:` line decides the draft rule below), and the resolved Model map.
+- **Delegated build:** whether the caller says the build is delegated. Only an `implement-spec` Coordinator running a **Delegated build** says so, and only then does [Delegated build](#delegated-build) apply.
 
 Pick one route for every forge operation and keep it: T3 Code's PR tools (`pull_request_read`, `pull_request_respond`, `pull_request_update`, `pull_request_merge`, `ci_logs`, `ci_rerun`) when the session has them, otherwise the forge's CLI chosen from the host in `git remote get-url origin`: `gh` for GitHub, `glab` for GitLab, self-hosted included. Look up exact flags with the CLI's `--help`.
 
@@ -21,11 +22,13 @@ Repeat until a stop in [Stopping](#stopping) applies:
 2. **Act** on what is newer than the latest push, per [Acting](#acting). Done when every such check failure and comment is fixed, answered, or recorded as a blocker.
 3. **Catch up with the base,** per [Base branch](#base-branch).
 4. **Push** the fixes and the rebase together, if anything changed.
-5. **Check the gate.** Passes, or only human approval remains: go to [Stopping](#stopping). Otherwise [wait](#waiting) and start again at step 1 when it wakes you.
+5. **Check the gate.** Passes, or only human approval remains: go to [Stopping](#stopping). Otherwise [wait](#waiting) and start again at step 1 when it wakes you; in a delegated build, hand the wait back per [Delegated build](#delegated-build) instead.
 
 On a ready-PR endpoint, before the first wait and again before each push, make sure nothing can merge the PR behind the user: disable auto-merge (`gh pr merge --disable-auto`; GitLab: `glab api --method POST projects/:id/merge_requests/<iid>/cancel_merge_when_pipeline_succeeds`) and take it out of any merge queue or merge train. Report each such change. When you cannot prevent an automatic merge, that is a blocker.
 
 ## Waiting
+
+In a delegated build, none of this section applies: see [Delegated build](#delegated-build).
 
 The forge's own watch facility does the waiting, so nothing here needs a bespoke watcher script, a hand-written polling or `sleep` loop, or a "still waiting" message. When a wake brings nothing to act on, end the turn without a message.
 
@@ -78,7 +81,7 @@ The **gate** passes when all of this holds on the latest head:
 
 An unproven claim keeps the PR from being considered ready: the PR stays a draft and the report names the claim. This holds whatever the Endpoint and even when the PR was filed ready; a re-prove after a fix or rebase that yields an unproven claim on a ready PR converts it back to a draft. Babysitting still handles CI and reviews on that draft.
 
-Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
+Stop in one of these states, calling `unwatch_pull_request` first in T3 Code (a delegated build holds no watch):
 
 | State | When | Do |
 | --- | --- | --- |
@@ -101,8 +104,18 @@ Right before the merge, `git fetch` and read the PR again: the head must be the 
 
 ### Asking
 
-Ask through the harness's question tool, never in a plain message: put the PR link, what blocks it, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave the PR open and unmerged, and lead the final report with the question.
+Ask through the harness's question tool, never in a plain message: put the PR link, what blocks it, and the options with your recommendation first. With no question tool or no answer, take the safe path: leave the PR open and unmerged, and lead the final report with the question. In a delegated build, hand the question up per [Delegated build](#delegated-build) instead of calling the question tool.
 
 ### Report
 
 The PR link, the final head SHA, the state from the table (with the merge commit when merged), the proof and the SHA it covers, any unproven claim from the latest `verification.md`, each finding fixed or declined with the follow-ups, any auto-merge or queue change you made, and the risks that remain. Say whether the PR is still open and unmerged.
+
+## Delegated build
+
+Follow this section only when the caller says the build is delegated: you then run inside an `implement-spec` Coordinator's **Delegated build**, which never addresses the user and whose own caller owns the watch on the PR. A user babysitting a PR, and a ship-feature run that does not say so, never follow it. Everything else stands as written: the loop's steps 1 to 4, the gate, [Acting](#acting), [Replies](#replies) and the AI note, [Base branch](#base-branch), the stop states, and [Merging](#merging).
+
+- **No watch.** Start no watch on either route: no `watch_pull_request`, and no background forge CLI watch. With none on, there is nothing to unwatch.
+- **A wait goes back.** Where step 5 would wait, first handle the current checks, comments, and base drift, push, and on a ready-PR endpoint make sure nothing can merge the PR behind the user. Then stop and hand the coordinator, in this order: the PR, what to wait for (`checks` on a ready-PR endpoint, `merged` on a merged one), and the run directory. Never wait yourself. The coordinator ends its turn with its Wait report, and its resume calls this skill again with what the wake reported, starting at step 1.
+- **A question goes back.** Wherever this skill would ask through [Asking](#asking) (the Blocked and Obsolete states, and any other blocker question), leave the PR open and unmerged and hand the question up, in this order: the question, the PR link, what blocks it, and the options with your recommendation first. The coordinator ends its turn with its Blocker report.
+- **Other stops report as usual.** Ready, Waiting for approval, Merged, and Draft: unproven claim end with the [Report](#report), and the coordinator carries on with its run.
+- **The run record is the coordinator's.** Write nothing to the run record (`run.md`): the coordinator alone updates it, recording what you hand back. The Ledger and proof evidence are kept as in any run.

@@ -8,7 +8,7 @@ It never grows the PR past its goal and never merges on its own initiative. Ever
 
 ## When to reach for it
 
-Type `/babysit-pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when a task fits: you ask it to babysit, watch, or monitor a PR, a PR it just filed should reach ready or merged, or a [ship-feature](ship-feature.md) run publishes its PR.
+Type `/babysit-pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatically when a task fits: you ask it to babysit, watch, or monitor a PR, a PR it just filed should reach ready or merged, or a [ship-feature](ship-feature.md) run publishes its PR (including a delegated build that [implement-spec](implement-spec.md) runs for [chief-of-staff](chief-of-staff.md)).
 
 | Your situation | Reach for |
 | --- | --- |
@@ -26,11 +26,21 @@ The **gate** is the readiness check on the latest head: required checks green, r
 | Ready PR (the default) | Stops and reports; the PR stays open and unmerged, with any auto-merge switched off |
 | Merged (only when you asked for the merge) | Re-reads the PR, merges with the repo's method pinned to the head that passed, never with `--admin` |
 
-When only a human approval stands in the way, it stops and says so rather than waiting on you. When the gate cannot pass for a reason other than an unproven claim, or another PR makes this one obsolete, it asks through the [harness](../ai-coding-terms.md#harness)'s question tool, and with no answer it leaves the PR open and unmerged. A proof step past the testing grant's limits is not one of those questions: it takes [prove](prove.md)'s safe path, skipping the step and proving the claim with the strongest method inside the limits. If the claim stays unproven, the PR stays a draft, is never marked ready or merged whatever the endpoint, and babysitting still handles its CI and reviews, then stops and reports the claim without asking.
+When the gate has not passed yet, what it does depends on who called it. A **delegated build** is the build phase of a feature that [chief-of-staff](chief-of-staff.md) ships: a background coordinator runs it and never addresses you, so babysitting there hands its waits and questions back to that coordinator.
+
+| Situation | You, or a direct ship-feature run | A delegated build |
+| --- | --- | --- |
+| CI or review bots are still running | Waits with the forge's watch, below | Starts no watch: hands back the PR and what to wait for, and the coordinator ends its turn with a wait report |
+| The gate cannot pass for a reason other than an unproven claim, or another PR makes this one obsolete | Asks through the [harness](../ai-coding-terms.md#harness)'s question tool; with no answer, leaves the PR open and unmerged | Leaves the PR open and unmerged and hands the question up; the coordinator ends its turn with a blocker report, which reaches you in chief-of-staff's session |
+| Only a human approval stands in the way | Stops and says so rather than waiting on you | The same |
+
+A proof step past the testing grant's limits is not one of those questions: it takes [prove](prove.md)'s safe path, skipping the step and proving the claim with the strongest method inside the limits. If the claim stays unproven, the PR stays a draft, is never marked ready or merged whatever the endpoint, and babysitting still handles its CI and reviews, then stops and reports the claim without asking.
 
 ## Waiting without polling
 
 It waits with the forge's own watch, never with a script or a loop of its own. In T3 Code that is `watch_pull_request`, which wakes the thread on a failed check, a new comment, or a conflict, and is released before any report or question so the thread lands in your inbox. Elsewhere it runs `gh pr checks --watch` or `glab ci status --wait` as one background command and reads the new comments when it exits. A wake with nothing to act on ends quietly: no "still waiting" messages.
+
+In a delegated build it waits on nothing itself. Once the current checks, comments, and base drift are handled, it hands back what to wait for (passing checks on a ready-PR endpoint, the merge on a merged one), and the session that owns the PR, chief-of-staff's, holds the watch and resumes the build when it wakes.
 
 ## Common questions
 
@@ -51,4 +61,4 @@ Each reply ends with `Note: AI-generated.`, the variant for text nobody reviewed
 
 ## Where it fits
 
-`babysit-pr` is the last step of a [ship-feature](ship-feature.md) run on a PR endpoint, after [pr](pr.md) files the PR, and a reach-for-it-anytime standalone on any open PR. [pr](pr.md) supplies its AI note rules and [prove](prove.md) proves each fix before it is pushed. [which-skill](which-skill.md) routes across the whole set.
+`babysit-pr` is the last step of a [ship-feature](ship-feature.md) run on a PR endpoint, after [pr](pr.md) files the PR, and a reach-for-it-anytime standalone on any open PR. In a delegated build, [implement-spec](implement-spec.md) calls it and turns what it hands back into the build's reports. [pr](pr.md) supplies its AI note rules and [prove](prove.md) proves each fix before it is pushed. [which-skill](which-skill.md) routes across the whole set.
