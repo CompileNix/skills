@@ -20,7 +20,7 @@ A `ship-feature` **Run** has two phases. In the attended **Alignment phase** the
 
 The run starts wherever the work stands: a design already settled in the conversation skips to a summary and the settings, and code already on a branch starts the build at proof. "full stop" and "full send" are presets for the ready-PR and merged endpoints.
 
-The build adapts its shape to the work: narrow work builds solo on the **Integration branch**; only a wide frontier gets parallel worktrees. After integration a **Proof** step exercises the whole feature end to end. Review runs as a loop over pluggable **Review axes** with one severity scale and a **Ledger**, bounded by a round budget and a scope rule. Only after proof and the review gate pass does a real PR open; the run then babysits it on GitHub or GitLab to the chosen endpoint. Forge text carries the user's AI note, never model attribution.
+The build adapts its shape to the work: narrow work builds solo on the **Integration branch**; only a wide frontier gets parallel worktrees. After integration a **Proof** step exercises the whole feature end to end. Review runs as a loop over pluggable **Review axes** with one severity scale and a **Ledger**, bounded by a round budget and a scope rule. Only after proof and the review gate pass does a real PR open; the run then babysits it on GitHub or GitLab to the chosen endpoint. Forge text carries the user's AI note; commits carry model attribution trailers per the shared AI attribution rule (amended 2026-12-14).
 
 The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr`), `pr` absorbs PR filing, and every touched skill becomes model-invoked.
 
@@ -114,7 +114,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 66. As a developer, I want T3 Code's PR watch released before any handoff or question, so that the thread lands in my inbox.
 67. As a developer, I want forge text to end with my AI note (`Note: AI-generated and organically reviewed.`) where I review it before it counts, so that disclosure matches my workplace convention.
 68. As a developer, I want unattended comments and merged-endpoint PRs to carry the truthful variant (`Note: AI-generated.`), so that the note never claims a review that didn't happen.
-69. As a developer, I want no model or harness attribution in PRs, comments, or commits, so that my AI attribution rule holds.
+69. As a developer, I want agent commits to carry model attribution trailers per the shared AI attribution rule, while PRs and comments stay note-only, so that AI work is visible in git history (amended 2026-12-14).
 
 ### Skills and repo hygiene
 
@@ -221,7 +221,7 @@ The reusable pieces become their own skills (`prove`, `review-loop`, `babysit-pr
 - `pr` keeps its body template (Summary, Evidence, Merge Danger) and gains filing rules from `file-pr`: check for an existing PR on the branch first; review the diff against the base; follow the repo's title conventions with a title that says why the change matters; open the description with the problem from the user's perspective, then the solution, never an implementation inventory; a Verification section (proof summary, `Tests kept: none` when applicable; it may merge with Evidence); check everything for secrets and private details before submission.
 - With a spec in scratch, the body summarizes the spec inline; with a git spec, it links the spec file.
 - **Forge-neutral filing:** T3 Code's `pull_request_*` tools when present, otherwise `gh` or `glab` chosen from the remote's host.
-- **AI note:** the body ends with an own final italic line, appended exactly once, in the body's language: `_Note: AI-generated and organically reviewed._` (German: `_Hinweis: KI-generiert und organisch geprüft._`) when the user reviews the text before it counts (a ready-PR endpoint, an attended session); `_Note: AI-generated._` (German: `_Hinweis: KI-generiert._`) when nobody does (the merged endpoint). No model or harness attribution anywhere, commits included.
+- **AI note:** the body ends with an own final italic line, appended exactly once, in the body's language: `_Note: AI-generated and organically reviewed._` (German: `_Hinweis: KI-generiert und organisch geprüft._`) when the user reviews the text before it counts (a ready-PR endpoint, an attended session); `_Note: AI-generated._` (German: `_Hinweis: KI-generiert._`) when nobody does (the merged endpoint). Forge text names no model; commits carry attribution trailers per the shared AI attribution rule (amended 2026-12-14).
 
 ### Babysitting (`babysit-pr`)
 

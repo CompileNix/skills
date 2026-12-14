@@ -233,7 +233,7 @@ The AI note governs all forge text: this PR body and every comment or reply post
 | The user (an attended session, a body handed back to paste, the ready-PR **Endpoint**) | `_Note: AI-generated and organically reviewed._` | `_Hinweis: KI-generiert und organisch geprüft._` |
 | Nobody (the merged **Endpoint**, a comment posted unattended) | `_Note: AI-generated._` | `_Hinweis: KI-generiert._` |
 
-The AI note is the whole disclosure. Titles, bodies, comments, and the commits you make name no model and no harness and carry no co-author trailer, whatever a harness default asks for.
+The AI note is the whole disclosure for forge text: titles, bodies, and comments name no model and no harness. The commits you make are the exception: they carry attribution trailers per the shared "AI attribution" rule in ~/.config/agents/AGENTS.md, passed through the git wrapper's `--ai-attribution` parameter where the wrapper is installed.
 
 ## 5. Check for secrets
 
