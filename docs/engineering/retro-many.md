@@ -2,7 +2,7 @@
 
 ## What it does
 
-`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session in parallel. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; the sweep then compiles those reports into one summary.
+`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session, no more than a confirmed batch size in flight. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; the sweep then compiles those reports into one summary.
 
 It scales the same retro out over many sessions and compiles the result. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment): no candidate is applied. The sweep's only writes are its files in a scratch run directory outside any repo, plus the map file you approved in the confirmation, a Repo map commit being the one write that may touch the repo.
 
@@ -10,7 +10,7 @@ It scales the same retro out over many sessions and compiles the result. Every c
 
 You invoke this by typing `/retro-many`, and the agent won't reach for it on its own.
 
-Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the [model](../ai-coding-terms.md#model) that will do the work, and the offer to save your map when the role is unmapped, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
+Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the batch size the sweep will keep in flight, the [model](../ai-coding-terms.md#model) that will do the work, and the offer to save your map when the role is unmapped, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
 
 | Your situation | Reach for |
 | --- | --- |
@@ -21,7 +21,7 @@ Reach for it when you want to learn from more than one session: a week of work, 
 ## Prerequisites
 
 - **The retro procedure beside it.** It reads [retro](retro.md)'s `SKILL.md` from the folder next to its own (`../retro/SKILL.md`), so install the two together. The [orchestrator rule](../../.agents/invocation.md#orchestrators) explains why a user-invoked skill may follow it as a procedure.
-- **A [harness](../ai-coding-terms.md#harness) that runs subagents.** One per session, in parallel; without them there is no sweep.
+- **A [harness](../ai-coding-terms.md#harness) that runs subagents.** One per session, no more than the batch size in flight; without them there is no sweep.
 
 ## Patterns, not a stack of retros
 

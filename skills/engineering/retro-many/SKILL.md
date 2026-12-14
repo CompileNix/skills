@@ -1,6 +1,6 @@
 ---
 name: retro-many
-description: "Run a retrospective over several sessions at once: one retro subagent per session in parallel, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none."
+description: "Run a retrospective over several sessions at once: one retro subagent per session, no more than a confirmed batch size in flight, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none."
 disable-model-invocation: true
 ---
 

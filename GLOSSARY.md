@@ -97,6 +97,10 @@ _Avoid_: missing role, default role
 A session in which retro or retro-many ran, or that a retro-many worker ran in; retro-many skips it.
 _Avoid_: retro run
 
+**Batch size**:
+The number of workers a multi-session sweep keeps in flight at once.
+_Avoid_: wave
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
