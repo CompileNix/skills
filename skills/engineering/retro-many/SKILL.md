@@ -1,10 +1,10 @@
 ---
 name: retro-many
-description: "Run a retrospective over several sessions at once: one retro subagent per session in parallel, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none."
+description: "Run a retrospective over several sessions at once: one retro subagent per session, no more than a confirmed batch size in flight, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none."
 disable-model-invocation: true
 ---
 
-The user has asked for a **retrospective over several sessions**. You are the coordinator: resolve the sessions, run one retro subagent per session in parallel, and compile their reports into one summary. You follow the retro procedure at `../retro/SKILL.md`, relative to this skill's directory, and you never name `retro` to the Skill tool: `retro` is user-invoked, and this skill is the orchestrator sanctioned to follow it as a procedure and hand its path to the subagents it dispatches (see `.agents/invocation.md`, Orchestrators).
+The user has asked for a **retrospective over several sessions**. You are the coordinator: resolve the sessions, run one retro subagent per session, no more than the confirmed batch size in flight, and compile their reports into one summary. You follow the retro procedure at `../retro/SKILL.md`, relative to this skill's directory, and you never name `retro` to the Skill tool: `retro` is user-invoked, and this skill is the orchestrator sanctioned to follow it as a procedure and hand its path to the subagents it dispatches (see `.agents/invocation.md`, Orchestrators).
 
 Everything is a proposal: no candidate is applied, committed, or published. The only writes are the sweep's run directory and the map file the user approved in the `model-map` persist offer: a **Personal map** at once, a **Repo map** written and committed only after the summary is presented (step 5).
 
@@ -37,6 +37,7 @@ Ask one confirmation before any dispatch. It is both the session confirmation an
 3. The count and total size of the sessions that will run. The skipped sessions are listed separately and are not in these numbers.
 4. The `retro` Role's model: the model, the effort (requested and translated), the layer it came from, and the route, as `model-map`'s standalone confirmation requires.
 5. The persist offer, per `model-map`'s own rule: whenever at least one base Role is an **Unmapped role**, in the format `model-map` gives, listing every Unmapped role with its model and effort. The sweep dispatches only `retro`, so any other Unmapped base Role is resolved for the offer only.
+6. The batch size: how many workers the sweep keeps in flight at a time. The default is 5. It must be a positive integer: a value that is not one is refused and the confirmation shown again. A sweep with fewer sessions than the batch size runs every session at once.
 
 A correction, a different session list or a different model, is applied and the confirmation shown again.
 
@@ -44,7 +45,7 @@ A correction, a different session list or a different model, is applied and the 
 
 Create the run directory (see Run directory below) and settle each report's absolute path, naming each report for its session: the session's id, or a slug of its title when it has no id.
 
-Issue one subagent per confirmed session, all in parallel, no cap: a large sweep runs when the user accepts its cost. Each subagent starts with a fresh context window on the `retro` Role's resolved model and route.
+Dispatch one subagent per confirmed session as a sliding window: at most the confirmed batch size in flight at a time, and the next session's subagent starts as soon as any in-flight worker has returned, following the confirmed order. Step 5 starts once every session has been dispatched and every in-flight worker has returned or errored; a worker that errored, or returned without writing a report, leaves its report missing, and step 5 marks the session unavailable with its reason, or "no report" when it returned nothing. Each subagent starts with a fresh context window on the `retro` Role's resolved model and route.
 
 Brief each with context pointers, not pasted context. Every brief states plainly that the subagent is a retro-many worker, so a later sweep can recognise its session as a Retro session:
 
