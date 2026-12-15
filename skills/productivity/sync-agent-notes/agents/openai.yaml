@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sync Agent Notes"
+  short_description: "Reconcile installed instructions with canonical"
+policy:
+  allow_implicit_invocation: false
