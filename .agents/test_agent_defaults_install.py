@@ -38,8 +38,9 @@ ASSETS = {
     "SETUP.md": "# setup guide\n\nsource marker: setup v1\n",
     "bin/git": "#!/usr/bin/env bash\n# source marker: wrapper v1\necho wrapper v1\n",
     "hooks/commit-msg": "#!/bin/sh\n# source marker: hook v1\nexit 0\n",
+    "hooks/pre-commit": "#!/bin/sh\n# source marker: dispatcher v1\nexit 0\n",
 }
-EXECUTABLE_ASSETS = ("bin/git", "hooks/commit-msg")
+EXECUTABLE_ASSETS = ("bin/git", "hooks/commit-msg", "hooks/pre-commit")
 
 
 class InstallerTest(unittest.TestCase):
@@ -408,7 +409,8 @@ class InstallerTest(unittest.TestCase):
         second = self.run_installer(*self.dest_flags, source=incomplete)
         self.assertNotEqual(second.returncode, 0)
         output = second.stdout + second.stderr
-        for rel in ("AI-NOTE-POLICY.md", "SETUP.md", "bin/git", "hooks/commit-msg"):
+        for rel in ("AI-NOTE-POLICY.md", "SETUP.md", "bin/git", "hooks/commit-msg",
+                    "hooks/pre-commit"):
             self.assertIn(rel, output, f"the report must name the missing asset {rel}")
         self.assertFalse(self.data.exists(), "a failed install must not create destinations")
 

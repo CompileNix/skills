@@ -1,0 +1,73 @@
+#!/bin/sh
+# agent-defaults pre-commit dispatcher: runs this repository's explicitly
+# configured pre-commit checks, and nothing else.
+#
+# Checks come from the repository-local Git configuration key
+# agent-defaults.pre-commit. The key is read with local scope only: global
+# and system configuration never contribute checks, and this script never
+# writes configuration. Each configured value is one command line, run
+# through /bin/sh -c with the dispatcher's working directory (Git invokes
+# hooks from the top level of the work tree):
+#
+#     git config --local agent-defaults.pre-commit "python3 .agents/check-skills.py"
+#     git config --local --add agent-defaults.pre-commit "python3 -m unittest discover -s tests"
+#
+# Every configured check runs even when an earlier one fails; the exit code
+# is 1 when any failed. With no checks configured the dispatcher exits 0
+# without running anything: it never discovers tests or scans the repository.
+#
+# Recursion guard: AGENT_DEFAULTS_HOOK_ACTIVE marks an active dispatch. The
+# install-hooks chain wrappers set it before running anything, so a nested
+# invocation (a check or a retained hook running 'git commit') sees it and
+# passes through instead of looping. AGENT_DEFAULTS_FROM_WRAPPER marks a
+# call from such a wrapper; the dispatcher consumes it here and never
+# passes it down, so a dispatcher adopted directly as the hook still breaks
+# nested loops on its own.
+#
+# Usage: pre-commit   (Git passes no arguments; stray ones are ignored)
+# Exit codes: 0 every configured check passed (or none configured),
+#             1 a check failed or the local configuration could not be read.
+
+if [ -n "${AGENT_DEFAULTS_HOOK_ACTIVE:-}" ] && [ -z "${AGENT_DEFAULTS_FROM_WRAPPER:-}" ]; then
+    echo "agent-defaults: dispatch already active; passing through" >&2
+    exit 0
+fi
+unset AGENT_DEFAULTS_FROM_WRAPPER
+if [ -z "${AGENT_DEFAULTS_HOOK_ACTIVE:-}" ]; then
+    AGENT_DEFAULTS_HOOK_ACTIVE=1
+    export AGENT_DEFAULTS_HOOK_ACTIVE
+fi
+
+checks=$(git config --local --get-all agent-defaults.pre-commit 2>&1)
+rc=$?
+if [ "$rc" -gt 1 ]; then
+    echo "agent-defaults: cannot read local check configuration: $checks" >&2
+    exit 1
+fi
+# git config exits 1 for an absent key; anything it wrote then is not checks.
+if [ "$rc" -eq 1 ]; then
+    checks=""
+fi
+
+if [ -z "$checks" ]; then
+    echo "agent-defaults: no pre-commit checks configured; nothing to run"
+    exit 0
+fi
+
+# The checks must see the dispatcher's own stdin, not the loop's data
+# source: keep the original stdin on fd 3 and hand it to every check.
+exec 3<&0
+status=0
+while IFS= read -r check; do
+    [ -n "$check" ] || continue
+    echo "agent-defaults: running check: $check"
+    if ! /bin/sh -c "$check" <&3; then
+        echo "agent-defaults: check failed: $check" >&2
+        status=1
+    fi
+done <<EOF
+$checks
+EOF
+exec 3<&-
+
+exit "$status"

@@ -94,6 +94,79 @@ suffix beside their destination and the run reports the preserved path; if a
 `.diverged` slot already holds different content, the installer stops with an
 error instead of losing either file.
 
+## Install hooks into a repository
+
+Hook activation is an explicit per-repository operation: the reusable hooks
+go only into the repositories a maintainer selects, and the installer never
+writes user-global Git configuration or user-global hooks.
+
+```
+python3 agent-defaults/install.py install-hooks --repo ~/code/example/repo
+```
+
+`--repo` names the work tree to install into (required; a bare repository or
+a directory outside a work tree is refused). `--data-dir` selects the
+shared-data installation the hooks are deployed from (the same resolved
+default as `install`); hooks are deployed from the stable installed copies,
+never from a live checkout. Run `install` first: a data installation without
+the reusable hooks is refused before anything is written.
+
+For each selected repository the installer:
+
+1. **Deploys stable copies** of the reusable hooks (`hooks/commit-msg` and
+   `hooks/pre-commit`) under `agent-defaults/shared/` in the repository's
+   Git directory.
+2. **Installs generated chain wrappers** as the repository's `pre-commit`
+   and `commit-msg` hooks. A wrapper passes nested hook invocations through
+   while a dispatch is active (recursion protection, the
+   `AGENT_DEFAULTS_HOOK_ACTIVE` environment variable), runs the retained
+   repository hook first, then the shared agent-defaults hook, and a failing
+   check anywhere in the chain fails the commit. An existing hook that is
+   byte-identical to the canonical one is not chained, so its checks never
+   run twice.
+3. **Records `agent-defaults/hook-state.json`** in the repository's Git
+   directory: the work tree, the hooksPath record, and per hook the chain
+   (retained hook path and content hash) or mirror records. Repeated
+   installations converge: chains are not duplicated, originals are not
+   lost, and a user-edited wrapper is preserved as `.diverged` before the
+   generated wrapper is restored.
+
+**Retained hooks.** An existing executable `pre-commit` or `commit-msg` is
+retained and chained automatically. In a repository without a custom
+`core.hooksPath`, the original is stashed under `agent-defaults/originals/`
+in the repository's Git directory, and the chain wrapper runs the stash. In
+a repository with a custom `core.hooksPath`, the original directory is never
+modified: the local `core.hooksPath` is redirected to a private dispatcher
+directory inside the repository's Git directory, the wrappers chain the
+retained hooks by path, and every other executable hook in the original
+directory gets a passthrough mirror, so no hook stops running. The original
+path stays recorded in the state file, and a reinstall never mistakes the
+redirect for a new original. The redirect is necessary because Git reads
+exactly one hook path per repository; the contract preserved is the hook
+behavior, not the path spelling. After moving a repository or changing a
+custom directory, run `install-hooks` again to refresh the recorded paths.
+
+**Explicit local checks.** The shared `pre-commit` dispatcher runs only the
+checks the repository configures explicitly, through the local Git
+configuration key `agent-defaults.pre-commit`. The key is read with local
+scope only: global and system configuration never contribute checks, and
+the dispatcher never writes configuration. Each configured value is one
+command line, run from the top level of the work tree; every configured
+check runs even when an earlier one fails, and the commit fails when any
+failed. With no checks configured the dispatcher passes without running
+anything: it never discovers tests or scans the repository.
+
+`install-hooks --check COMMAND` (repeatable) configures the check set; the
+given set replaces any previously configured checks, and without the flag
+existing configuration is left untouched. Supported templates:
+
+```
+# the skills checker of a skills repository
+git config --local agent-defaults.pre-commit "python3 .agents/check-skills.py"
+# an offline test runner, e.g. unittest discovery over the repo's suites
+git config --local --add agent-defaults.pre-commit "python3 -m unittest discover -s .agents -p 'test_*.py'"
+```
+
 ## Set up a new machine
 
 ### 1. Install the shared instructions
@@ -252,6 +325,7 @@ the wrapper check passes where the wrapper is installed.
 | Value | Status | Notes |
 | --- | --- | --- |
 | `~/.local/share/agent-defaults/` | documented default | The shared-data installation: stable copies of the accepted assets plus `install-state.json`. Installer `--data-dir`. |
+| `<repo>/.git/agent-defaults/` | documented default | Per-repository hook installation: stable hook copies, retained originals, mirrors, and `hook-state.json`. Created by `install-hooks` inside the selected repository's Git directory. |
 | `~/.config/agents/` | documented default | Holds the installed `AGENTS.md`, the machine-local `INFRA-MAP.md`, and the `AI-NOTE-POLICY.md` access path (a link into the shared-data installation once the installer runs). Installer `--config-dir`. |
 | `~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md` | examples | Harness-specific paths to link at the single installed file. |
 | `~/bin/git` | example default | Wrapper location; must precede the real git on `PATH`. Installer `--bin-dir`. |
@@ -267,16 +341,13 @@ configuration; ask the user for it.
 The commands and skills below belong to the **Agent defaults** but land with
 their own changes; none of them exists yet:
 
-- a per-repository hook installation command for the reusable hooks in
-  `hooks/`: hooks go into the repositories a maintainer selects, chaining any
-  existing executable hooks, and no user-global hook or Git configuration
-  change is ever made;
 - the user-invoked maintenance skills `sync-agent-notes` (reconcile shared
   instructions against the **Canonical copy** under a user gate) and
   `update-skills` (keep installed skills current), promoted into the
   productivity bucket.
 
-The attribution wrapper and the installer already ship: see "Install with the
-installer" and step 5 above. Retiring the old sources (the previous sync tree
-and the personal-repo copies) is a separate post-merge migration procedure.
-Nothing in this guide removes them.
+The attribution wrapper, the installer, and the per-repository hook
+installation already ship: see "Install with the installer", "Install hooks
+into a repository", and step 5 above. Retiring the old sources (the previous
+sync tree and the personal-repo copies) is a separate post-merge migration
+procedure. Nothing in this guide removes them.
