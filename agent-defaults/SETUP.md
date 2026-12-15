@@ -59,8 +59,8 @@ python3 agent-defaults/install.py install
 area next to the script). The installer does three things:
 
 1. **Copies the canonical asset set** (shared instructions, AI-note policy,
-   setup guide, wrapper, reusable hooks) as stable copies into the
-   shared-data installation, documented default
+   setup guide, migration procedure, wrapper, reusable hooks) as stable
+   copies into the shared-data installation, documented default
    `~/.local/share/agent-defaults/`. Installed copies never change when this
    checkout switches branch, so a checkout can carry work in progress without
    altering what the machine runs.
@@ -166,6 +166,20 @@ git config --local agent-defaults.pre-commit "python3 .agents/check-skills.py"
 # an offline test runner, e.g. unittest discovery over the repo's suites
 git config --local --add agent-defaults.pre-commit "python3 -m unittest discover -s .agents -p 'test_*.py'"
 ```
+
+## Retire the old sources after the merge
+
+The `migrate` subcommand of the installer is the post-merge migration. It
+installs the accepted revision, adopts hooks into the repositories you
+select, and retires the old sources that competed with the **Canonical
+copy**: the named assets of the old sync tree, the duplicate maintenance
+skills in the personal skill repositories, and the harness registrations
+that pointed at those duplicates. It plans by default and writes only with
+`--apply`; every old source is an explicit flag; divergent copies are
+preserved and reported rather than clobbered; unrelated material is never
+touched. The full procedure, the boundaries, and the post-apply checklist
+are in `MIGRATION.md` beside this guide. Nothing in this guide removes the
+old sources.
 
 ## Set up a new machine
 
@@ -336,18 +350,16 @@ Anything not listed is machine-local: team rosters, infrastructure maps,
 credentials, work repositories. Never canonical, never required
 configuration; ask the user for it.
 
-## What this area will also ship
+## What this area ships
 
-The commands and skills below belong to the **Agent defaults** but land with
-their own changes; none of them exists yet:
-
-- the user-invoked maintenance skills `sync-agent-notes` (reconcile shared
-  instructions against the **Canonical copy** under a user gate) and
-  `update-skills` (keep installed skills current), promoted into the
-  productivity bucket.
-
-The attribution wrapper, the installer, and the per-repository hook
-installation already ship: see "Install with the installer", "Install hooks
-into a repository", and step 5 above. Retiring the old sources (the previous
-sync tree and the personal-repo copies) is a separate post-merge migration
-procedure. Nothing in this guide removes them.
+Everything in the **Agent defaults** now ships from this area: the
+attribution wrapper, the installer, the per-repository hook installation,
+and the post-merge migration. See "Install with the installer", "Install
+hooks into a repository", and "Retire the old sources after the merge",
+plus step 5 above for the wrapper. The two user-invoked maintenance skills
+also belong to the **Agent defaults** and ship promoted into the
+productivity bucket: `sync-agent-notes` (reconcile shared instructions
+against the **Canonical copy** under a user gate) and `update-skills` (keep
+installed skills current). Retiring the old sources (the previous sync tree
+and the personal-repo copies) is the post-merge migration; nothing in this
+guide removes them.

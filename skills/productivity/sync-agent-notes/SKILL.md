@@ -75,6 +75,7 @@ Migration pointers: the shared instructions moved to
 `agent-defaults/AGENTS.md`, the setup guide to `agent-defaults/SETUP.md`,
 the AI note policy to `agent-defaults/AI-NOTE-POLICY.md`, and the
 attribution wrapper to `agent-defaults/bin/git`. Live retirement of the old
-copies is a post-merge migration step described in the setup guide; until a
-machine has migrated, treat the old tree as read-only history and never
-merge from it.
+copies is a post-merge migration step described in
+`agent-defaults/MIGRATION.md` and performed by the installer's `migrate`
+subcommand; until a machine has migrated, treat the old tree as read-only
+history and never merge from it.
