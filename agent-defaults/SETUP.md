@@ -1,0 +1,226 @@
+# Set up the agent defaults on a machine
+
+This area holds the **Canonical copy** of the **Agent defaults**: the shared
+instructions (`AGENTS.md`), the AI-note policy (`AI-NOTE-POLICY.md`), and
+this setup guide. Installing the defaults means copying an accepted revision
+into the machine's local paths. Installed copies are stable: they never
+change when this checkout switches branch, so the checkout can carry work in
+progress without altering what the machine runs.
+
+The guide is harness-neutral. It names concrete paths and harnesses only as
+examples or documented defaults, and it never treats one machine's
+environment as required configuration. What a machine finds on itself goes
+into **Machine-specific sections**, recorded in the local instructions file,
+never in the **Canonical copy**.
+
+## Discover the machine first
+
+Record what the machine has before changing anything. Ask the user for
+anything you cannot find; never guess.
+
+1. **Installed harnesses.** For each agent harness the user runs, check its
+   config directory and its command on `PATH`. Example: OpenCode keeps its
+   config under `~/.config/opencode/`, Claude Code under `~/.claude/`.
+2. **Global instructions today.** `~/.config/opencode/AGENTS.md` (and
+   `~/.claude/CLAUDE.md` where Claude Code is installed) may be a real file,
+   a symlink into an older sync tree, or absent. A real file carries
+   **Machine-specific sections** that must survive the setup.
+3. **Skill repo checkouts.** Read the harness registrations to find skill
+   repositories on disk: the `skills` array in
+   `~/.config/opencode/opencode.json` for OpenCode, the symlinked folders in
+   `~/.claude/skills/` for Claude Code. Confirm every registered path
+   exists.
+4. **The git wrapper.** `command -v git` shows whether the attribution
+   wrapper or the real git runs first on `PATH`.
+5. **Divergent copies.** Compare any installed copy against its **Canonical
+   copy** and show the user the diff before replacing it; never overwrite a
+   diverged copy blindly.
+
+## Choose a path
+
+- **New machine:** no global agent instructions yet, so follow "Set up a new
+  machine".
+- **Existing machine:** global instructions already live somewhere (a real
+  file, an older sync layout), so follow "Migrate an existing machine".
+
+## Set up a new machine
+
+### 1. Install the shared instructions
+
+Copy this checkout's `agent-defaults/AGENTS.md` to the machine's local
+shared-instructions directory and link every installed harness at that one
+file. Documented default for the local directory: `~/.config/agents/`.
+
+```
+mkdir -p ~/.config/agents ~/.config/opencode
+install -m 644 agent-defaults/AGENTS.md ~/.config/agents/AGENTS.md
+ln -s ~/.config/agents/AGENTS.md ~/.config/opencode/AGENTS.md
+```
+
+Run the `install` and `ln` lines from this checkout, or substitute its
+absolute path.
+
+A machine with more harnesses links each one the same way. Example for
+Claude Code:
+
+```
+mkdir -p ~/.claude
+ln -s ~/.config/agents/AGENTS.md ~/.claude/CLAUDE.md
+```
+
+Claude Code also gets its harness-injected attribution trailers switched
+off; merge this into `~/.claude/settings.json`, creating the file if needed:
+
+```json
+"attribution": { "commit": "", "pr": "" }
+```
+
+The harness then stays silent and the agent passes policy-compliant
+attribution itself, through the git wrapper or, without one, directly in the
+message footer, per the shared "AI attribution" section. The setting has
+been reported not to suppress every trailer form, so that section also
+requires the agent to check the final message.
+
+Where the machine has infrastructure documentation, write
+`~/.config/agents/INFRA-MAP.md` by hand: it says where this machine's infra
+map lives. Ask the user for its content. It is machine-local, never synced,
+and its content never becomes part of the **Canonical copy**.
+
+Done when: every harness symlink resolves to `~/.config/agents/AGENTS.md`,
+`INFRA-MAP.md` exists where the machine has infra docs, and (with Claude
+Code) both `attribution` values in `~/.claude/settings.json` are empty
+strings.
+
+### 2. Install the AI-note policy
+
+```
+install -m 644 agent-defaults/AI-NOTE-POLICY.md ~/.config/agents/AI-NOTE-POLICY.md
+```
+
+Keep the policy at this local path: publishing tools and the shared "AI note
+policy" section both point here.
+
+### 3. Register the skill repositories
+
+Clone the skill repositories the user wants, this repository among them,
+into the machine's checkout root. Documented default example:
+`~/code/<git-host>/<repo>`; other machines keep other roots, so record the
+root you actually use.
+
+Register the registered directories with each installed harness. Example
+for OpenCode, in `~/.config/opencode/opencode.json`:
+
+```jsonc
+"skills": [
+  "~/code/git.compilenix.org/CompileNix_skills/skills/engineering",
+  "~/code/git.compilenix.org/CompileNix_skills/skills/productivity"
+]
+```
+
+Example for Claude Code: symlink each skill folder from `~/.claude/skills/`
+into the checkouts; Claude follows symlinked skill folders.
+
+Ask the user about additional machine-specific skill repositories (a work
+machine may keep one on a company git host) and register those too.
+
+### 4. Record the machine-specific installation inventory
+
+Write a **Machine-specific section** in `~/.config/agents/AGENTS.md`, after
+the **Shared sections**, for example `## Skill repos on this machine`: one
+entry per skill repository with checkout path, origin URL, and registered
+directories, plus the installed harnesses with their registration files and
+the wrapper state from "Discover the machine first".
+
+This inventory is machine-local: it is never synced and never added to the
+**Canonical copy**.
+
+### 5. The git wrapper
+
+The attribution wrapper is a `git` wrapper script that enforces the shared
+"AI attribution" rule: it refuses commits whose message matches a blocked
+marketing-footer pattern, takes attribution through `--ai-attribution` (or
+`--ai-attribution-file` for long text) and appends the trailers, opens a GUI
+window (kdialog, zenity fallback) for an unattributed commit, and fails
+closed when no GUI backend exists. Every other invocation passes straight
+through.
+
+Its canonical copy and install step land in this area with their own
+change. Until then, a machine without the wrapper follows the shared
+section's fallback: place the trailers directly in the commit message
+footer.
+
+Once the wrapper is installed, it is a copy with mode 755 in the user's
+executable directory, example default `~/bin/git`, which must come before
+the real git's directory on `PATH`, for login, interactive, and
+non-interactive shells alike, since agents run git from non-interactive
+shells. Verify in a fresh shell that `command -v git` prints the wrapper,
+then in a scratch repository under `/var/tmp/agents/<agent>` that a
+headless commit without the parameter fails, a commit with `--ai-attribution`
+succeeds and carries the trailer, and a blocked marketing footer is refused.
+An existing installed wrapper that differs from the canonical copy: show the
+user the diff before replacing it.
+
+To update the wrapper later, edit the canonical copy in this area and re-run
+the install on each machine.
+
+## Migrate an existing machine
+
+Wait until the machine can reach this checkout. Then:
+
+1. **Merge the local file.** Keep the **Canonical copy**'s **Shared
+   sections** from `agent-defaults/AGENTS.md` and carry over only the
+   **Machine-specific sections** from the machine's current global
+   instructions. Save the result as `~/.config/agents/AGENTS.md`.
+2. **Link the harnesses.** Replace each harness's global-instructions file
+   with a symlink to `~/.config/agents/AGENTS.md`. Merge an existing
+   `~/.claude/CLAUDE.md` into step 1 before replacing it, and let the user
+   agree to what moves. Then set the Claude Code `attribution` values as in
+   "Set up a new machine", step 1.
+3. **Move the infra map.** Move `~/.config/opencode/INFRA-MAP.md` to
+   `~/.config/agents/` where one exists, and fix stale layout mentions
+   inside it. No map on this machine: write one as in "Set up a new
+   machine", step 1.
+4. **Remove stale copies** only with the user's agreement, naming what will
+   be deleted and why.
+5. **The git wrapper.** Install or update it as in "Set up a new machine",
+   step 5, showing any diff first.
+
+Done when: a recursive grep for the machine's old layout paths under
+`~/.config/agents` prints nothing, every harness symlink present resolves to
+`~/.config/agents/AGENTS.md`, the policy is installed, the Claude Code
+`attribution` values are empty strings where Claude Code is installed, and
+the wrapper check passes where the wrapper is installed.
+
+## Personal environment values: defaults and examples
+
+| Value | Status | Notes |
+| --- | --- | --- |
+| `~/.config/agents/` | documented default | Holds the installed `AGENTS.md`, `AI-NOTE-POLICY.md`, and the machine-local `INFRA-MAP.md`. |
+| `~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md` | examples | Harness-specific paths to link at the single installed file. |
+| `~/bin/git` | example default | Wrapper location; must precede the real git on `PATH`. |
+| `/var/tmp/agents/<agent>` | documented default | Scratch space, per the shared instructions. |
+| `~/code/<git-host>/<repo>` | example only | A checkout-root convention; discover the machine's actual root. |
+
+Anything not listed is machine-local: team rosters, infrastructure maps,
+credentials, work repositories. Never canonical, never required
+configuration; ask the user for it.
+
+## What this area will also ship
+
+The assets below belong to the **Agent defaults** but land in this area with
+their own changes; none of their commands or skills exists yet:
+
+- the attribution wrapper, with its canonical path and install step;
+- an installer that copies accepted revisions into the local paths, with an
+  isolated destination so installation can be proven in a sandbox;
+- reusable commit hooks, installed per repository only: hooks go into the
+  repositories a maintainer selects, chaining any existing executable
+  hooks, and no user-global hook or Git configuration change is ever made;
+- the user-invoked maintenance skills `sync-agent-notes` (reconcile shared
+  instructions against the **Canonical copy** under a user gate) and
+  `update-skills` (keep installed skills current), promoted into the
+  productivity bucket.
+
+Retiring the old sources (the previous sync tree and the personal-repo
+copies) is a separate post-merge migration procedure. Nothing in this guide
+removes them.
