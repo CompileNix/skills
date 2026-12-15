@@ -1,0 +1,491 @@
+"""Tests for agent-defaults/bin/git, the canonical attribution wrapper.
+
+Usage: python3 -m unittest discover -s .agents -p 'test_*.py'
+
+Every case installs the repository copy with "install -m 755" into a fresh
+scratch bin directory, puts that directory first on PATH, and runs real Git
+through the installed entrypoint, the approved seam for this asset: observable
+exit codes, actual history, and actual trailer lines, nothing else. Each
+invocation gets an isolated environment: a fresh HOME and XDG directories, an
+isolated Git global config with test-only identities, GIT_CONFIG_SYSTEM and
+GIT_CONFIG_NOSYSTEM, and no DISPLAY or WAYLAND_DISPLAY. No machine
+configuration is read or written, and the GUI gate is never exercised
+interactively; headless behavior is fail-closed by construction. Any GUI
+interaction stays unproven here, because it is unobserved.
+"""
+
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+WRAPPER = Path(__file__).resolve().parent.parent / "agent-defaults" / "bin" / "git"
+
+# Fixed candidates for the real git, so the tests never resolve "git" through
+# the ambient PATH, which on some machines carries the installed wrapper.
+REAL_GIT_CANDIDATES = ("/usr/bin/git", "/usr/local/bin/git", "/bin/git")
+
+REAL_GIT = next(
+    (c for c in REAL_GIT_CANDIDATES if os.access(c, os.X_OK)), None
+)
+
+
+class WrapperScenarioTest(unittest.TestCase):
+    def setUp(self):
+        if REAL_GIT is None:
+            self.skipTest("no real git binary found")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.home = self.base / "home"
+        self.bin = self.base / "bin"
+        self.repo = self.base / "repo"
+        self.tmp = self.base / "tmp"
+        for directory in (self.home, self.bin, self.repo, self.tmp):
+            directory.mkdir(parents=True)
+        # The SETUP.md installation, simulated: install -m 755 into a bin
+        # directory that the test PATH puts ahead of the real git's directory.
+        install = shutil.which("install") or "/usr/bin/install"
+        subprocess.run(
+            [install, "-m", "755", str(WRAPPER), str(self.bin / "git")],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.gitconfig = self.base / "gitconfig"
+        self.gitconfig.write_text(
+            "[user]\n"
+            "\tname = Wrapper Test\n"
+            "\temail = wrapper-test@example.invalid\n"
+            "[commit]\n"
+            "\tgpgsign = false\n"
+            "[init]\n"
+            "\tdefaultBranch = main\n",
+            encoding="utf-8",
+        )
+        # No DISPLAY or WAYLAND_DISPLAY key exists in this environment, so
+        # the GUI gate is unreachable from these tests.
+        self.env = {
+            "PATH": f"{self.bin}:{os.path.dirname(REAL_GIT)}",
+            "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.home / ".config"),
+            "XDG_CACHE_HOME": str(self.home / ".cache"),
+            "XDG_DATA_HOME": str(self.home / ".local" / "share"),
+            "GIT_CONFIG_GLOBAL": str(self.gitconfig),
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_NAME": "Wrapper Test",
+            "GIT_AUTHOR_EMAIL": "wrapper-test@example.invalid",
+            "GIT_COMMITTER_NAME": "Wrapper Test",
+            "GIT_COMMITTER_EMAIL": "wrapper-test@example.invalid",
+            "GIT_EDITOR": ":",
+            "EDITOR": ":",
+            "VISUAL": ":",
+            "TMPDIR": str(self.tmp),
+            "LANG": "C.UTF-8",
+        }
+        # Fixture setup bypasses the wrapper on purpose: repository creation
+        # is not part of the behavior under test.
+        init = self.run_git(REAL_GIT, "init", "-q", "-b", "main", str(self.repo))
+        self.assertEqual(init.returncode, 0, init.stderr)
+
+    # The helper is named run_git, not run: unittest.TestCase.run must not be
+    # shadowed, or the harness dispatches into it and setUp never runs.
+    def run_git(self, binary, *args, env=None, input=None, cwd=None):
+        """Run one command; stdin is closed unless input is given."""
+        kwargs = {}
+        if input is None:
+            kwargs["stdin"] = subprocess.DEVNULL
+        else:
+            kwargs["input"] = input
+        return subprocess.run(
+            [binary, *args],
+            cwd=str(cwd or self.repo),
+            env=env or self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+            **kwargs,
+        )
+
+    def git(self, *args, **kwargs):
+        """Run "git" as PATH resolves it: the installed wrapper first."""
+        return self.run_git("git", *args, **kwargs)
+
+    def commit_count(self):
+        result = self.git("rev-list", "--count", "HEAD")
+        if result.returncode != 0:
+            return 0
+        return int(result.stdout.strip())
+
+    def last_message(self):
+        return self.git("log", "-1", "--format=%B").stdout
+
+    def test_headless_commit_without_parameter_is_refused(self):
+        # SETUP.md "Done when", first command; its -c commit.gpgsign=false is
+        # covered by the isolated global config instead, so the guard path is
+        # reached through plain arguments.
+        result = self.git("commit", "--allow-empty", "-m", "test")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(
+            "refusing to create this commit without AI attribution",
+            result.stderr,
+        )
+        self.assertIn("No GUI backend", result.stderr)
+        self.assertIn("--ai-attribution", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    # --- attribution trailers -------------------------------------------
+
+    def test_installed_wrapper_is_the_entrypoint(self):
+        # The repo copy is executable with a bash shebang, and the copy the
+        # test setup installs is what "git" resolves to on the test PATH.
+        self.assertTrue(os.access(WRAPPER, os.X_OK), "wrapper must be executable")
+        with open(WRAPPER, encoding="utf-8") as handle:
+            self.assertTrue(handle.readline().startswith("#!"), "wrapper needs a shebang")
+        version = self.git("--version")
+        self.assertEqual(version.returncode, 0, version.stdout + version.stderr)
+        self.assertTrue(version.stdout.startswith("git version "), version.stdout)
+        self.assertIn("note: 'git' is a wrapper script", version.stderr)
+        self.assertIn(str(self.bin / "git"), version.stderr)
+
+    def test_commit_with_attribution_appends_the_trailer(self):
+        # SETUP.md "Done when", second command: with attribution the commit
+        # succeeds and the message carries the trailer, exactly once.
+        result = self.git(
+            "commit", "--allow-empty", "-m", "test",
+            "--ai-attribution", "Co-Authored-By: Test Model <t@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 1)
+        message = self.last_message()
+        self.assertTrue(message.startswith("test"), message)
+        self.assertEqual(
+            message.count("Co-Authored-By: Test Model <t@example.invalid>"), 1
+        )
+        # The --ai-attribution=VALUE equals form behaves the same.
+        result = self.git(
+            "commit", "--allow-empty", "-m", "test-equals",
+            "--ai-attribution=Co-Authored-By: Eq Model <eq@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 2)
+        message = self.last_message()
+        self.assertIn("Co-Authored-By: Eq Model <eq@example.invalid>", message)
+        self.assertEqual(message.count("Co-Authored-By:"), 1)
+
+    def test_attribution_file_appends_multiple_role_trailers(self):
+        attrib = self.base / "attribution.txt"
+        attrib.write_text(
+            "Co-Authored-By: Writer Model <w@example.invalid>\n"
+            "Reviewed-By: Reviewer Model <r@example.invalid>\n",
+            encoding="utf-8",
+        )
+        result = self.git(
+            "commit", "--allow-empty", "-m", "file-test",
+            "--ai-attribution-file", str(attrib),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertIn("Co-Authored-By: Writer Model <w@example.invalid>", message)
+        self.assertIn("Reviewed-By: Reviewer Model <r@example.invalid>", message)
+        self.assertEqual(message.count("Co-Authored-By:"), 1)
+        self.assertEqual(message.count("Reviewed-By:"), 1)
+
+    def test_attribution_file_equals_form_and_crlf_lines(self):
+        # The = form reads the same file, and carriage returns at line ends
+        # are stripped before the trailer is built.
+        attrib = self.base / "crlf.txt"
+        attrib.write_bytes(b"Co-Authored-By: Crlf Model <c@example.invalid>\r\n")
+        result = self.git(
+            "commit", "--allow-empty", "-m", "crlf-test",
+            f"--ai-attribution-file={attrib}",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertIn("Co-Authored-By: Crlf Model <c@example.invalid>", message)
+        self.assertNotIn("\r", message)
+
+    def test_attribution_accepts_multiple_models(self):
+        # One trailer line per model; several lines are several models.
+        result = self.git(
+            "commit", "--allow-empty", "-m", "multi-model",
+            "--ai-attribution",
+            "Co-Authored-By: Model One <one@example.invalid>\n"
+            "Co-Authored-By: Model Two <two@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertIn("Co-Authored-By: Model One <one@example.invalid>", message)
+        self.assertIn("Co-Authored-By: Model Two <two@example.invalid>", message)
+        self.assertEqual(message.count("Co-Authored-By:"), 2)
+
+    # --- blocked patterns ------------------------------------------------
+
+    def test_blocked_marketing_footers_are_refused(self):
+        # SETUP.md "Done when", third command: a message matching one of the
+        # wrapper's hardcoded blocked patterns is refused, and no commit is
+        # created. Matching is case-insensitive.
+        for footer in (
+            "Generated with Claude Code",
+            "generated with claude code",
+            "Generated by Mistral Vibe",
+            "🤖 Generated with love",
+        ):
+            with self.subTest(footer=footer):
+                result = self.git(
+                    "commit", "--allow-empty", "-m", "test", "-m", footer,
+                )
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("blocked pattern", result.stderr)
+                self.assertEqual(self.commit_count(), 0)
+
+    def test_blocked_footer_in_message_file_or_stdin_is_refused(self):
+        # The check covers messages arriving as -F files and as stdin via
+        # the long --file - form (whose buffering the wrapper performs).
+        msgfile = self.base / "message.txt"
+        msgfile.write_text("test\n\nGenerated with Claude Code\n", encoding="utf-8")
+        result = self.git("commit", "--allow-empty", "-F", str(msgfile))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("message file", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        result = self.git(
+            "commit", "--allow-empty", "--file", "-",
+            input="test\n\nGenerated by Mistral Vibe\n",
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("message read from stdin", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    def test_clean_stdin_message_with_attribution_commits(self):
+        # The positive half of the stdin path: the buffered message becomes
+        # the commit message and the trailer is appended.
+        result = self.git(
+            "commit", "--allow-empty", "--file", "-",
+            "--ai-attribution", "Co-Authored-By: Stdin Model <s@example.invalid>",
+            input="stdin body\n",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertTrue(message.startswith("stdin body"), message)
+        self.assertIn("Co-Authored-By: Stdin Model <s@example.invalid>", message)
+
+    # --- passthrough ------------------------------------------------------
+
+    def test_non_commit_subcommands_pass_through(self):
+        # The guard is commit-only: read commands run headless without the
+        # parameter and without any wrapper interference.
+        base = self.plumbing_commit("feat: base\n", files={"f.txt": "a\n"})
+        self.run_git(REAL_GIT, "update-ref", "refs/heads/main", base)
+        for args in (
+            ("status",),
+            ("log", "--oneline"),
+            ("rev-parse", "--is-inside-work-tree"),
+        ):
+            with self.subTest(args=args):
+                result = self.git(*args)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("git-wrapper", result.stderr)
+
+    def test_merge_without_attribution_passes_through(self):
+        # A merge creates a commit, but only the commit subcommand is
+        # guarded: a real merge through the wrapper needs no attribution
+        # parameter and produces a two-parent merge commit.
+        base = self.plumbing_commit("feat: base\n", files={"f.txt": "a\n"})
+        side = self.plumbing_commit(
+            "feat: side\n", parent=base, files={"g.txt": "b\n"}
+        )
+        self.run_git(REAL_GIT, "update-ref", "refs/heads/side", side)
+        main = self.plumbing_commit(
+            "docs: main advances\n", parent=base, files={"h.txt": "c\n"}
+        )
+        self.run_git(REAL_GIT, "update-ref", "refs/heads/main", main)
+        self.run_git(REAL_GIT, "symbolic-ref", "HEAD", "refs/heads/main")
+        self.run_git(REAL_GIT, "reset", "-q", "--hard")
+        merged = self.git("merge", "--no-ff", "--no-edit", "side")
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+        subject = self.git("log", "-1", "--format=%s").stdout
+        self.assertTrue(subject.startswith("Merge branch"), subject)
+        parents = self.git("log", "-1", "--format=%p").stdout.split()
+        self.assertEqual(len(parents), 2, parents)
+
+    def plumbing_commit(self, message, parent=None, files=None):
+        """Create one commit with plumbing, bypassing the wrapper. Plumbing
+        runs no hooks, so fixture history is deterministic and the wrapper
+        stays the only layer under test."""
+        files = files or {}
+        index = self.base / "plumbing.index"
+        if index.exists():
+            index.unlink()
+        env = {**self.env, "GIT_INDEX_FILE": str(index)}
+
+        def run(*args, **kwargs):
+            result = self.run_git(REAL_GIT, *args, env=env, **kwargs)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout.strip()
+
+        if parent is not None:
+            run("read-tree", parent)
+        for path, content in sorted(files.items()):
+            blob = run("hash-object", "-w", "--stdin", input=content)
+            run("update-index", "--add", "--cacheinfo", "100644", blob, path)
+        tree = run("write-tree")
+        args = ["commit-tree", tree]
+        if parent is not None:
+            args += ["-p", parent]
+        sha = run(*args, input=message)
+        index.unlink(missing_ok=True)
+        return sha
+
+    # --- explicit empty attribution, invalid input ------------------------
+
+    def test_explicit_empty_attribution_commits_silently(self):
+        # An empty --ai-attribution records an explicit no-attribution
+        # decision: the commit proceeds without any GUI interaction and
+        # without a trailer, in both option forms.
+        result = self.git(
+            "commit", "--allow-empty", "-m", "empty", "--ai-attribution="
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(self.commit_count(), 1)
+        self.assertNotIn("Co-Authored", self.last_message())
+        result = self.git(
+            "commit", "--allow-empty", "-m", "empty2", "--ai-attribution", ""
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(self.commit_count(), 2)
+        self.assertNotIn("Co-Authored", self.last_message())
+
+    def test_invalid_trailer_line_is_refused(self):
+        # Every non-empty attribution line must read Key: value; anything
+        # else is refused before the commit runs.
+        for value in (
+            "not a trailer",
+            "Co-Authored-By Test Model no colon",
+            ": value without a key",
+        ):
+            with self.subTest(value=value):
+                result = self.git(
+                    "commit", "--allow-empty", "-m", "test",
+                    "--ai-attribution", value,
+                )
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("not a trailer line (Key: value)", result.stderr)
+                self.assertEqual(self.commit_count(), 0)
+
+    def test_unreadable_attribution_file_is_refused(self):
+        missing = str(self.base / "does-not-exist.txt")
+        for option in (
+            ["--ai-attribution-file", missing],
+            ["--ai-attribution-file="],
+        ):
+            with self.subTest(option=option):
+                result = self.git(
+                    "commit", "--allow-empty", "-m", "test", *option
+                )
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("cannot read", result.stderr)
+                self.assertEqual(self.commit_count(), 0)
+
+    # --- dedup -------------------------------------------------------------
+
+    def test_existing_trailer_in_message_is_not_duplicated(self):
+        # A trailer line already present in the message is not added again;
+        # a different attribution line still is.
+        dupe = "Co-Authored-By: Dupe Model <d@example.invalid>"
+        result = self.git(
+            "commit", "--allow-empty",
+            "-m", f"test\n\n{dupe}",
+            "--ai-attribution", dupe,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertEqual(message.count("Dupe Model"), 1)
+        result = self.git(
+            "commit", "--allow-empty",
+            "-m", f"test2\n\n{dupe}",
+            "--ai-attribution", "Reviewed-By: Other Model <o@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertEqual(message.count("Dupe Model"), 1)
+        self.assertEqual(message.count("Other Model"), 1)
+
+    # --- editor flow -------------------------------------------------------
+
+    def test_editor_flow_appends_trailer(self):
+        # GIT_EDITOR=true leaves the template untouched; the wrapper's
+        # editor check runs on what the editor leaves, and the trailer
+        # carried into the message survives.
+        env = {**self.env, "GIT_EDITOR": "true"}
+        result = self.git(
+            "commit", "--allow-empty",
+            "--ai-attribution", "Editor-Key: editor-value",
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Editor-Key: editor-value", self.last_message())
+
+    def test_footer_written_in_editor_is_refused(self):
+        # A message that only gains a blocked footer once the editor has run
+        # is caught by the wrapper's editor check, and the commit fails. No
+        # -m here: with a message argument Git never opens the editor.
+        editor = self.bin / "footer-editor"
+        editor.write_text(
+            "#!/bin/sh\nprintf 'Generated with Claude Code\\n' >> \"$1\"\n",
+            encoding="utf-8",
+        )
+        editor.chmod(0o755)
+        env = {**self.env, "GIT_EDITOR": str(editor)}
+        result = self.git(
+            "commit", "--allow-empty",
+            "--ai-attribution", "Co-Authored-By: Test Model <t@example.invalid>",
+            env=env,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("blocked pattern", result.stderr)
+        self.assertIn("message written in the editor", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    # --- amend --------------------------------------------------------------
+
+    def test_amend_no_edit_rechecks_head_message(self):
+        # 'commit --amend --no-edit' keeps HEAD's message as is; the wrapper
+        # checks that reused message against the blocked patterns. Amending
+        # is a commit invocation, so it carries its own attribution.
+        result = self.git(
+            "commit", "--allow-empty", "-m", "clean message",
+            "--ai-attribution", "Co-Authored-By: Test Model <t@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        before = self.last_message()
+        amended = self.git(
+            "commit", "--amend", "--no-edit", "--allow-empty", "--ai-attribution="
+        )
+        self.assertEqual(amended.returncode, 0, amended.stdout + amended.stderr)
+        self.assertEqual(self.commit_count(), 1)
+        self.assertEqual(self.last_message(), before)
+        # A HEAD whose message carries a blocked footer is refused on amend,
+        # attribution parameter or not: the reused-message check runs first.
+        # The fixture is built with the real git, so the guarded path is the
+        # only one under test.
+        blocked = self.run_git(
+            REAL_GIT, "commit", "--amend", "--allow-empty",
+            "-m", "Generated with Claude Code",
+        )
+        self.assertEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
+        refused = self.git(
+            "commit", "--amend", "--no-edit",
+            "--ai-attribution", "Co-Authored-By: Test Model <t@example.invalid>",
+        )
+        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+        self.assertIn("message reused from commit HEAD", refused.stderr)
+        self.assertIn("blocked pattern", refused.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
