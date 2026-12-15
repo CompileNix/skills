@@ -3,9 +3,12 @@
 This area holds the **Canonical copy** of the **Agent defaults**: the shared
 instructions (`AGENTS.md`), the AI-note policy (`AI-NOTE-POLICY.md`), and
 this setup guide. Installing the defaults means copying an accepted revision
-into the machine's local paths. Installed copies are stable: they never
-change when this checkout switches branch, so the checkout can carry work in
-progress without altering what the machine runs.
+into the machine's local paths. The `install` command (see "Install with the
+installer") automates that copy together with the policy access path and the
+wrapper deployment; the manual steps below document each part and remain the
+reference for what is installed and why. Installed copies are stable: they
+never change when this checkout switches branch, so the checkout can carry
+work in progress without altering what the machine runs.
 
 The guide is harness-neutral. It names concrete paths and harnesses only as
 examples or documented defaults, and it never treats one machine's
@@ -42,6 +45,54 @@ anything you cannot find; never guess.
   machine".
 - **Existing machine:** global instructions already live somewhere (a real
   file, an older sync layout), so follow "Migrate an existing machine".
+
+## Install with the installer
+
+The installer provisions a machine from an accepted canonical revision in one
+command, run from any checkout of that revision:
+
+```
+python3 agent-defaults/install.py install
+```
+
+`--source` selects the `agent-defaults/` area to install from (default: the
+area next to the script). The installer does three things:
+
+1. **Copies the canonical asset set** (shared instructions, AI-note policy,
+   setup guide, wrapper, reusable hooks) as stable copies into the
+   shared-data installation, documented default
+   `~/.local/share/agent-defaults/`. Installed copies never change when this
+   checkout switches branch, so a checkout can carry work in progress without
+   altering what the machine runs.
+2. **Makes the policy access path usable from the installed copy:**
+   `~/.config/agents/AI-NOTE-POLICY.md` becomes a link into the shared-data
+   installation, so publishing tools keep finding the policy where they
+   expect it. A real file at that path is replaced with the link when it
+   matches the canonical policy, and preserved as
+   `AI-NOTE-POLICY.md.diverged` when it diverges.
+3. **Deploys the attribution wrapper** into the user's executable directory,
+   documented default `~/bin/git`, with mode 755 (`install -m 755`
+   semantics). A divergent existing wrapper is preserved as `git.diverged`
+   before the canonical copy goes in; review the diff against the preserved
+   copy afterwards.
+
+Every destination is overridable, so an installation can be proven in a
+fully isolated sandbox: `--data-dir`, `--config-dir`, and `--bin-dir` (plus
+`--source`). Without the flags, the documented defaults apply, resolved
+through `$XDG_DATA_HOME`, `$XDG_CONFIG_HOME`, and `$HOME`. The installer
+writes nothing else: no user-global Git configuration, no user-global Git
+hooks, no harness files, no machine-local infra content.
+
+The installer records `install-state.json` in the shared-data installation:
+the source path, the source's Git revision and cleanliness (nulls for a
+non-Git source), and a content hash and mode per installed asset. Later
+maintenance tooling reads this record.
+
+Repeated runs converge: destinations that already match are left alone and
+nothing is duplicated. Divergent files are preserved with a `.diverged`
+suffix beside their destination and the run reports the preserved path; if a
+`.diverged` slot already holds different content, the installer stops with an
+error instead of losing either file.
 
 ## Set up a new machine
 
@@ -98,7 +149,10 @@ install -m 644 agent-defaults/AI-NOTE-POLICY.md ~/.config/agents/AI-NOTE-POLICY.
 ```
 
 Keep the policy at this local path: publishing tools and the shared "AI note
-policy" section both point here.
+policy" section both point here. Where the installer has provisioned the
+machine, this path is maintained as a link into the shared-data installation
+instead; the manual copy above stays valid, and the installer replaces it
+with the link once the content matches.
 
 ### 3. Register the skill repositories
 
@@ -144,10 +198,12 @@ window (kdialog, zenity fallback) for an unattributed commit, and fails
 closed when no GUI backend exists. Every other invocation passes straight
 through.
 
-Its canonical copy and install step land in this area with their own
-change. Until then, a machine without the wrapper follows the shared
-section's fallback: place the trailers directly in the commit message
-footer.
+Its canonical copy is `agent-defaults/bin/git`. The installer deploys it to
+the executable directory (see "Install with the installer"); on a machine set
+up without it, install the copy by hand with
+`install -m 755 agent-defaults/bin/git ~/bin/git`. A machine without the
+wrapper follows the shared section's fallback: place the trailers directly in
+the commit message footer.
 
 Once the wrapper is installed, it is a copy with mode 755 in the user's
 executable directory, example default `~/bin/git`, which must come before
@@ -160,8 +216,8 @@ succeeds and carries the trailer, and a blocked marketing footer is refused.
 An existing installed wrapper that differs from the canonical copy: show the
 user the diff before replacing it.
 
-To update the wrapper later, edit the canonical copy in this area and re-run
-the install on each machine.
+To update the wrapper later, edit the canonical copy in this area and
+re-run the installer on each machine.
 
 ## Migrate an existing machine
 
@@ -195,9 +251,10 @@ the wrapper check passes where the wrapper is installed.
 
 | Value | Status | Notes |
 | --- | --- | --- |
-| `~/.config/agents/` | documented default | Holds the installed `AGENTS.md`, `AI-NOTE-POLICY.md`, and the machine-local `INFRA-MAP.md`. |
+| `~/.local/share/agent-defaults/` | documented default | The shared-data installation: stable copies of the accepted assets plus `install-state.json`. Installer `--data-dir`. |
+| `~/.config/agents/` | documented default | Holds the installed `AGENTS.md`, the machine-local `INFRA-MAP.md`, and the `AI-NOTE-POLICY.md` access path (a link into the shared-data installation once the installer runs). Installer `--config-dir`. |
 | `~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md` | examples | Harness-specific paths to link at the single installed file. |
-| `~/bin/git` | example default | Wrapper location; must precede the real git on `PATH`. |
+| `~/bin/git` | example default | Wrapper location; must precede the real git on `PATH`. Installer `--bin-dir`. |
 | `/var/tmp/agents/<agent>` | documented default | Scratch space, per the shared instructions. |
 | `~/code/<git-host>/<repo>` | example only | A checkout-root convention; discover the machine's actual root. |
 
@@ -207,20 +264,19 @@ configuration; ask the user for it.
 
 ## What this area will also ship
 
-The assets below belong to the **Agent defaults** but land in this area with
-their own changes; none of their commands or skills exists yet:
+The commands and skills below belong to the **Agent defaults** but land with
+their own changes; none of them exists yet:
 
-- the attribution wrapper, with its canonical path and install step;
-- an installer that copies accepted revisions into the local paths, with an
-  isolated destination so installation can be proven in a sandbox;
-- reusable commit hooks, installed per repository only: hooks go into the
-  repositories a maintainer selects, chaining any existing executable
-  hooks, and no user-global hook or Git configuration change is ever made;
+- a per-repository hook installation command for the reusable hooks in
+  `hooks/`: hooks go into the repositories a maintainer selects, chaining any
+  existing executable hooks, and no user-global hook or Git configuration
+  change is ever made;
 - the user-invoked maintenance skills `sync-agent-notes` (reconcile shared
   instructions against the **Canonical copy** under a user gate) and
   `update-skills` (keep installed skills current), promoted into the
   productivity bucket.
 
-Retiring the old sources (the previous sync tree and the personal-repo
-copies) is a separate post-merge migration procedure. Nothing in this guide
-removes them.
+The attribution wrapper and the installer already ship: see "Install with the
+installer" and step 5 above. Retiring the old sources (the previous sync tree
+and the personal-repo copies) is a separate post-merge migration procedure.
+Nothing in this guide removes them.
