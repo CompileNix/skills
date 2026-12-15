@@ -188,6 +188,20 @@ def preserve_diverged(path: Path) -> Path:
     return backup
 
 
+def write_hook_file(dest: Path, content: bytes):
+    """Write content to dest as a regular executable file, mode 0755.
+
+    A symlink already at dest is never followed: the link itself is removed
+    (the file it pointed at is untouched) and a regular file takes its
+    place, so a planted symlink cannot redirect hook bytes to a target
+    outside the repository.
+    """
+    if dest.is_symlink():
+        dest.unlink()
+    dest.write_bytes(content)
+    dest.chmod(0o755)
+
+
 def sync_asset(source: Path, data: Path, rel: str):
     """Copy one canonical asset into the data dir as a stable copy.
 
@@ -720,16 +734,20 @@ def install_repo_hook(name, *, hooks_dir, original_dir, originals_dir,
     content = wrapper_content(name, case, chain_expr).encode("utf-8")
     hooks_dir.mkdir(parents=True, exist_ok=True)
     current = target.read_bytes() if target.is_file() else None
-    if target.is_symlink():
-        target.unlink()
     if current is None:
+        write_hook_file(target, content)
         outcome = "installed"
-        target.write_bytes(content)
-        target.chmod(0o755)
     elif current != content:
-        target.write_bytes(content)
-        target.chmod(0o755)
+        write_hook_file(target, content)
         outcome = "refreshed"
+    elif target.is_symlink():
+        # Identical content behind a symlink: the outcome is decided before
+        # anything is unlinked, and the symlink becomes the regular
+        # generated file, so the slot stays present and executable after a
+        # reinstall (an empty slot would silently stop the hook). What the
+        # link pointed at is never written.
+        write_hook_file(target, content)
+        outcome = "unchanged"
     else:
         outcome = "unchanged"
 
@@ -788,9 +806,8 @@ def sync_mirrors(original_dir: Path, hooks_dir: Path, notes: list) -> dict:
             "@@SOURCE@@", str(src)
         ).encode("utf-8")
         dest = hooks_dir / name
-        if not dest.is_file() or dest.read_bytes() != content:
-            dest.write_bytes(content)
-            dest.chmod(0o755)
+        if dest.is_symlink() or not dest.is_file() or dest.read_bytes() != content:
+            write_hook_file(dest, content)
         records[name] = {
             "mirror": {
                 "source": str(src),
@@ -903,9 +920,10 @@ def cmd_install_hooks(args):
             src = (data / "hooks" / name).read_bytes()
             dest = shared_dir / name
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.is_file() or dest.read_bytes() != src:
-                dest.write_bytes(src)
-            dest.chmod(0o755)
+            if dest.is_symlink() or not dest.is_file() or dest.read_bytes() != src:
+                write_hook_file(dest, src)
+            else:
+                dest.chmod(0o755)
         recs = {}
         for name in REUSABLE_HOOKS:
             outcome, notes, rec = install_repo_hook(
@@ -1230,9 +1248,11 @@ def plan_personal_retirement(personal: Path, apply: bool):
 
     Only the named duplicate skill directories are removed, and only when
     they are tracked and clean, so the removal is reviewable in Git and no
-    user change is lost. The migration removes working-tree files only: the
-    retirement is committed in the personal repo by its maintainer, never by
-    the migration, and nothing is pushed.
+    user change is lost. A symlinked skill directory is refused before any
+    migration write: the migration never deletes what a link points to
+    outside the personal repo. The migration removes working-tree files
+    only: the retirement is committed in the personal repo by its
+    maintainer, never by the migration, and nothing is pushed.
     """
     lines = []
     actions = []
@@ -1251,6 +1271,16 @@ def plan_personal_retirement(personal: Path, apply: bool):
         if not (skill_dir.exists() or skill_dir.is_symlink()):
             lines.append(f"  {name}: already retired")
             continue
+        if skill_dir.is_symlink():
+            # Refuse at plan time, before any migration write: following a
+            # symlinked skill directory would delete data outside the
+            # personal repo, which the migration never does.
+            return lines, actions, (
+                f"{skill_dir} is a symlink; the migration never removes "
+                "symlinked skill directories, because that would delete "
+                "data outside the personal repo; resolve it to a real "
+                "directory first"
+            )
         status = _git(personal, "status", "--porcelain", "--", name)
         if status.returncode != 0:
             return lines, actions, (
@@ -1274,7 +1304,7 @@ def plan_personal_retirement(personal: Path, apply: bool):
             "(review and commit the removal in the personal repo; the "
             "migration never commits)"
         )
-        actions.append({"kind": "remove-skill", "path": skill_dir.resolve()})
+        actions.append({"kind": "remove-skill", "path": skill_dir})
         removed_any = True
     status = _git(personal, "status", "--porcelain")
     unrelated = [
@@ -1395,6 +1425,16 @@ def execute_retire_legacy(action) -> int:
 
 def execute_remove_skill(action) -> int:
     path = action["path"]
+    if path.is_symlink():
+        # Defense in depth: the plan refuses symlinked skill directories,
+        # and this check covers a link planted between planning and
+        # execution. rmtree never runs on a link or its resolved target.
+        print(
+            f"agent-defaults: refusing to remove {path}: it is a symlink; "
+            "resolve it to a real directory first",
+            file=sys.stderr,
+        )
+        return 1
     try:
         shutil.rmtree(path)
     except OSError as err:

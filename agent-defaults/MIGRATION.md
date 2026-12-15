@@ -118,6 +118,9 @@ nothing:
 - a `.retired` preservation slot already holds different content;
 - a duplicate skill carries local changes or is untracked: commit, stash,
   or remove it first;
+- a duplicate skill is a symlink: resolve it to a real directory first;
+  the migration never deletes what a link points outside the personal
+  repo;
 - the legacy tree, the personal repo, and the canonical checkout overlap.
 
 Fix what the message names, then run the plan again.

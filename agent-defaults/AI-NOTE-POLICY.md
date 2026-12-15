@@ -46,8 +46,11 @@ Verbatim, 1:1, no variants and no extra headers:
   new-task skills (publishing CLIs, docs, glossaries, tests); the repo's root
   AGENTS.md links this file.
 - Global agent instructions: the shared section "AI note policy" in
-  ~/.config/agents/AGENTS.md and its Nextcloud canonical copy, registered in
-  the sync-agent-notes skill.
+  ~/.config/agents/AGENTS.md, installed from the Git-managed Canonical
+  copy `agent-defaults/AI-NOTE-POLICY.md` in the skills repo; the former
+  Nextcloud canonical copy retires with the migration, leaving a
+  retirement pointer at its old location. The sync-agent-notes skill
+  reconciles the local file against the Canonical copy.
 - The engineering repo's `pr` and `babysit-pr` skills: forge text carries
   the note (updating their wording to the current standard is the pending
   separate change); their git commits follow the shared "AI attribution"

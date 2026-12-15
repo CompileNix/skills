@@ -222,6 +222,36 @@ class HooksInstallTest(unittest.TestCase):
         self.assertEqual(self.gitconfig.read_bytes(), b"")
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_planted_symlink_at_the_shared_copy_is_not_followed(self):
+        # A symlink planted in the private shared directory must not
+        # redirect the canonical hook bytes to its target: the link becomes
+        # a regular file and the file it pointed at keeps its data.
+        repo = self.make_repo()
+        shared = repo / ".git" / "agent-defaults" / "shared"
+        shared.mkdir(parents=True)
+        victims = {}
+        for name in ("pre-commit", "commit-msg"):
+            victim = self.base / f"victim-{name}.txt"
+            victim.write_text(
+                f"unrelated target data for {name}\n", encoding="utf-8"
+            )
+            (shared / name).symlink_to(victim)
+            victims[name] = victim
+        result = self.run_install_hooks(repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name, victim in victims.items():
+            self.assertEqual(
+                victim.read_text(encoding="utf-8"),
+                f"unrelated target data for {name}\n",
+                f"the planted link must not write through to {victim}",
+            )
+            dest = shared / name
+            self.assertFalse(dest.is_symlink(), f"shared/{name} is a regular file")
+            self.assertEqual(
+                dest.read_text(encoding="utf-8"), self.fixtures[f"hooks/{name}"]
+            )
+            self.assertTrue(os.access(dest, os.X_OK))
+
     @unittest.skipIf(REAL_GIT is None, "no real git binary found")
     def test_commit_runs_installed_hooks_once_each_and_gates_the_message(self):
         repo = self.make_repo()
@@ -616,6 +646,41 @@ class HooksInstallTest(unittest.TestCase):
         self.assertEqual(log.count("symlinked-hook"), 1)
         self.assertEqual(log.count("dispatcher"), 1)
 
+    def test_unchanged_symlinked_hook_slot_stays_present_and_executable(self):
+        # A reinstall must not empty the slot: when the slot is a symlink
+        # whose content is byte-identical to the generated wrapper, the
+        # hook stays present and executable (an empty slot silently stops
+        # the hook), the symlink target is never written, and repeated
+        # runs converge.
+        repo = self.make_repo()
+        first = self.run_install_hooks(repo)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        wrapper = repo / ".git" / "hooks" / "pre-commit"
+        wrapper_bytes = wrapper.read_bytes()
+        identical_target = self.base / "identical-wrapper.sh"
+        identical_target.write_bytes(wrapper_bytes)
+        wrapper.unlink()
+        wrapper.symlink_to(identical_target)
+        second = self.run_install_hooks(repo)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertTrue(wrapper.exists(), "the hook slot must stay present")
+        self.assertTrue(
+            os.access(wrapper, os.X_OK), "the hook slot must stay executable"
+        )
+        self.assertEqual(wrapper.read_bytes(), wrapper_bytes)
+        self.assertTrue(
+            identical_target.is_file(), "the symlink target must be untouched"
+        )
+        third = self.run_install_hooks(repo)
+        self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
+        self.assertTrue(wrapper.exists(), "a converged reinstall keeps the slot")
+        if REAL_GIT is None:
+            self.skipTest("no real git binary found for the commit")
+        ok = self.git_commit(repo, "feat: after symlink reinstall")
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertIn("dispatcher", self.hook_log(),
+                      "the restored hook must run through Git")
+
     # --- slice 3: custom core.hooksPath repositories -----------------------
 
     def custom_repo(self, name="custom-repo", hooks_path=None):
@@ -737,6 +802,38 @@ class HooksInstallTest(unittest.TestCase):
         self.assertTrue(any("refs/heads/main" in line
                             for line in self.hook_log()),
                         "the mirrored hook must receive the ref list on stdin")
+
+    def test_planted_symlink_at_the_mirror_slot_is_not_followed(self):
+        # A symlink planted at the mirror slot of the private dispatcher
+        # directory must not redirect the mirror bytes to its target: the
+        # link becomes a regular file and the file it pointed at keeps its
+        # data.
+        repo, custom = self.custom_repo("planted-mirror")
+        self.write_custom_hook(
+            custom, "pre-push",
+            f"#!/bin/sh\nprintf 'pre-push\\n' >> {self.log_path}\n",
+        )
+        mirror_slot = repo / ".git" / "agent-defaults" / "hooks" / "pre-push"
+        mirror_slot.parent.mkdir(parents=True)
+        victim = self.base / "victim-mirror.txt"
+        victim.write_text("unrelated mirror target data\n", encoding="utf-8")
+        mirror_slot.symlink_to(victim)
+        result = self.run_install_hooks(repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(
+            victim.read_text(encoding="utf-8"),
+            "unrelated mirror target data\n",
+            "the planted link must not write through to the victim",
+        )
+        self.assertFalse(mirror_slot.is_symlink(),
+                         "the mirror slot is a regular file")
+        head = mirror_slot.read_text(encoding="utf-8").splitlines()[:2]
+        self.assertIn(
+            "# agent-defaults hook mirror: pre-push -- generated by "
+            "install-hooks; do not edit.",
+            head,
+        )
+        self.assertTrue(os.access(mirror_slot, os.X_OK))
 
     @unittest.skipIf(REAL_GIT is None, "no real git binary found")
     def test_relative_custom_hookspath_is_resolved_and_works(self):

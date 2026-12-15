@@ -187,7 +187,8 @@ while (( i < n )); do
             fi
             (( i += 2 ))
             ;;
-        -c|--git-dir|--work-tree|--namespace|--config-env|--super-prefix)
+        -c|--git-dir|--work-tree|--namespace|--config-env|--super-prefix|\
+            --attr-source)
             # These options take a value. In the space-separated form the
             # value is the next argument, so consume it too; otherwise the
             # scanner mistakes the value for the subcommand and a commit

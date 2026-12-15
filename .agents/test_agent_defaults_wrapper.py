@@ -411,6 +411,36 @@ class WrapperScenarioTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertNotIn("git-wrapper", result.stderr)
 
+    def test_attr_source_space_value_cannot_hide_the_commit(self):
+        # --attr-source takes a space-separated value too (git 2.56.1
+        # documents --attr-source=<tree-ish>), so it must not hide the
+        # subcommand from the guard. The fixture commit makes HEAD a valid
+        # attr-source value: without the value consumption the invocation
+        # passes to the real git unguarded and the blocked commit really
+        # lands.
+        base = self.plumbing_commit("feat: base\n", files={"f.txt": "a\n"})
+        self.run_git(REAL_GIT, "update-ref", "refs/heads/main", base)
+        result = self.git(
+            "--attr-source", "HEAD",
+            "commit", "--allow-empty", "-m", "test", "-m",
+            "Generated with Claude Code",
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("blocked pattern", result.stderr)
+        self.assertEqual(self.commit_count(), 1)
+        # Headless without the attribution parameter: the guard's refusal,
+        # not a pass-through the real git would carry out.
+        result = self.git(
+            "--attr-source", "HEAD",
+            "commit", "--allow-empty", "-m", "attr-source-headless",
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(
+            "refusing to create this commit without AI attribution",
+            result.stderr,
+        )
+        self.assertEqual(self.commit_count(), 1)
+
     def plumbing_commit(self, message, parent=None, files=None):
         """Create one commit with plumbing, bypassing the wrapper. Plumbing
         runs no hooks, so fixture history is deterministic and the wrapper

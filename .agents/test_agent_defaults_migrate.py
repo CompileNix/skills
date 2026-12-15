@@ -422,6 +422,58 @@ class MigrateTest(unittest.TestCase):
             "local edit\n",
         )
 
+    def test_symlinked_duplicate_skill_is_refused_and_never_deleted(self):
+        # A duplicate skill committed as a symlink must refuse the
+        # migration before any write happens: following the link would
+        # delete data outside the personal repo. The symlink, its target,
+        # and every destination stay untouched in both modes.
+        outside = self.base / "outside-skill-target"
+        (outside / "nested").mkdir(parents=True)
+        (outside / "nested" / "sentinel.txt").write_text(
+            "data outside the personal repo\n", encoding="utf-8"
+        )
+        personal = self.base / "personal-symlink"
+        personal.mkdir()
+        init = self.git_in(personal, "init", "-q", "-b", "main", ".")
+        self.assertEqual(init.returncode, 0, init.stderr)
+        (personal / "sync-agent-notes").symlink_to(outside)
+        (personal / "update-skills").mkdir()
+        (personal / "update-skills" / "SKILL.md").write_text(
+            "# duplicate update skill\n", encoding="utf-8"
+        )
+        self.git_in(personal, "add", "-A")
+        tree = self.git_in(personal, "write-tree").stdout.strip()
+        commit = self.git_in(
+            personal, "commit-tree", tree, input="feat: fixture\n"
+        ).stdout.strip()
+        self.git_in(personal, "update-ref", "refs/heads/main", commit)
+        self.git_in(personal, "symbolic-ref", "HEAD", "refs/heads/main")
+        outside_before = self.hash_tree(outside)
+        head_before = self.git_in(personal, "rev-parse", "HEAD").stdout.strip()
+        flags = ["--source", str(self.source), "--personal-repo", str(personal)]
+        # Dry run: refuse and write nothing.
+        dry = self.run_migrate(flags=flags)
+        self.assertNotEqual(dry.returncode, 0)
+        self.assertIn("symlink", dry.stdout + dry.stderr)
+        self.assertIn("sync-agent-notes", dry.stdout + dry.stderr)
+        # Apply: refuse before any write; the target data survives.
+        result = self.run_migrate("--apply", flags=flags)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("symlink", result.stdout + result.stderr)
+        self.assertEqual(self.hash_tree(outside), outside_before,
+                         "the symlink target must not be touched")
+        self.assertTrue((personal / "sync-agent-notes").is_symlink(),
+                        "the symlink itself must stay in place")
+        self.assertEqual(
+            self.git_in(personal, "rev-parse", "HEAD").stdout.strip(),
+            head_before,
+            "a refused migration changes nothing in the personal repo",
+        )
+        self.assertFalse(self.data.exists(), "a refused migration writes nothing")
+        # The untouched fixture personal repo keeps its real directories.
+        for skill in DUPLICATE_SKILLS:
+            self.assertTrue((self.personal / skill).is_dir(), skill)
+
     def test_without_retirement_flags_it_installs_only(self):
         # With no legacy, personal, or config flags the migration installs the
         # accepted revision and skips every retirement section.
