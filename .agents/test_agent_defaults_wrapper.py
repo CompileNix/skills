@@ -272,6 +272,34 @@ class WrapperScenarioTest(unittest.TestCase):
         self.assertTrue(message.startswith("stdin body"), message)
         self.assertIn("Co-Authored-By: Stdin Model <s@example.invalid>", message)
 
+    def test_short_form_stdin_message_with_attribution_commits(self):
+        # The short-form stdin message: -F - buffers stdin and the blocked
+        # check runs on the buffered text; the buffered message then replaces
+        # the standalone "-" argument for the real git, instead of leaving a
+        # dangling "-" that git rejects as a pathspec.
+        result = self.git(
+            "commit", "--allow-empty", "-F", "-",
+            "--ai-attribution", "Co-Authored-By: Stdin Short Model <ss@example.invalid>",
+            input="stdin short form\n",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.last_message()
+        self.assertTrue(message.startswith("stdin short form"), message)
+        self.assertIn(
+            "Co-Authored-By: Stdin Short Model <ss@example.invalid>", message
+        )
+
+    def test_blocked_footer_in_short_form_stdin_is_refused(self):
+        # The blocked check also runs on the short-form stdin message, and
+        # no commit is created.
+        result = self.git(
+            "commit", "--allow-empty", "-F", "-",
+            input="test\n\nGenerated with Claude Code\n",
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("message read from stdin", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
     # --- passthrough ------------------------------------------------------
 
     def test_non_commit_subcommands_pass_through(self):
@@ -310,6 +338,78 @@ class WrapperScenarioTest(unittest.TestCase):
         self.assertTrue(subject.startswith("Merge branch"), subject)
         parents = self.git("log", "-1", "--format=%p").stdout.split()
         self.assertEqual(len(parents), 2, parents)
+
+    # --- global options before the subcommand ------------------------------
+
+    def test_space_separated_global_options_still_guard_headless(self):
+        # Git's global options whose value is a separate argument must not
+        # hide the subcommand from the guard: without the attribution
+        # parameter the commit is refused exactly as with plain arguments.
+        # --super-prefix is unknown to the git under test (2.56 reports
+        # "unknown option"), so the observable there is the wrapper's own
+        # refusal, which runs before any real git invocation.
+        git_dir = str(self.repo / ".git")
+        for global_opts in (
+            ("-c", "user.name=Wrapper Test"),
+            ("--git-dir", git_dir),
+            ("--work-tree", str(self.repo)),
+            ("--namespace", "guard-test"),
+            ("--config-env", "user.name=WRAPPER_TEST_NAME"),
+            ("--super-prefix", "guard-prefix/"),
+        ):
+            with self.subTest(global_opts=global_opts):
+                env = {**self.env, "WRAPPER_TEST_NAME": "Wrapper Test"}
+                result = self.git(
+                    *global_opts,
+                    "commit", "--allow-empty", "-m", "global-option",
+                    env=env,
+                )
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(
+                    "refusing to create this commit without AI attribution",
+                    result.stderr,
+                )
+                self.assertEqual(self.commit_count(), 0)
+
+    def test_space_separated_global_option_with_attribution_commits(self):
+        # With the attribution parameter the guarded commit proceeds and
+        # carries the trailer; the real git never sees --ai-attribution.
+        result = self.git(
+            "-c", "user.name=Wrapper Test",
+            "commit", "--allow-empty", "-m", "global-option-attributed",
+            "--ai-attribution", "Co-Authored-By: Test Model <t@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 1)
+        self.assertIn(
+            "Co-Authored-By: Test Model <t@example.invalid>",
+            self.last_message(),
+        )
+        # The equals form of --git-dir (a single token) keeps working.
+        result = self.git(
+            f"--git-dir={self.repo / '.git'}",
+            "commit", "--allow-empty", "-m", "git-dir-equals",
+            "--ai-attribution", "Co-Authored-By: Eq Model <eq@example.invalid>",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 2)
+        self.assertIn(
+            "Co-Authored-By: Eq Model <eq@example.invalid>",
+            self.last_message(),
+        )
+
+    def test_space_separated_global_option_non_commit_passes_through(self):
+        # Read commands keep passing through unchanged when a global option
+        # with a space-separated value precedes them: no wrapper
+        # interference in stdout, stderr, or exit code.
+        for global_opts in (
+            ("-c", "user.name=Wrapper Test"),
+            ("--namespace", "ns-test"),
+        ):
+            with self.subTest(global_opts=global_opts):
+                result = self.git(*global_opts, "status")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("git-wrapper", result.stderr)
 
     def plumbing_commit(self, message, parent=None, files=None):
         """Create one commit with plumbing, bypassing the wrapper. Plumbing

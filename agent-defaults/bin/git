@@ -188,8 +188,12 @@ while (( i < n )); do
             (( i += 2 ))
             ;;
         -c|--git-dir|--work-tree|--namespace|--config-env|--super-prefix)
-            global_args+=("$a")
-            (( i += 1 ))
+            # These options take a value. In the space-separated form the
+            # value is the next argument, so consume it too; otherwise the
+            # scanner mistakes the value for the subcommand and a commit
+            # passes through unguarded.
+            global_args+=("$a" "${args[i+1]:-}")
+            (( i += 2 ))
             ;;
         -*)
             global_args+=("$a")
@@ -398,7 +402,22 @@ while (( j < m )); do
                     fi
                     case "$ch" in
                         m) has_message_arg=1 ;;
-                        F) has_message_arg=1; check_message_file "$value" "$ci" ;;
+                        F)
+                            has_message_arg=1
+                            # check_message_file replaces the placeholder
+                            # where the buffered message goes: the token
+                            # itself for the attached form (-F-), the next
+                            # argument for the space-separated form (-F -),
+                            # whose standalone "-" must not survive as a
+                            # pathspec. The next argument only exists in the
+                            # subcommand region, so a value taken from an
+                            # alias word stays unrewritten.
+                            if (( consumed_next && ci >= 0 )); then
+                                check_message_file "$value" "$(( ci + 1 ))"
+                            else
+                                check_message_file "$value" "$ci"
+                            fi
+                            ;;
                         C|c)
                             has_message_arg=1
                             check_reused_commit "$value" ;;
