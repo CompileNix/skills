@@ -10,8 +10,9 @@ invocation gets an isolated environment: a fresh HOME and XDG directories, an
 isolated Git global config with test-only identities, GIT_CONFIG_SYSTEM and
 GIT_CONFIG_NOSYSTEM, and no DISPLAY or WAYLAND_DISPLAY. No machine
 configuration is read or written, and the GUI gate is never exercised
-interactively; headless behavior is fail-closed by construction. Any GUI
-interaction stays unproven here, because it is unobserved.
+interactively; headless behavior is fail-closed by construction. GUI
+interaction stays unproven in this file, because it is unobserved here: the
+isolated GUI-adapter coverage lives in test_agent_defaults_wrapper_gui.py.
 """
 
 import os
@@ -126,14 +127,24 @@ class WrapperScenarioTest(unittest.TestCase):
     def test_headless_commit_without_parameter_is_refused(self):
         # SETUP.md "Done when", first command; its -c commit.gpgsign=false is
         # covered by the isolated global config instead, so the guard path is
-        # reached through plain arguments.
+        # reached through plain arguments. The refusal carries the same
+        # source, cause, and action the GUI prompt explains: the installed
+        # Git wrapper refuses because the agent's commit lacks the required
+        # --ai-attribution parameter, and points at the 'AI attribution'
+        # section of the agent's instructions (stories 6-10).
         result = self.git("commit", "--allow-empty", "-m", "test")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(
             "refusing to create this commit without AI attribution",
             result.stderr,
         )
+        self.assertIn(
+            "Source: this refusal comes from the installed Git wrapper",
+            result.stderr,
+        )
+        self.assertIn("missing the required", result.stderr)
         self.assertIn("No GUI backend", result.stderr)
+        self.assertIn("the 'AI attribution' section", result.stderr)
         self.assertIn("--ai-attribution", result.stderr)
         self.assertEqual(self.commit_count(), 0)
 

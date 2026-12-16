@@ -113,18 +113,24 @@ check_text() {
 }
 
 # ---------------------------------------------------------------------------
-# AI attribution: the GUI gate and its messages. The messages name the AI
-# attribution policy without a location: a compliant agent already holds it
-# in context.
+# AI attribution: the GUI gate and its messages. The messages are
+# self-explanatory for a first-time user: they name the installed Git
+# wrapper as the source, the missing --ai-attribution parameter on the
+# agent's commit as the cause, and the 'AI attribution' section of the
+# agent's instructions as the guidance, then describe what Approve and
+# Decline do. No message names a harness or the command that ran.
 # ---------------------------------------------------------------------------
 
-GATE_MSG="No AI attribution parameter was given for this commit.
+GATE_MSG="This window comes from the installed Git wrapper, not from Git
+itself.
 
-Per the AI attribution policy, agent commits carry model attribution passed
-with --ai-attribution.
+The agent's commit is missing the required AI attribution: the agent ran
+the commit without the --ai-attribution parameter. The 'AI attribution'
+section of the agent's instructions (AGENTS.md) defines the required
+attribution trailers.
 
-Approve to commit without attribution.
-Decline to abort and provide the attribution."
+Approve creates this commit without attribution.
+Decline aborts the commit so the agent can supply the attribution and retry."
 
 gui_available() {
     [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]] || return 1
@@ -461,10 +467,15 @@ else
     if ! gui_available; then
         {
             echo "git-wrapper: refusing to create this commit without AI attribution."
-            echo "  No GUI backend is available to ask the user (need DISPLAY or"
-            echo "  WAYLAND_DISPLAY plus kdialog or zenity)."
-            echo "  Per the AI attribution policy, pass the trailers with --ai-attribution"
-            echo "  (or --ai-attribution-file), or use the real git directly"
+            echo "  Source: this refusal comes from the installed Git wrapper, not"
+            echo "  from Git itself."
+            echo "  Cause: the agent's commit is missing the required"
+            echo "  --ai-attribution parameter. No GUI backend is available to ask"
+            echo "  the user (need DISPLAY or WAYLAND_DISPLAY plus kdialog or"
+            echo "  zenity)."
+            echo "  Action: per the 'AI attribution' section of the agent's"
+            echo "  instructions, pass the trailers with --ai-attribution (or"
+            echo "  --ai-attribution-file), or use the real git directly"
             echo "  ($REAL_GIT) when no attribution applies."
         } >&2
         exit 1
@@ -472,7 +483,10 @@ else
     if ! attribution_gate; then
         {
             echo "git-wrapper: commit declined at the AI attribution gate."
-            echo "  Per the AI attribution policy, provide the attribution trailers with"
+            echo "  The installed Git wrapper aborted the commit because the user"
+            echo "  declined at the AI attribution window."
+            echo "  Action: per the 'AI attribution' section of the agent's"
+            echo "  instructions, provide the attribution trailers with"
             echo "  --ai-attribution (or --ai-attribution-file) and retry."
             echo "  An empty value (--ai-attribution=) records an explicit no-attribution"
             echo "  decision without a prompt."

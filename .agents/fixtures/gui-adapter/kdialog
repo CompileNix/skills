@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Isolated test double for kdialog, used by the GUI-adapter tests of the
+# agent-defaults git wrapper (.agents/test_agent_defaults_wrapper_gui.py).
+#
+# It emulates only the documented kdialog contract the wrapper relies on:
+#
+#   kdialog --title <title> --yesno <text>
+#
+# shows a Yes/No window titled <title> with <text> as its message, and
+# exits 0 when the user answers Yes and 1 when the user answers No. Basis:
+# KDE's "Shell scripting with KDE dialogs" guide (develop.kde.org) and
+# kdialog(1), which document this form, the 0-for-Yes and 1-for-No exit
+# statuses, and exit 254 when a required argument is missing. Closing the
+# window without answering is not part of the emulated contract and stays
+# unproven; the wrapper treats any non-zero as a decline either way.
+#
+# No desktop session is touched: the simulated answer comes from
+# GUI_ADAPTER_CHOICE (yes or no), and the title and message the wrapper
+# rendered are recorded in GUI_ADAPTER_CAPTURE_DIR for exact-text
+# assertions. An invocation outside the documented form, or a missing
+# simulated answer, exits 254 (the documented bad-argument status) with a
+# "gui-adapter:" message: the double must not paper over wrapper drift.
+
+set -uo pipefail
+
+capture=${GUI_ADAPTER_CAPTURE_DIR:-}
+choice=${GUI_ADAPTER_CHOICE:-}
+
+if [[ -z "$capture" ]]; then
+    echo "gui-adapter: kdialog double needs GUI_ADAPTER_CAPTURE_DIR" >&2
+    exit 254
+fi
+if [[ "$choice" != yes && "$choice" != no ]]; then
+    echo "gui-adapter: kdialog double needs GUI_ADAPTER_CHOICE=yes or no" >&2
+    exit 254
+fi
+
+title=""
+message=""
+have_yesno=0
+
+while (( $# > 0 )); do
+    case "$1" in
+        --title)
+            if (( $# < 2 )); then
+                echo "gui-adapter: kdialog double: --title needs a value" >&2
+                exit 254
+            fi
+            title=$2
+            shift 2
+            ;;
+        --yesno)
+            if (( $# < 2 )); then
+                echo "gui-adapter: kdialog double: --yesno needs a value" >&2
+                exit 254
+            fi
+            have_yesno=1
+            message=$2
+            shift 2
+            ;;
+        *)
+            echo "gui-adapter: kdialog double: unsupported argument: $1" >&2
+            exit 254
+            ;;
+    esac
+done
+
+if (( ! have_yesno )); then
+    echo "gui-adapter: kdialog double: invocation without --yesno" >&2
+    exit 254
+fi
+
+mkdir -p -- "$capture"
+printf '%s' "$title" > "$capture/kdialog.title"
+printf '%s' "$message" > "$capture/kdialog.message"
+
+if [[ "$choice" == yes ]]; then
+    exit 0
+fi
+exit 1
