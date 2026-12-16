@@ -27,14 +27,14 @@ Reach for it when you want to learn from more than one session: a week of work, 
 
 The compiled summary leads with **recurrence**: candidates that recurred across sessions, merged into one entry each with its category, the sessions it recurred in, the evidence, and the proposed fix, ordered by severity, then by how often it recurred, then by the number of distinct impact labels it carries. That is what a single retro cannot see: it reads one session, so it cannot tell you that a rule now fires too often or that the same mistake came back next week. What appeared in only one session follows; candidates whose proposed change already exists in current steering files are reported under Already fixed, with the fix's evidence, not as proposals. Then come the sessions that ran but found nothing to report, and last the sessions that were unavailable or skipped, each with its reason.
 
-Every per-session candidate carries the same three severity tags, `high`, `medium`, or `low`, so candidates from different sessions can be compared and ranked; every candidate carries one or more impact labels: wasted tool calls, guessing, user correction, or none. The sweep skips any **Retro session**, a session where a retro already ran, so a sweep never feeds on earlier retros. Its files land in one scratch run directory: `summary.md`, `index.md`, and one report per session, every report linked from the summary.
+Every per-session candidate carries the same three severity tags, `high`, `medium`, or `low`, so candidates from different sessions can be compared and ranked; every candidate carries one or more impact labels: wasted tool calls, guessing, user correction, or none. The sweep skips any **Retro session**, a session where a retro already ran or where any sweep subagent already ran, so a sweep never feeds on earlier retros. Its files land in one scratch run directory: `summary.md`, `index.md`, and one report per session, every report linked from the summary.
 
 ## It's working if
 
 - The summary's first section lists patterns that recurred across sessions, each naming the sessions it recurred in.
 - Candidates from different sessions carry the same `high`, `medium`, `low` tags, so you can rank them together.
 - A candidate fixed during the window shows up under Already fixed with the fix's evidence, not among the proposals.
-- Sessions where a retro already ran appear as skipped with their reason, never analysed.
+- Sessions where a retro already ran or where any sweep subagent already ran appear as skipped with their reason, never analysed.
 - The sweep leaves its files in one scratch run directory; only an approved Repo map commit may touch the repo.
 - Every per-session report is reachable by a link in the summary.
 
