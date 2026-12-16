@@ -28,7 +28,7 @@ Skills for daily code work.
 - **[to-issue](./skills/engineering/to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**: Plan a huge chunk of work, more than one agent session can hold, as a shared map of decision issues on the issue tracker, and resolve them one at a time until the way to the destination is clear.
 - **[retro](./skills/engineering/retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
-- **[retro-many](./skills/engineering/retro-many/SKILL.md)**: Run a retrospective over several sessions at once: one retro subagent per session, no more than a confirmed batch size in flight, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none.
+- **[retro-many](./skills/engineering/retro-many/SKILL.md)**: Run a retrospective over several sessions at once: an explore subagent resolves and filters the sessions, one retro subagent per session runs within a confirmed batch size, and a compile subagent merges their reports into one summary with the recurring patterns first, already-fixed candidates separated, and impact labels throughout. Proposes environment changes; applies none.
 - **[chief-of-staff](./skills/engineering/chief-of-staff/SKILL.md)**: Pursue a long-running goal by delegating the work to fresh subagents and remembering what it taught you in a dated, commit-cited wiki per goal, offering environment fixes when a task hits friction.
 
 **Model-invoked**
