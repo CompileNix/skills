@@ -18,7 +18,7 @@ With nothing named, ask for a selection and give examples ("the last 10 sessions
 
 Resolve the selection by dispatching one subagent on the `explore` Role's resolved model and route, with a fresh context window: it resolves every name to a concrete session, drops every **Retro session** per the definition below, and returns the two lists, each entry carrying at least its harness, date, size, title, and an identifier or log path. The coordinator never resolves or drops sessions itself.
 
-A **Retro session** is one where `/retro` or `/retro-many` was typed, where the Skill tool was called with either, or where a retro-many worker ran (its brief handed it retro's `SKILL.md` as a procedure for a sweep). Skip the whole session, including any real work before the retro invocation: a sweep must not analyse earlier retros and feed on its own output.
+A **Retro session** is one where `/retro` or `/retro-many` was typed, where the Skill tool was called with either, or where any subagent of a retro-many sweep ran: a worker (its brief handed it retro's `SKILL.md` as a procedure for a sweep), the sweep's resolver, the sweep's compile subagent, or any helper any of them spawned. Skip the whole session, including any real work before the retro invocation: a sweep must not analyse earlier retros and feed on its own output.
 
 Check every resolved session and list every skipped one with its reason before anything runs, so the user can see the filter worked.
 

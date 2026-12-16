@@ -94,7 +94,7 @@ A base **Role** that neither the **Repo map** nor the **Personal map** names, so
 _Avoid_: missing role, default role
 
 **Retro session**:
-A session in which retro or retro-many ran, or that a retro-many worker ran in; retro-many skips it.
+A session in which retro or retro-many ran, or that any retro-many sweep subagent ran in; retro-many skips it.
 _Avoid_: retro run
 
 **Batch size**:
