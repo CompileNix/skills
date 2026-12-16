@@ -125,8 +125,9 @@ A global instruction section belonging to the **Canonical copy**, common to ever
 **Machine-specific section**:
 A global instruction section belonging only to one machine, preserved when **Shared sections** are synchronized.
 
-**Retirement pointer**:
-A placeholder left at a retired location naming the **Canonical copy** that replaced it; the migration preserves the old content beside it and never merges from the pointer.
+**Publication gate**:
+The explicit user approval covering the exact revisions and destinations being published. Approval is scoped to the disclosed revisions and given per destination; missing approval never becomes permission.
+_Avoid_: automatic sync permission
 
 ## Relationships
 
