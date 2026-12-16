@@ -101,6 +101,18 @@ _Avoid_: retro run
 The number of workers a multi-session sweep keeps in flight at once.
 _Avoid_: wave
 
+**Compile**:
+The merge of a multi-session sweep's per-session reports into its one summary.
+_Avoid_: synthesis, report merge
+
+**Impact label**:
+A classification of a retro candidate by the harm it caused: wasted tool calls, guessing, or user correction.
+_Avoid_: impact tag, pain point
+
+**Already fixed**:
+A retro candidate whose proposed change already exists in current steering files; a **Compile** reports it apart from the proposals.
+_Avoid_: resolved candidate, stale finding
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**

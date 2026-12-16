@@ -15,7 +15,7 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `merge` | Resolving a conflicting merge onto the integration branch. |
 | `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
-| `retro` | The per-session retro subagents of `retro-many` and of `chief-of-staff`'s Retro procedure. |
+| `retro` | The per-session retro workers of `retro-many` and its compile, plus the retro subagents of `chief-of-staff`'s Retro procedure. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
 | `review.<axis>.<worker>` | One **Axis worker**: a worker file in a discovered axis's `workers` folder (`review.security.judge`). |
 
