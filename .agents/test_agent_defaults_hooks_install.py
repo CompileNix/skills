@@ -252,6 +252,91 @@ class HooksInstallTest(unittest.TestCase):
             )
             self.assertTrue(os.access(dest, os.X_OK))
 
+    def test_planted_broken_symlink_at_hook_state_is_not_followed(self):
+        # A broken symlink planted at the private hook-state.json must not
+        # redirect the generated state outside the repository's private
+        # directory: the link is removed and the state lands as a regular
+        # file; the link's target is never created or written. A converging
+        # re-run keeps that shape.
+        repo = self.make_repo("planted-hook-state")
+        private = repo / ".git" / "agent-defaults"
+        private.mkdir(parents=True)
+        state_path = private / "hook-state.json"
+        target = self.base / "escaped-hook-state.json"
+        state_path.symlink_to(target)
+        self.assertFalse(state_path.exists(), "the planted link is dangling")
+        result = self.run_install_hooks(repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(
+            target.exists(),
+            "the installer must not write through the planted broken link",
+        )
+        self.assertFalse(state_path.is_symlink(),
+                         "hook-state.json is a regular file")
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["schema"], 1)
+        self.assertEqual(set(state["hooks"]), {"pre-commit", "commit-msg"})
+        second = self.run_install_hooks(repo)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertFalse(state_path.is_symlink(),
+                         "the re-run keeps the regular file")
+        self.assertFalse(target.exists(), "the re-run never touches the target")
+        self.assertEqual(
+            json.loads(state_path.read_text(encoding="utf-8"))["schema"], 1
+        )
+
+    def test_planted_broken_symlink_at_the_retained_hook_stash_is_not_followed(self):
+        # A broken symlink planted at the private stash slot must not
+        # redirect the retained hook's bytes outside the private directory:
+        # the link is removed, the stash lands as a regular file with the
+        # hook's bytes and the slot's mode, and the link's target is never
+        # created or written. The retained hook still chains and runs, and a
+        # converging re-run keeps that shape.
+        repo = self.make_repo("planted-stash")
+        self.write_existing_hook(
+            repo, "pre-commit",
+            f"#!/bin/sh\nprintf 'planted-stash-hook\\n' >> {self.log_path}\n",
+        )
+        originals = repo / ".git" / "agent-defaults" / "originals"
+        originals.mkdir(parents=True)
+        stash = originals / "pre-commit"
+        target = self.base / "escaped-stash"
+        stash.symlink_to(target)
+        self.assertFalse(stash.exists(), "the planted link is dangling")
+        result = self.run_install_hooks(repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(
+            target.exists(),
+            "the installer must not write through the planted broken link",
+        )
+        self.assertFalse(stash.is_symlink(), "the stash is a regular file")
+        self.assertIn("planted-stash-hook", stash.read_text(encoding="utf-8"))
+        self.assertEqual(stash.stat().st_mode & 0o777, 0o755)
+        state = json.loads(
+            (repo / ".git" / "agent-defaults" / "hook-state.json")
+            .read_text(encoding="utf-8")
+        )
+        chain = state["hooks"]["pre-commit"]["chain"]
+        self.assertIsNotNone(chain, "the retained hook is recorded in the chain")
+        self.assertEqual(chain["path"], str(stash))
+        second = self.run_install_hooks(repo)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertFalse(stash.is_symlink(), "the re-run keeps the regular file")
+        self.assertFalse(target.exists(), "the re-run never touches the target")
+        self.assertIn("planted-stash-hook", stash.read_text(encoding="utf-8"))
+        self.assertFalse(list(repo.rglob("*.diverged")),
+                         "a converging re-run must create no backups")
+        if REAL_GIT is None:
+            self.skipTest("no real git binary found for the commit")
+        ok = self.git_commit(repo, "feat: after planted stash link")
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        log = self.hook_log()
+        # The retained hook runs first, once; the canonical hook runs once.
+        self.assertEqual(log[0], "planted-stash-hook")
+        self.assertEqual(log[1], "dispatcher")
+        self.assertEqual(log.count("planted-stash-hook"), 1)
+        self.assertEqual(log.count("dispatcher"), 1)
+
     @unittest.skipIf(REAL_GIT is None, "no real git binary found")
     def test_commit_runs_installed_hooks_once_each_and_gates_the_message(self):
         repo = self.make_repo()

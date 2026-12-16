@@ -380,6 +380,41 @@ class InstallerTest(unittest.TestCase):
             )
         self.assertEqual(state["assets"]["bin/git"]["mode"], "0755")
 
+    def test_planted_broken_symlink_at_install_state_is_not_followed(self):
+        # A broken symlink planted at the data dir's install-state.json must
+        # not redirect the generated state outside the data dir: the link is
+        # removed, the state lands as a regular file, and the link's target
+        # is never created or written. A converging re-run keeps that shape.
+        self.data.mkdir(parents=True)
+        escaped = self.base / "escaped"
+        escaped.mkdir()
+        state_path = self.data / "install-state.json"
+        target = escaped / "install-state-target.json"
+        state_path.symlink_to(target)
+        self.assertFalse(state_path.exists(), "the planted link is dangling")
+        result = self.run_installer(*self.dest_flags)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(
+            target.exists(),
+            "the installer must not write through the planted broken link",
+        )
+        self.assertFalse(state_path.is_symlink(),
+                         "install-state.json is a regular file")
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["schema"], 1)
+        second = self.run_installer(*self.dest_flags)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertFalse(state_path.is_symlink(),
+                         "the re-run keeps the regular file")
+        self.assertFalse(target.exists(), "the re-run never touches the target")
+        self.assertEqual(
+            json.loads(state_path.read_text(encoding="utf-8"))["schema"], 1
+        )
+        self.assertFalse(
+            any(p.name.endswith(".diverged") for p in self.base.rglob("*")),
+            "a converging re-run must create no backups",
+        )
+
     def test_state_records_git_revision_and_cleanliness(self):
         repo = self.base / "git-source"
         head = self.make_git_repo(repo, ASSETS)

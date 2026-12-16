@@ -202,6 +202,18 @@ def write_hook_file(dest: Path, content: bytes):
     dest.chmod(0o755)
 
 
+def unlink_symlink_destination(path: Path):
+    """Remove a symlink at path so the next write stays inside its directory.
+
+    write_hook_file's pattern for the installer's other private writes (the
+    retained-hook stash and the generated state files): a symlink planted at
+    a destination is never followed, the link itself is removed, and the
+    file it pointed at keeps its data.
+    """
+    if path.is_symlink():
+        path.unlink()
+
+
 def sync_asset(source: Path, data: Path, rel: str):
     """Copy one canonical asset into the data dir as a stable copy.
 
@@ -339,7 +351,9 @@ def write_state(data: Path, source: Path):
         "dirty": dirty,
         "assets": {rel: asset_record(data / rel) for rel in ASSETS},
     }
-    (data / "install-state.json").write_text(
+    state_path = data / "install-state.json"
+    unlink_symlink_destination(state_path)
+    state_path.write_text(
         json.dumps(state, indent=2) + "\n", encoding="utf-8"
     )
 
@@ -556,6 +570,7 @@ def stash_original(name: str, target: Path, originals_dir: Path) -> dict:
                 "content; resolve it before installing"
             )
         return record
+    unlink_symlink_destination(stash)
     stash.write_bytes(content)
     stash.chmod(target.stat().st_mode & 0o777)
     return record
@@ -971,10 +986,12 @@ def cmd_install_hooks(args):
             "hooks": {**recs, **mirror_records},
         }
         private.mkdir(parents=True, exist_ok=True)
-        (private / HOOK_STATE_NAME).write_text(
+        state_path = private / HOOK_STATE_NAME
+        unlink_symlink_destination(state_path)
+        state_path.write_text(
             json.dumps(state, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"  state: {private / HOOK_STATE_NAME}")
+        print(f"  state: {state_path}")
     except (PreserveError, HookStateError) as err:
         print(f"agent-defaults: {err}", file=sys.stderr)
         return 1
