@@ -70,4 +70,5 @@ General workflow tools, not code-specific.
 
 - **[catch-up](./skills/productivity/catch-up/SKILL.md)**: Reconstruct work you have been away from: a session, thread, or branch, as a short read-only briefing with the goal, the current state, and the next step.
 - **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
+- **[subagent-delegation](./skills/productivity/subagent-delegation/SKILL.md)**: Decide when to delegate to subagents and how to run the delegation: the gates, the five-field brief, bounded nesting, verifying returns, and the stop condition.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
