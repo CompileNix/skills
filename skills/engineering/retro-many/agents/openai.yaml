@@ -1,5 +1,5 @@
 interface:
   display_name: "Retro Many"
-  short_description: "Run a retrospective over several sessions at once, compiled into one summary"
+  short_description: "Run a retrospective over several sessions at once: an explore subagent resolves and filters the sessions, one retro subagent per session runs within a confirmed batch size, and a compile subagent merges their reports into one summary with the recurring patterns first, already-fixed candidates separated, and impact labels throughout. Proposes environment changes; applies none."
 policy:
   allow_implicit_invocation: false

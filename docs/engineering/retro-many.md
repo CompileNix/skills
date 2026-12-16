@@ -2,7 +2,7 @@
 
 ## What it does
 
-`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely, and it runs one [subagent](../ai-coding-terms.md#subagent) per session, no more than a confirmed batch size in flight. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; the sweep then compiles those reports into one summary.
+`retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely; an explore subagent resolves them and drops the Retro ones, and it runs one [subagent](../ai-coding-terms.md#subagent) per session, no more than a confirmed batch size in flight. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; a compile subagent on the retro Role merges the reports and spawns sub-compilers when the load is too heavy for one context.
 
 It scales the same retro out over many sessions and compiles the result. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment): no candidate is applied. The sweep's only writes are its files in a scratch run directory outside any repo, plus the map file you approved in the confirmation, a Repo map commit being the one write that may touch the repo.
 
@@ -10,7 +10,7 @@ It scales the same retro out over many sessions and compiles the result. Every c
 
 You invoke this by typing `/retro-many`, and the agent won't reach for it on its own.
 
-Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the batch size the sweep will keep in flight, the [model](../ai-coding-terms.md#model) that will do the work, and the offer to save your map when the role is unmapped, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
+Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the batch size the sweep will keep in flight, the [model](../ai-coding-terms.md#model) and effort of each Role that will do the work, and the offer to save your map when the role is unmapped, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
 
 | Your situation | Reach for |
 | --- | --- |
@@ -25,15 +25,16 @@ Reach for it when you want to learn from more than one session: a week of work, 
 
 ## Patterns, not a stack of retros
 
-The compiled summary leads with **recurrence**: candidates that recurred across sessions, merged into one entry each with its category, the sessions it recurred in, the evidence, and the proposed fix, ordered by severity then by how often it recurred. That is what a single retro cannot see: it reads one session, so it cannot tell you that a rule now fires too often or that the same mistake came back next week. What appeared in only one session follows, then the sessions that ran but found nothing to report, and last the sessions that were unavailable or skipped, each with its reason.
+The compiled summary leads with **recurrence**: candidates that recurred across sessions, merged into one entry each with its category, the sessions it recurred in, the evidence, and the proposed fix, ordered by severity, then by how often it recurred, then by the number of distinct impact labels it carries. That is what a single retro cannot see: it reads one session, so it cannot tell you that a rule now fires too often or that the same mistake came back next week. What appeared in only one session follows; candidates whose proposed change already exists in current steering files are reported under Already fixed, with the fix's evidence, not as proposals. Then come the sessions that ran but found nothing to report, and last the sessions that were unavailable or skipped, each with its reason.
 
-Every per-session candidate carries the same three severity tags, `high`, `medium`, or `low`, so candidates from different sessions can be compared and ranked. The sweep skips any **Retro session**, a session where a retro already ran, so a sweep never feeds on earlier retros. Its files land in one scratch run directory: `summary.md`, `index.md`, and one report per session, every report linked from the summary.
+Every per-session candidate carries the same three severity tags, `high`, `medium`, or `low`, so candidates from different sessions can be compared and ranked; every candidate carries one or more impact labels: wasted tool calls, guessing, user correction, or none. The sweep skips any **Retro session**, a session where a retro already ran or where any sweep subagent already ran, so a sweep never feeds on earlier retros. Its files land in one scratch run directory: `summary.md`, `index.md`, and one report per session, every report linked from the summary.
 
 ## It's working if
 
 - The summary's first section lists patterns that recurred across sessions, each naming the sessions it recurred in.
 - Candidates from different sessions carry the same `high`, `medium`, `low` tags, so you can rank them together.
-- Sessions where a retro already ran appear as skipped with their reason, never analysed.
+- A candidate fixed during the window shows up under Already fixed with the fix's evidence, not among the proposals.
+- Sessions where a retro already ran or where any sweep subagent already ran appear as skipped with their reason, never analysed.
 - The sweep leaves its files in one scratch run directory; only an approved Repo map commit may touch the repo.
 - Every per-session report is reachable by a link in the summary.
 

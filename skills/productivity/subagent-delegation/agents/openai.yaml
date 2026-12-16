@@ -1,0 +1,3 @@
+interface:
+  display_name: "Subagent Delegation"
+  short_description: "Decide when to delegate to subagents, and how to brief, verify, and stop them"

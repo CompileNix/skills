@@ -1,0 +1,3 @@
+# retro-many keeps its cap and ask-first scope while delegating everything
+
+retro-many aligned with the pre-retro-many orchestrator prompt on full delegation, already-fixed checks, and impact labels, but deliberately kept the confirmed batch-size cap (default 10) and the ask-first session scope: the cap keeps a sweep of hundreds of sessions bounded by a number the user confirms, and ask-first keeps the sweep from guessing a window. Aligning fully with the old prompt (unlimited parallelism, a default 30-day T3-thread scope) was considered and rejected; the cap was settled two days before this decision, and a silent reversal would have hidden a real trade-off.

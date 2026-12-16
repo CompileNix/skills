@@ -28,7 +28,7 @@ Skills for daily code work.
 - **[to-issue](./skills/engineering/to-issue/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet issues, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**: Plan a huge chunk of work, more than one agent session can hold, as a shared map of decision issues on the issue tracker, and resolve them one at a time until the way to the destination is clear.
 - **[retro](./skills/engineering/retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
-- **[retro-many](./skills/engineering/retro-many/SKILL.md)**: Run a retrospective over several sessions at once: one retro subagent per session, no more than a confirmed batch size in flight, compiled into one summary with the recurring patterns first. Proposes environment changes; applies none.
+- **[retro-many](./skills/engineering/retro-many/SKILL.md)**: Run a retrospective over several sessions at once: an explore subagent resolves and filters the sessions, one retro subagent per session runs within a confirmed batch size, and a compile subagent merges their reports into one summary with the recurring patterns first, already-fixed candidates separated, and impact labels throughout. Proposes environment changes; applies none.
 - **[chief-of-staff](./skills/engineering/chief-of-staff/SKILL.md)**: Pursue a long-running goal by delegating the work to fresh subagents and remembering what it taught you in a dated, commit-cited wiki per goal, offering environment fixes when a task hits friction.
 
 **Model-invoked**
@@ -70,4 +70,5 @@ General workflow tools, not code-specific.
 
 - **[catch-up](./skills/productivity/catch-up/SKILL.md)**: Reconstruct work you have been away from: a session, thread, or branch, as a short read-only briefing with the goal, the current state, and the next step.
 - **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
+- **[subagent-delegation](./skills/productivity/subagent-delegation/SKILL.md)**: Decide when to delegate to subagents and how to run the delegation: the gates, the five-field brief, bounded nesting, verifying returns, and the stop condition.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
