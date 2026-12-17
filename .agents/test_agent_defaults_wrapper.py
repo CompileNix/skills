@@ -350,6 +350,159 @@ class WrapperScenarioTest(unittest.TestCase):
         parents = self.git("log", "-1", "--format=%p").stdout.split()
         self.assertEqual(len(parents), 2, parents)
 
+    # --- help passthrough ----------------------------------------------------
+
+    def test_commit_help_passes_through_without_attribution(self):
+        # Stories 1, 2, 8, 9, 17: help in option position belongs to the
+        # real git, not the guard. "commit --help" and "commit -h" run the
+        # real git with the original invocation: the same exit code, the
+        # same stdout, the wrapper note on stderr, no refusal, and no
+        # commit even with a staged change. The expected exit code and
+        # stdout come from the real git itself, run directly with the same
+        # arguments (git 2.56.1: --help renders the commit man page, -h
+        # the short usage; rendering --help needs a man viewer on PATH,
+        # which the test PATH carries via the real git's directory).
+        tracked = self.repo / "staged.txt"
+        tracked.write_text("staged\n", encoding="utf-8")
+        added = self.git("add", "staged.txt")
+        self.assertEqual(added.returncode, 0, added.stderr)
+        for args in (
+            ("commit", "--help"),
+            ("commit", "-h"),
+        ):
+            with self.subTest(args=args):
+                expected = self.run_git(REAL_GIT, *args)
+                result = self.git(*args)
+                self.assertEqual(
+                    expected.returncode, 0, expected.stdout + expected.stderr
+                )
+                self.assertEqual(
+                    result.returncode, expected.returncode,
+                    result.stdout + result.stderr,
+                )
+                self.assertEqual(result.stdout, expected.stdout)
+                self.assertIn("note: 'git' is a wrapper script", result.stderr)
+                self.assertNotIn("refusing", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    def test_help_looking_message_and_pathspec_shapes_stay_refused(self):
+        # Stories 6, 7, 15, 18: a help-looking token that the real git
+        # reads as a message value, a pathspec, or the value of another
+        # value-taking option is not help. "commit -m --help" and "commit
+        # -m -h" pass the token as the message, "commit -- --help" passes
+        # it as a pathspec, "commit --trailer --help -m x" passes it as a
+        # trailer token, and "commit --mess --help" and "commit --trai
+        # --help" pass it as the value of an unambiguous abbreviation of
+        # --message or --trailer (observed real-git behavior: the real
+        # git consumes the token and creates the commit, so the bypass
+        # must not run). All six stay fully guarded and refuse headless
+        # with the byte-identical refusal of a plain unattributed commit,
+        # so no commit can slip through ungated.
+        baseline = self.git("commit", "--allow-empty", "-m", "baseline")
+        self.assertEqual(baseline.returncode, 1, baseline.stdout + baseline.stderr)
+        self.assertIn(
+            "refusing to create this commit without AI attribution",
+            baseline.stderr,
+        )
+        for args in (
+            ("commit", "-m", "--help"),
+            ("commit", "-m", "-h"),
+            ("commit", "--", "--help"),
+            ("commit", "--trailer", "--help", "-m", "x"),
+            ("commit", "--mess", "--help"),
+            ("commit", "--trai", "--help"),
+        ):
+            with self.subTest(args=args):
+                result = self.git(*args)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertEqual(result.stderr, baseline.stderr)
+                self.assertEqual(self.commit_count(), 0)
+
+    def test_help_token_in_option_position_passes_through(self):
+        # Stories 3, 9: a help token in option position is help wherever
+        # it stands among the other options: "commit -m x --help",
+        # "commit --help -m x" and "commit -m x -h" all print the real
+        # git's help and exit 0, and no commit is created (real-git
+        # facts: the message argument is irrelevant once help is present).
+        for args in (
+            ("commit", "-m", "x", "--help"),
+            ("commit", "--help", "-m", "x"),
+            ("commit", "-m", "x", "-h"),
+        ):
+            with self.subTest(args=args):
+                expected = self.run_git(REAL_GIT, *args)
+                result = self.git(*args)
+                self.assertEqual(
+                    expected.returncode, 0, expected.stdout + expected.stderr
+                )
+                self.assertEqual(
+                    result.returncode, expected.returncode,
+                    result.stdout + result.stderr,
+                )
+                self.assertEqual(result.stdout, expected.stdout)
+                self.assertNotIn("refusing", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    def test_help_with_attribution_options_passes_through(self):
+        # Stories 4, 9: the wrapper-only attribution options are stripped
+        # from the passthrough in every accepted form, so the real git
+        # never sees an option it does not know: help exits 0 with the
+        # real git's help output in all four forms and creates no commit.
+        trailer = "Co-Authored-By: Help Model <h@example.invalid>"
+        attrib = self.base / "help-attribution.txt"
+        attrib.write_text(f"{trailer}\n", encoding="utf-8")
+        expected = self.run_git(REAL_GIT, "commit", "--help")
+        self.assertEqual(expected.returncode, 0, expected.stdout + expected.stderr)
+        for option in (
+            ("--ai-attribution", trailer),
+            (f"--ai-attribution={trailer}",),
+            ("--ai-attribution-file", str(attrib)),
+            (f"--ai-attribution-file={attrib}",),
+        ):
+            with self.subTest(option=option):
+                result = self.git("commit", "--help", *option)
+                self.assertEqual(
+                    result.returncode, 0, result.stdout + result.stderr
+                )
+                self.assertEqual(result.stdout, expected.stdout)
+                self.assertIn("note: 'git' is a wrapper script", result.stderr)
+                self.assertNotIn("refusing", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
+    def test_alias_carried_help_passes_through(self):
+        # Story 16: an alias that carries the help flag bypasses like the
+        # invocation it stands for. With "ci = commit -h" or "ci = commit
+        # --help" in the isolated global config, "git ci" runs the real
+        # git's help: exit 0, the help on stdout, no refusal, no commit.
+        # The alias words are part of the invocation the wrapper scans.
+        for alias in ("commit -h", "commit --help"):
+            with self.subTest(alias=alias):
+                self.gitconfig.write_text(
+                    "[user]\n"
+                    "\tname = Wrapper Test\n"
+                    "\temail = wrapper-test@example.invalid\n"
+                    "[commit]\n"
+                    "\tgpgsign = false\n"
+                    "[init]\n"
+                    "\tdefaultBranch = main\n"
+                    f"[alias]\n"
+                    f"\tci = {alias}\n",
+                    encoding="utf-8",
+                )
+                expected = self.run_git(REAL_GIT, *alias.split())
+                result = self.git("ci")
+                self.assertEqual(
+                    expected.returncode, 0, expected.stdout + expected.stderr
+                )
+                self.assertEqual(
+                    result.returncode, expected.returncode,
+                    result.stdout + result.stderr,
+                )
+                self.assertEqual(result.stdout, expected.stdout)
+                self.assertIn("note: 'git' is a wrapper script", result.stderr)
+                self.assertNotIn("refusing", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+
     # --- global options before the subcommand ------------------------------
 
     def test_space_separated_global_options_still_guard_headless(self):

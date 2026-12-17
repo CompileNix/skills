@@ -269,8 +269,9 @@ The attribution wrapper is a `git` wrapper script that enforces the shared
 marketing-footer pattern, takes attribution through `--ai-attribution` (or
 `--ai-attribution-file` for long text) and appends the trailers, opens a GUI
 window (kdialog, zenity fallback) for an unattributed commit, and fails
-closed when no GUI backend exists. Every other invocation passes straight
-through.
+closed when no GUI backend exists. A help invocation (-h or --help)
+creates no commit and passes straight through, as does every other
+invocation.
 
 Its canonical copy is `agent-defaults/bin/git`. The installer deploys it to
 the executable directory (see "Install with the installer"); on a machine set

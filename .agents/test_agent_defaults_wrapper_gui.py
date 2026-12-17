@@ -348,6 +348,69 @@ class GuiAdapterGateTest(unittest.TestCase):
         self.assertNotIn("git-wrapper", result.stderr)
         self.assertFalse(capture.exists())
 
+    # --- help passthrough ----------------------------------------------------
+
+    def test_help_invocations_never_run_the_gate(self):
+        # Stories 1, 8, 16 + the GUI matrix: with a backend answering "no"
+        # reachable, help invocations pass straight to the real git, so the
+        # dialog never runs and the capture directory stays absent. That
+        # holds for the option-position help tokens and for the alias that
+        # carries one. The help's own exit code and stdout stay the real
+        # git's; the headless seam pins them.
+        for alias in ("commit -h", "commit --help"):
+            with self.subTest(alias=alias):
+                self.gitconfig.write_text(
+                    "[user]\n"
+                    "\tname = Wrapper Test\n"
+                    "\temail = wrapper-test@example.invalid\n"
+                    "[commit]\n"
+                    "\tgpgsign = false\n"
+                    "[init]\n"
+                    "\tdefaultBranch = main\n"
+                    "[alias]\n"
+                    f"\tci = {alias}\n",
+                    encoding="utf-8",
+                )
+                for backend in ("kdialog", "zenity"):
+                    with self.subTest(backend=backend):
+                        env, capture = self.gate_env(backend, "no")
+                        for args in (
+                            ("commit", "--help"),
+                            ("commit", "-h"),
+                            ("commit", "-m", "x", "--help"),
+                            ("ci",),
+                        ):
+                            with self.subTest(args=args):
+                                result = self.git(*args, env=env)
+                                self.assertNotIn(
+                                    "refusing to create this commit",
+                                    result.stderr,
+                                )
+                                self.assertFalse(
+                                    capture.exists(),
+                                    f"the gate must not run for {args}",
+                                )
+                        self.assertEqual(self.commit_count(), 0)
+
+    def test_gate_still_runs_for_a_real_commit_after_help(self):
+        # Stories 5, 13, 14 + the GUI matrix: the passthrough does not
+        # weaken the gate. After a help invocation left the capture
+        # directory empty, a real unattributed commit with the same
+        # backend reachable still opens the unchanged window, and the
+        # decline aborts with the hint.
+        env, capture = self.gate_env("kdialog", "no")
+        helped = self.git("commit", "-h", env=env)
+        self.assertNotIn("refusing to create this commit", helped.stderr)
+        self.assertFalse(capture.exists(), "help must not run the gate")
+        result = self.git(
+            "commit", "--allow-empty", "-m", "real-after-help", env=env
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        for marker in DECLINE_HINT_MARKERS:
+            self.assertIn(marker, result.stderr)
+        self.assertRenderedPrompt("kdialog", capture)
+
 
 if __name__ == "__main__":
     unittest.main()

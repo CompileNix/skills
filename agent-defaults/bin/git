@@ -17,6 +17,9 @@
 #     hint for the agent. With no GUI backend available, the commit fails
 #     closed.
 #
+# A help invocation (-h or --help) of a guarded subcommand creates no
+# commit and passes straight through to the real git binary.
+#
 # Every other git invocation is passed straight through to the real git
 # binary.
 #
@@ -231,7 +234,8 @@ print_note() {
         echo "      real git binary: $REAL_GIT"
         echo "      It guards ${list%, }: blocked patterns refuse the message, and a commit"
         echo "      without --ai-attribution opens the AI attribution GUI gate (fail closed"
-        echo "      with no GUI backend). All other invocations pass through unchanged."
+        echo "      with no GUI backend). Help invocations (-h, --help) create no commit and"
+        echo "      pass through to the real git; all other invocations pass through unchanged."
     } >&2
 }
 
@@ -269,10 +273,114 @@ fi
 
 is_guarded "$SUBCOMMAND" || run_git "$@"
 
-# `git commit -h` / `git commit --help` etc. also get the note.
-for a in "${sub_args[@]}"; do
-    case "$a" in --) break ;; -h|--help) show_note=1 ;; esac
+# Help in option position belongs to the real git, not the guard: a help
+# invocation creates no commit, so the gate must not stand in its way.
+# Pass it straight through, with the note on stderr and the real git's
+# exit code and stdout. A token counts as help only in option position:
+# the exact tokens -h and --help, never the value of an option that
+# takes one, and never after the "--" separator. The options whose
+# values are consumed here are the value-taking options of the real git
+# (-m, --message, -F, --file, -C, -c, --reuse-message, --reedit-message,
+# --trailer) plus the wrapper's own --ai-attribution options, whose
+# values the extraction loop below consumes the same way. Their
+# unambiguous space-separated abbreviations are consumed the same way,
+# because the real git accepts them and creates the commit with the
+# next argument as the value; --t stays out: it is ambiguous with
+# --template, the real git rejects it, and no commit follows. --trailer is
+# on the list on observed real-git behavior: "commit --trailer --help -m
+# x" makes the real git accept "--help" as a trailer token and still
+# create the commit, so a help token there is a value, never help, and
+# the bypass must not run. The scan walks the alias words plus the
+# subcommand arguments, so an alias that carries a help flag
+# (ci = commit -h) bypasses like the invocation it stands for.
+help_wanted=0
+help_words=("${alias_words[@]}" "${sub_args[@]}")
+hw=0
+n_hw=${#help_words[@]}
+while (( hw < n_hw )); do
+    a=${help_words[hw]}
+    case "$a" in
+        --) break ;;
+        -h|--help) help_wanted=1; break ;;
+    esac
+    case "$a" in
+        --ai-attribution|--ai-attribution-file|--message|--file|--fil|\
+            --reuse-message|--reedit-message|--trailer)
+            # Space-separated form: the next argument is the value.
+            (( hw += 2 ))
+            continue
+            ;;
+        --m|--me|--mes|--mess|--messa|--messag|\
+            --tr|--tra|--trai|--trail|--traile)
+            # Space-separated unambiguous abbreviations of --message and
+            # --trailer: the real git consumes the next argument as the
+            # value and creates the commit, so the bypass must not run.
+            (( hw += 2 ))
+            continue
+            ;;
+        --*)
+            # Any other long option, the = forms above included: the
+            # value is attached or absent, so one argument.
+            (( hw += 1 ))
+            continue
+            ;;
+        -?*)
+            # Short option cluster, e.g. -am or -Ffile: the value-taking
+            # character (m, F, C, c, t) ends the cluster; its value is
+            # attached when characters follow it, otherwise the next
+            # argument (mirrors the option walk further below).
+            cluster=${a#-}
+            takes_next=0
+            k=0
+            while (( k < ${#cluster} )); do
+                ch=${cluster:k}
+                if [[ "mFCct" == *"$ch"* ]]; then
+                    [[ -z "${cluster:k+1}" ]] && takes_next=1
+                    break
+                fi
+                (( k += 1 ))
+            done
+            (( hw += 1 + takes_next ))
+            continue
+            ;;
+    esac
+    (( hw += 1 ))
 done
+if (( help_wanted )); then
+    show_note=1
+    # Strip the wrapper-only attribution options from the passthrough in
+    # every accepted form (the extraction loop below accepts exactly
+    # these), then run the real git with the resolved invocation minus
+    # them: the real git never sees --ai-attribution. For a direct call
+    # that is the original invocation; for an alias it is the resolved
+    # form, so an attribution option carried by the alias is stripped too.
+    # The walk stops at the "--" separator: past it the real git reads
+    # pathspecs, so the separator and every token after it pass through
+    # unchanged.
+    help_args=()
+    j=0
+    n_help=${#help_words[@]}
+    while (( j < n_help )); do
+        a=${help_words[j]}
+        case "$a" in
+            --)
+                help_args+=("${help_words[@]:j}")
+                break
+                ;;
+            --ai-attribution|--ai-attribution-file)
+                (( j += 2 ))
+                ;;
+            --ai-attribution=*|--ai-attribution-file=*)
+                (( j += 1 ))
+                ;;
+            *)
+                help_args+=("$a")
+                (( j += 1 ))
+                ;;
+        esac
+    done
+    run_git "${args[@]:0:i}" "$SUBCOMMAND" "${help_args[@]}"
+fi
 
 # ---------------------------------------------------------------------------
 # Guarded subcommand (commit): attribution options, message checks, GUI gate.
