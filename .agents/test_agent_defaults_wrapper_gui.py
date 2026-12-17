@@ -20,7 +20,7 @@ can therefore never be reached from these tests, and the real git is
 addressed through the wrapper's documented GIT_WRAPPER_REAL_GIT override.
 
 The doubles emulate only the documented backend contracts the wrapper
-relies on (fetched and recorded in the PD-3 run notes):
+relies on:
 
 - kdialog --title <title> --yesno <text>: a Yes/No window whose documented
   exit statuses are 0 for Yes, 1 for No, and 254 for a missing required

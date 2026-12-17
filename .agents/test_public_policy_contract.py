@@ -30,8 +30,8 @@ POLICY_PATH = REPO_ROOT / "agent-defaults" / "AI-NOTE-POLICY.md"
 GERMAN_NOTE = "Hinweis: Mit Hilfe von KI erstellt."
 ENGLISH_NOTE = "Note: This content was created with the help of AI."
 
-# The retired note formulas (survey F2), kept out of the policy and, apart
-# from the pr skill's pending wording change, out of the shipped docs.
+# The retired note formulas, kept out of the policy and, apart from the
+# pr skill's pending wording change, out of the shipped docs.
 RETIRED_EXAMPLES = (
     "ki-generiert und organisch geprüft",
     "ai-generated and organically reviewed",
@@ -63,7 +63,7 @@ SHIPPED_FORBIDDEN_HEADINGS = (
 # content whose cleanup is still pending elsewhere. Prune once it lands.
 PENDING_CLEANUP = {
     # The pr skill and its docs page still carry the retired formula; their
-    # wording update is a separate pending change (survey F2, F12 Q10).
+    # wording update is a separate pending change.
     "skills/engineering/pr/SKILL.md": RETIRED_EXAMPLES,
     "docs/engineering/pr.md": RETIRED_EXAMPLES,
 }
