@@ -48,7 +48,7 @@ Generalize the shipped AI-disclosure guidance and instructions without changing 
 36. As a maintainer, I want isolated GUI-adapter tests driving the real wrapper, so that exact prompt text and approve/decline behavior are observed without changing a live desktop.
 37. As a maintainer, I want unavailable or unsupported GUI backends reported honestly, so that adapter success is not represented as proof of every real desktop backend.
 38. As a maintainer, I want proof and review tied to the final tip and all prior commits included, so that the previously unpushed fix and the cleanup are jointly verified.
-39. As a user, I want the expanded MR updated without duplication, then merged only after the gate and proof pass, so that the requested full-send endpoint is reached safely.
+39. As a user, I want publication and merge to remain explicit coordinator-owned post-gate actions, so that the full-send endpoint is reached only after the review and proof gate passes.
 40. As a user, I want live configuration, user-global Git settings, and personal repositories left untouched, so that shipping public defaults does not activate them on this machine.
 
 ## Implementation Decisions
@@ -90,3 +90,5 @@ Generalize the shipped AI-disclosure guidance and instructions without changing 
 ## Further Notes
 
 The run directory is /var/tmp/agents/opencode/ship-public-agent-defaults-20261217-003458. The user confirmed the shared understanding on 2026-12-17 and selected full send. This supersedes the previous ready-PR-only endpoint: publication and merge are required when the gate passes. The previous feature commit c53b0f2daa20f24e447bfa57f3d26f24f0d2d080 is included in the final tip and review scope; its earlier proof does not cover new changes. The user explicitly authorized rewriting affected historical material and extending proof with isolated GUI-adapter testing.
+
+On 2026-12-17 the user approved a doc-only clarification of story 39: publication and merge are coordinator-owned post-gate actions, not feature-behavior proof claims. The earlier proof recorded them as unproven because they cannot be observed before they happen; this clarification does not change any delivered behavior, and the review and proof verdicts at 06f4c811e7b3c54e8754ae2c510573d8b9fab2f5 remain valid across this documentation-only commit.
