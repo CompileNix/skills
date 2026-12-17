@@ -63,14 +63,15 @@ Nothing here assumes one machine's filesystem:
      `git merge-tree --write-tree --name-only main upstream/main`, with each
      conflict and its resolution under the fork policy in step 5.
 
-4. **Gate.** Ask the user which actions to run, with the harness's question
-   tool. Build the options from what is actually pending (fast-forward from
-   `origin`, merge `upstream` into the fork, push to `origin`, push to
-   `github`, skip a repo); offer multi-select when the actions are
-   independent. Name blockers inside the question: dirty tree, unpushed local
-   commits, divergence from `origin`, conflicts that need a decision. With
-   nothing incoming and nothing to push anywhere, skip the gate and go to
-   step 6. Done when the user has answered; only the chosen actions run.
+4. **Gate.** Ask the user which local actions to run, with the harness's
+   question tool. Build the options from what is actually pending
+   (fast-forward from `origin`, merge `upstream` into the fork, skip a repo);
+   offer multi-select when the actions are independent. Name blockers inside
+   the question: dirty tree, unpushed local commits, divergence from
+   `origin`, conflicts that need a decision. This gate decides local work
+   only; publication gets its own approval in step 8. With nothing incoming,
+   skip the gate and go to step 6. Done when the user has answered; only the
+   chosen actions run.
 
 5. **Update.** Run the chosen actions on `main` in each main checkout:
    - From `origin`: `git merge --ff-only origin/main`. On divergence, stop for
@@ -83,7 +84,6 @@ Nothing here assumes one machine's filesystem:
      renamed rather than removed is not a removal; renames map per the fork
      note above. Brand-new top-level paths and every other conflict go to the
      user. The commit message names what was kept and what was dropped.
-   - Push only to the remotes the user chose.
 
    Done when every chosen action has succeeded or its failure is reported.
 
@@ -124,6 +124,31 @@ Nothing here assumes one machine's filesystem:
    registration in the machine's inventory (step 2). Done when every new
    skill is installed or declined per harness.
 
-8. **Report.** Per repo: `HEAD` before and after, merges, pushes. Then every
-   install added, repaired, refreshed, or removed, per harness. Both harnesses
-   load the changes in a new session.
+8. **Publish.** Preparation stayed local, and this step is the only path by
+   which anything leaves the machine. For every repo with local revisions to
+   share, work out what a push would deliver: each destination remote
+   (`origin`, `upstream`, and any other remote, named or arbitrary), the
+   exact ref, and the exact revisions the push carries, including the
+   revisions this run created by merging or rebasing. A repo with nothing to
+   publish drops out of the question; with no repo left, skip the step. Then
+   ask with the harness's question tool, one option per destination, each
+   naming its remote, ref, and revision range; offer multi-select, since the
+   destinations are independent. Approval is per destination and never
+   shared: a selection on one remote authorizes no other.
+   - A destination the user skips, leaves unanswered, or declines stays
+     unpublished.
+   - Approval covers exactly the disclosed revisions. If the revisions change
+     before the push runs, the approval is stale: ask again with the new set.
+   - A failed fetch or a revision you cannot identify is disclosed inside the
+     question, never guessed, and the destination stays unpublished until its
+     revisions are known.
+
+   Push only to the approved destinations. Done when every destination is
+   pushed, declined, or disclosed as unpushable, and the report can name each
+   outcome.
+
+9. **Report.** Per repo: `HEAD` before and after, merges, and publication:
+   which destinations received which revisions, listed separately from the
+   destinations that were declined, skipped, or failed, each with its reason.
+   Then every install added, repaired, refreshed, or removed, per harness.
+   Both harnesses load the changes in a new session.

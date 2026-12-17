@@ -2,9 +2,9 @@
 
 ## What it does
 
-`update-skills` keeps the skill repositories on this machine current and every installed skill reachable in its [harness](../ai-coding-terms.md#harness): it discovers the checkouts and the harnesses instead of assuming a filesystem, reports what is incoming behind your gate, updates only the repos and remotes you chose, then repairs and extends the installs, auditing them with the installation auditor that ships beside the skill.
+`update-skills` keeps the skill repositories on this machine current and every installed skill reachable in its [harness](../ai-coding-terms.md#harness): it discovers the checkouts and the harnesses instead of assuming a filesystem or one machine's paths, reports what is incoming, updates only the repos you chose, then repairs and extends the installs, auditing them with the installation auditor that ships beside the skill.
 
-It discovers rather than assumes: checkouts come from the harness registrations, the machine's own inventory section is reconciled with you and never rewritten silently, and personal paths stay documented defaults another machine can replace.
+Preparation and publication are separate acts. The run prepares locally first; a separate publication gate then names each destination remote and the exact revisions it would carry, and takes a fresh approval per destination.
 
 ## When to reach for it
 
@@ -22,14 +22,15 @@ The skill repositories are Git checkouts with remotes this machine can reach. No
 - **Checkouts**: a registered directory resolves to its checkout as the nearest Git work tree ancestor; the machine's inventory section, when it has one, is the source of truth and gets proposed amendments, never silent rewrites.
 - **Forks**: repos that diverge from upstream on purpose keep their divergences. Upstream changes to renamed or moved skills map onto the fork's paths, and you decide whether to fold them in.
 
-The run itself is a fixed sequence: snapshot, fetch, highlights report, your gate, the chosen updates, install repair and audit, new-skill offers, and a report. Every destructive or remote action sits behind the gate.
+The run itself is a fixed sequence: snapshot, fetch, highlights report, your gate, the chosen local updates, install repair and audit, new-skill offers, then the publication gate, and a report. The first gate chooses what the machine does locally; the publication gate is separate and names every destination remote with the exact refs and revisions it would carry.
 
 ## It's working if
 
 - Every install from the snapshot resolves to an existing `SKILL.md` afterwards.
 - The auditor comes back clean, or each gap it reports is decided.
 - The machine's inventory section reflects what is actually installed, amended only with your say-so.
-- Nothing was pushed or merged beyond what you chose at the gate.
+- Nothing was merged or pushed beyond what you chose: local updates follow your gate, and publication follows its own gate, destination by destination.
+- The report lists what was pushed, where, and at which revisions, separately from the destinations you declined, skipped, or that failed.
 
 ## Where it fits
 
