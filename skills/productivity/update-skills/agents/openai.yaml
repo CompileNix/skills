@@ -1,0 +1,5 @@
+interface:
+  display_name: "Update Skills"
+  short_description: "Refresh skill checkouts and harness installs"
+policy:
+  allow_implicit_invocation: false

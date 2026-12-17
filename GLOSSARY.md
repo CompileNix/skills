@@ -113,6 +113,22 @@ _Avoid_: impact tag, pain point
 A retro candidate whose proposed change already exists in current steering files; a **Compile** reports it apart from the proposals.
 _Avoid_: resolved candidate, stale finding
 
+**Agent defaults**:
+The shared instructions, policies, setup guidance, and tools that define the baseline for an agent installation across machines.
+
+**Canonical copy**:
+The authoritative version of **Agent defaults**, against which installed copies and proposed shared changes are compared.
+
+**Shared section**:
+A global instruction section belonging to the **Canonical copy**, common to every machine that installs those defaults.
+
+**Machine-specific section**:
+A global instruction section belonging only to one machine, preserved when **Shared sections** are synchronized.
+
+**Publication gate**:
+The explicit user approval covering the exact revisions and destinations being published. Approval is scoped to the disclosed revisions and given per destination; missing approval never becomes permission.
+_Avoid_: automatic sync permission
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**

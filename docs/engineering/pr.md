@@ -42,7 +42,7 @@ Every piece of forge text ends with the **AI note** as its own final italic line
 | You (an attended session, a body you paste, a run that stops at a ready PR) | `Note: AI-generated and organically reviewed.` |
 | Nobody (a run that merges, a comment posted unattended) | `Note: AI-generated.` |
 
-The note is the whole disclosure: no model name, harness name, or co-author line appears in the PR or its commits. Other skills that post on a PR, such as `babysit-pr`, take the note rules from `pr`.
+The note is the whole disclosure for the PR itself: no model name, harness name, or co-author line appears in its title, body, or comments. The commits on the branch are the exception: they carry attribution trailers per the shared "AI attribution" rule in ~/.config/agents/AGENTS.md. Other skills that post on a PR, such as `babysit-pr`, take the note rules from `pr`.
 
 ## Common questions
 

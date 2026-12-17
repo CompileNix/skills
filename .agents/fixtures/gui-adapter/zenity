@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Isolated test double for zenity, used by the GUI-adapter tests of the
+# agent-defaults git wrapper (.agents/test_agent_defaults_wrapper_gui.py).
+#
+# It emulates only the documented zenity contract the wrapper relies on:
+#
+#   zenity --question --title=<title> --text <text>
+#
+# displays a question dialog titled <title> with <text> as its question,
+# and exits 0 when the user presses OK/Yes and 1 for Cancel/No. Basis:
+# zenity(1) (4.2.2), which documents --question ("Display question
+# dialog"), --title and --text, and the exit statuses 0 (OK), 1 (Cancel),
+# and 5 (timeout); the timeout path is not part of the emulated contract.
+# The options list shows the '=' forms and the man page example the
+# space-separated forms, so the double accepts --title and --text both
+# ways.
+#
+# No desktop session is touched: the simulated answer comes from
+# GUI_ADAPTER_CHOICE (yes or no), and the title and text the wrapper
+# rendered are recorded in GUI_ADAPTER_CAPTURE_DIR for exact-text
+# assertions. Anything outside the documented form, or a missing simulated
+# answer, exits 2 (outside zenity's documented 0/1/5 set, so a double
+# error can never be mistaken for a real answer) with a "gui-adapter:"
+# message: the double must not paper over wrapper drift.
+
+set -uo pipefail
+
+capture=${GUI_ADAPTER_CAPTURE_DIR:-}
+choice=${GUI_ADAPTER_CHOICE:-}
+
+if [[ -z "$capture" ]]; then
+    echo "gui-adapter: zenity double needs GUI_ADAPTER_CAPTURE_DIR" >&2
+    exit 2
+fi
+if [[ "$choice" != yes && "$choice" != no ]]; then
+    echo "gui-adapter: zenity double needs GUI_ADAPTER_CHOICE=yes or no" >&2
+    exit 2
+fi
+
+title=""
+text=""
+have_question=0
+
+while (( $# > 0 )); do
+    case "$1" in
+        --question)
+            have_question=1
+            shift
+            ;;
+        --title)
+            if (( $# < 2 )); then
+                echo "gui-adapter: zenity double: --title needs a value" >&2
+                exit 2
+            fi
+            title=$2
+            shift 2
+            ;;
+        --title=*)
+            title=${1#*=}
+            shift
+            ;;
+        --text)
+            if (( $# < 2 )); then
+                echo "gui-adapter: zenity double: --text needs a value" >&2
+                exit 2
+            fi
+            text=$2
+            shift 2
+            ;;
+        --text=*)
+            text=${1#*=}
+            shift
+            ;;
+        *)
+            echo "gui-adapter: zenity double: unsupported argument: $1" >&2
+            exit 2
+            ;;
+    esac
+done
+
+if (( ! have_question )); then
+    echo "gui-adapter: zenity double: invocation without --question" >&2
+    exit 2
+fi
+
+mkdir -p -- "$capture"
+printf '%s' "$title" > "$capture/zenity.title"
+printf '%s' "$text" > "$capture/zenity.message"
+
+if [[ "$choice" == yes ]]; then
+    exit 0
+fi
+exit 1
