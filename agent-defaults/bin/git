@@ -282,7 +282,11 @@ is_guarded "$SUBCOMMAND" || run_git "$@"
 # values are consumed here are the value-taking options of the real git
 # (-m, --message, -F, --file, -C, -c, --reuse-message, --reedit-message,
 # --trailer) plus the wrapper's own --ai-attribution options, whose
-# values the extraction loop below consumes the same way. --trailer is
+# values the extraction loop below consumes the same way. Their
+# unambiguous space-separated abbreviations are consumed the same way,
+# because the real git accepts them and creates the commit with the
+# next argument as the value; --t stays out: it is ambiguous with
+# --template, the real git rejects it, and no commit follows. --trailer is
 # on the list on observed real-git behavior: "commit --trailer --help -m
 # x" makes the real git accept "--help" as a trailer token and still
 # create the commit, so a help token there is a value, never help, and
@@ -303,6 +307,14 @@ while (( hw < n_hw )); do
         --ai-attribution|--ai-attribution-file|--message|--file|--fil|\
             --reuse-message|--reedit-message|--trailer)
             # Space-separated form: the next argument is the value.
+            (( hw += 2 ))
+            continue
+            ;;
+        --m|--me|--mes|--mess|--messa|--messag|\
+            --tr|--tra|--trai|--trail|--traile)
+            # Space-separated unambiguous abbreviations of --message and
+            # --trailer: the real git consumes the next argument as the
+            # value and creates the commit, so the bypass must not run.
             (( hw += 2 ))
             continue
             ;;
@@ -342,12 +354,19 @@ if (( help_wanted )); then
     # them: the real git never sees --ai-attribution. For a direct call
     # that is the original invocation; for an alias it is the resolved
     # form, so an attribution option carried by the alias is stripped too.
+    # The walk stops at the "--" separator: past it the real git reads
+    # pathspecs, so the separator and every token after it pass through
+    # unchanged.
     help_args=()
     j=0
     n_help=${#help_words[@]}
     while (( j < n_help )); do
         a=${help_words[j]}
         case "$a" in
+            --)
+                help_args+=("${help_words[@]:j}")
+                break
+                ;;
             --ai-attribution|--ai-attribution-file)
                 (( j += 2 ))
                 ;;

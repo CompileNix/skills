@@ -390,12 +390,14 @@ class WrapperScenarioTest(unittest.TestCase):
         # reads as a message value, a pathspec, or the value of another
         # value-taking option is not help. "commit -m --help" and "commit
         # -m -h" pass the token as the message, "commit -- --help" passes
-        # it as a pathspec, and "commit --trailer --help -m x" passes it
-        # as a trailer token (observed real-git behavior: the real git
-        # consumes it and creates the commit, so the bypass must not run).
-        # All four stay fully guarded and refuse headless with the
-        # byte-identical refusal of a plain unattributed commit, so no
-        # commit can slip through ungated.
+        # it as a pathspec, "commit --trailer --help -m x" passes it as a
+        # trailer token, and "commit --mess --help" and "commit --trai
+        # --help" pass it as the value of an unambiguous abbreviation of
+        # --message or --trailer (observed real-git behavior: the real
+        # git consumes the token and creates the commit, so the bypass
+        # must not run). All six stay fully guarded and refuse headless
+        # with the byte-identical refusal of a plain unattributed commit,
+        # so no commit can slip through ungated.
         baseline = self.git("commit", "--allow-empty", "-m", "baseline")
         self.assertEqual(baseline.returncode, 1, baseline.stdout + baseline.stderr)
         self.assertIn(
@@ -407,6 +409,8 @@ class WrapperScenarioTest(unittest.TestCase):
             ("commit", "-m", "-h"),
             ("commit", "--", "--help"),
             ("commit", "--trailer", "--help", "-m", "x"),
+            ("commit", "--mess", "--help"),
+            ("commit", "--trai", "--help"),
         ):
             with self.subTest(args=args):
                 result = self.git(*args)
