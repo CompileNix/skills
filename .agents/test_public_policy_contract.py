@@ -4,14 +4,13 @@ Usage: python3 -m unittest discover -s .agents -p 'test_*.py'
 
 agent-defaults/AI-NOTE-POLICY.md is the source of truth for the disclosure
 note. These checks hold its contract from outside: the German and English
-note strings stay verbatim, including the bullet-line shape that the
-installer's ENGLISH_NOTE_RE consumes (survey F11), the rule set keeps its
-meanings (replace rather than stack, language, rendering form, no review
-claim, internal labeling, source of truth, and applicable project or
-organization requirements taking precedence), and prohibited content stays
-out: company-authority framing, the Provenance and Where-it-is-implemented
-sections, retired note examples, Nextcloud, personal skill-repo names, and
-person names.
+note strings stay verbatim, including the bullet-line shape that records
+them, the rule set keeps its meanings (replace rather than stack, language,
+rendering form, no review claim, internal labeling, source of truth, and
+applicable project or organization requirements taking precedence), and
+prohibited content stays out: company-authority framing, the Provenance and
+Where-it-is-implemented sections, retired note examples, Nextcloud, personal
+skill-repo names, and person names.
 
 The shipped-docs scan covers current shipped guidance and skill docs and
 skips historical records (docs/specs, .agents/adr, .agents/wiki). Files
@@ -67,11 +66,6 @@ PENDING_CLEANUP = {
     # wording update is a separate pending change (survey F2, F12 Q10).
     "skills/engineering/pr/SKILL.md": RETIRED_EXAMPLES,
     "docs/engineering/pr.md": RETIRED_EXAMPLES,
-    # The migration scrub removes MIGRATION.md and the sync-agent-notes
-    # retired sections; it lands with the migration-removal change.
-    "agent-defaults/MIGRATION.md": ("nextcloud",),
-    "skills/productivity/sync-agent-notes/SKILL.md": ("nextcloud",),
-    "docs/productivity/sync-agent-notes.md": ("nextcloud",),
 }
 
 # Extra prohibitions for the policy file itself, beyond the shipped-docs
@@ -125,8 +119,8 @@ class PublicPolicyContract(unittest.TestCase):
         self.lowered = self.text.lower()
 
     def test_note_heading_and_strings_verbatim(self):
-        # The bullet-line shape mirrors the installer's ENGLISH_NOTE_RE
-        # (survey F11): the "- English: `...`" line must stay parseable.
+        # The bullet-line shape is the policy's own recorded form: the
+        # "- English: `...`" line must stay present and parseable.
         self.assertRegex(
             self.text, re.compile(r"^## The note\s*$", re.MULTILINE)
         )

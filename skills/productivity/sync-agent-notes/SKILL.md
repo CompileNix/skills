@@ -66,16 +66,3 @@ accepted): merge the difference into the local file:
 3. Done when: the diff of the shared sections between the two files is
    empty, the Machine-specific sections are byte-identical to before the
    run, and every harness symlink still resolves to the local file.
-
-## The retired Nextcloud copy
-
-The old sync tree (`~/Nextcloud/Agents/` on machines that had one) is
-retired: the Git-managed Canonical copy above is the only canonical source.
-Migration pointers: the shared instructions moved to
-`agent-defaults/AGENTS.md`, the setup guide to `agent-defaults/SETUP.md`,
-the AI note policy to `agent-defaults/AI-NOTE-POLICY.md`, and the
-attribution wrapper to `agent-defaults/bin/git`. Live retirement of the old
-copies is a post-merge migration step described in
-`agent-defaults/MIGRATION.md` and performed by the installer's `migrate`
-subcommand; until a machine has migrated, treat the old tree as read-only
-history and never merge from it.

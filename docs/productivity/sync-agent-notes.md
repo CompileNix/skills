@@ -8,7 +8,7 @@
 
 You invoke this by typing `/sync-agent-notes`, and the agent won't reach for it on its own.
 
-Reach for it when the two sides have drifted: you edited a shared section of the local instructions file, the canonical copy gained a revision from another machine, or a machine still carries instructions from the retired sync tree. For the skill checkouts themselves, use [update-skills](update-skills.md) instead.
+Reach for it when the two sides have drifted: you edited a shared section of the local instructions file, or the canonical copy gained a revision from another machine. For the skill checkouts themselves, use [update-skills](update-skills.md) instead.
 
 ## Prerequisites
 
@@ -22,10 +22,6 @@ A skills-repo checkout on this machine, because the Canonical copy lives in its 
 | Canonical to local | Each changed shared section is diffed against you, then replaced; every Machine-specific and unknown section is carried over untouched |
 
 The done condition is the same in both directions: the shared sections diff empty against the canonical copy, and the machine's own sections are byte-identical to before the run.
-
-## The retired sync tree
-
-The skill states the target state: the Git-managed Canonical copy is the only canonical source, and the old Nextcloud tree is retired, with migration pointers to where each asset moved. A machine that has not migrated yet treats the old tree as read-only history and never merges from it.
 
 ## It's working if
 

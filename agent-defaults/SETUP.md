@@ -25,9 +25,9 @@ anything you cannot find; never guess.
    config directory and its command on `PATH`. Example: OpenCode keeps its
    config under `~/.config/opencode/`, Claude Code under `~/.claude/`.
 2. **Global instructions today.** `~/.config/opencode/AGENTS.md` (and
-   `~/.claude/CLAUDE.md` where Claude Code is installed) may be a real file,
-   a symlink into an older sync tree, or absent. A real file carries
-   **Machine-specific sections** that must survive the setup.
+   `~/.claude/CLAUDE.md` where Claude Code is installed) may be a real
+   file, a symlink, or absent. A real file carries **Machine-specific
+   sections** that must survive the setup.
 3. **Skill repo checkouts.** Read the harness registrations to find skill
    repositories on disk: the `skills` array in
    `~/.config/opencode/opencode.json` for OpenCode, the symlinked folders in
@@ -44,7 +44,8 @@ anything you cannot find; never guess.
 - **New machine:** no global agent instructions yet, so follow "Set up a new
   machine".
 - **Existing machine:** global instructions already live somewhere (a real
-  file, an older sync layout), so follow "Migrate an existing machine".
+  file, a symlink into another location), so follow "Migrate an existing
+  machine".
 
 ## Install with the installer
 
@@ -59,8 +60,8 @@ python3 agent-defaults/install.py install
 area next to the script). The installer does three things:
 
 1. **Copies the canonical asset set** (shared instructions, AI-note policy,
-   setup guide, migration procedure, wrapper, reusable hooks) as stable
-   copies into the shared-data installation, documented default
+   setup guide, wrapper, reusable hooks) as stable copies into the
+   shared-data installation, documented default
    `~/.local/share/agent-defaults/`. Installed copies never change when this
    checkout switches branch, so a checkout can carry work in progress without
    altering what the machine runs.
@@ -167,20 +168,6 @@ git config --local agent-defaults.pre-commit "python3 .agents/check-skills.py"
 git config --local --add agent-defaults.pre-commit "python3 -m unittest discover -s .agents -p 'test_*.py'"
 ```
 
-## Retire the old sources after the merge
-
-The `migrate` subcommand of the installer is the post-merge migration. It
-installs the accepted revision, adopts hooks into the repositories you
-select, and retires the old sources that competed with the **Canonical
-copy**: the named assets of the old sync tree, the duplicate maintenance
-skills in the personal skill repositories, and the harness registrations
-that pointed at those duplicates. It plans by default and writes only with
-`--apply`; every old source is an explicit flag; divergent copies are
-preserved and reported rather than clobbered; unrelated material is never
-touched. The full procedure, the boundaries, and the post-apply checklist
-are in `MIGRATION.md` beside this guide. Nothing in this guide removes the
-old sources.
-
 ## Set up a new machine
 
 ### 1. Install the shared instructions
@@ -262,7 +249,7 @@ Example for Claude Code: symlink each skill folder from `~/.claude/skills/`
 into the checkouts; Claude follows symlinked skill folders.
 
 Ask the user about additional machine-specific skill repositories (a work
-machine may keep one on a company git host) and register those too.
+machine may keep one on a separate git host) and register those too.
 
 ### 4. Record the machine-specific installation inventory
 
@@ -352,14 +339,11 @@ configuration; ask the user for it.
 
 ## What this area ships
 
-Everything in the **Agent defaults** now ships from this area: the
-attribution wrapper, the installer, the per-repository hook installation,
-and the post-merge migration. See "Install with the installer", "Install
-hooks into a repository", and "Retire the old sources after the merge",
-plus step 5 above for the wrapper. The two user-invoked maintenance skills
-also belong to the **Agent defaults** and ship promoted into the
-productivity bucket: `sync-agent-notes` (reconcile shared instructions
-against the **Canonical copy** under a user gate) and `update-skills` (keep
-installed skills current). Retiring the old sources (the previous sync tree
-and the personal-repo copies) is the post-merge migration; nothing in this
-guide removes them.
+Everything in the **Agent defaults** ships from this area: the
+attribution wrapper, the installer, and the per-repository hook
+installation. See "Install with the installer", "Install hooks into a
+repository", plus step 5 above for the wrapper. The two user-invoked
+maintenance skills also belong to the **Agent defaults** and ship promoted
+into the productivity bucket: `sync-agent-notes` (reconcile shared
+instructions against the **Canonical copy** under a user gate) and
+`update-skills` (keep installed skills current).

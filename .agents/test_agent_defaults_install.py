@@ -36,7 +36,6 @@ ASSETS = {
     "AGENTS.md": "# shared instructions\n\nsource marker: shared v1\n",
     "AI-NOTE-POLICY.md": "# AI note policy\n\nsource marker: policy v1\n",
     "SETUP.md": "# setup guide\n\nsource marker: setup v1\n",
-    "MIGRATION.md": "# migration procedure\n\nsource marker: migration v1\n",
     "bin/git": "#!/usr/bin/env bash\n# source marker: wrapper v1\necho wrapper v1\n",
     "hooks/commit-msg": "#!/bin/sh\n# source marker: hook v1\nexit 0\n",
     "hooks/pre-commit": "#!/bin/sh\n# source marker: dispatcher v1\nexit 0\n",
@@ -445,9 +444,13 @@ class InstallerTest(unittest.TestCase):
         second = self.run_installer(*self.dest_flags, source=incomplete)
         self.assertNotEqual(second.returncode, 0)
         output = second.stdout + second.stderr
-        for rel in ("AI-NOTE-POLICY.md", "SETUP.md", "MIGRATION.md", "bin/git",
+        for rel in ("AI-NOTE-POLICY.md", "SETUP.md", "bin/git",
                     "hooks/commit-msg", "hooks/pre-commit"):
             self.assertIn(rel, output, f"the report must name the missing asset {rel}")
+        self.assertNotIn(
+            "MIGRATION.md", output,
+            "the retired migration guide must not be a required asset",
+        )
         self.assertFalse(self.data.exists(), "a failed install must not create destinations")
 
     def test_install_never_writes_user_global_git_config(self):
@@ -474,6 +477,50 @@ class InstallerTest(unittest.TestCase):
             )
         state = json.loads((self.data / "install-state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["source"], str(real.resolve()))
+
+    # --- the retired migration surface stays retired ---------------------
+
+    def test_retired_migration_asset_is_not_shipped(self):
+        # MIGRATION.md is retired. A source checkout that still carries it
+        # (an older revision) installs normally, and the retired asset never
+        # lands in the destinations, the report, or the recorded state.
+        (self.source / "MIGRATION.md").write_text(
+            "# migration procedure\n\nsource marker: migration v1\n",
+            encoding="utf-8",
+        )
+        result = self.run_installer(*self.dest_flags)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("MIGRATION", result.stdout)
+        self.assertFalse(
+            (self.data / "MIGRATION.md").exists(),
+            "the retired migration guide must not be shipped",
+        )
+        for root in (self.data, self.config, self.bin):
+            if root.exists():
+                self.assertFalse(
+                    any("MIGRATION" in path.name for path in root.rglob("*")),
+                    f"no retired migration asset may land under {root}",
+                )
+        state = json.loads((self.data / "install-state.json").read_text(encoding="utf-8"))
+        self.assertNotIn("MIGRATION.md", state["assets"])
+
+    def test_migrate_subcommand_is_gone(self):
+        # The retired migrate subcommand is not an undocumented CLI: the
+        # installer rejects it, and nothing is written.
+        result = subprocess.run(
+            [str(INSTALLER), "migrate", "--source", str(self.source)],
+            capture_output=True,
+            text=True,
+            cwd=str(self.base),
+            env=self.env,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("invalid choice", result.stderr)
+        self.assertFalse(self.data.exists(), "a rejected migrate must not write")
+        self.assertFalse(self.config.exists(), "a rejected migrate must not write")
+        self.assertFalse(self.bin.exists(), "a rejected migrate must not write")
 
 
 if __name__ == "__main__":
