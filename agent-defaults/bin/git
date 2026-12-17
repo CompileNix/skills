@@ -17,6 +17,9 @@
 #     hint for the agent. With no GUI backend available, the commit fails
 #     closed.
 #
+# A help invocation (-h or --help) of a guarded subcommand creates no
+# commit and passes straight through to the real git binary.
+#
 # Every other git invocation is passed straight through to the real git
 # binary.
 #
@@ -231,7 +234,8 @@ print_note() {
         echo "      real git binary: $REAL_GIT"
         echo "      It guards ${list%, }: blocked patterns refuse the message, and a commit"
         echo "      without --ai-attribution opens the AI attribution GUI gate (fail closed"
-        echo "      with no GUI backend). All other invocations pass through unchanged."
+        echo "      with no GUI backend). Help invocations (-h, --help) create no commit and"
+        echo "      pass through to the real git; all other invocations pass through unchanged."
     } >&2
 }
 
