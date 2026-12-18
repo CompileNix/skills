@@ -19,7 +19,7 @@ Type `/babysit-pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it a
 
 ## The gate, and where it stops
 
-The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. When a run directory exists, [proof](prove.md) must cover the head too and no unproven claim may apply; an unproven claim applies when the `verification.md` of the proof covering the head, by `prove`'s re-prove rule, names one on its `Unproven claims:` line (`Unproven claims: none` means none, and any named claim means unproven). When a review ledger exists, so must a passing review verdict; without a run directory, proof is not part of the gate.
+The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. When a run directory exists, [proof](prove.md) must cover the head too and no unproven claim may apply. When a review ledger exists, so must a passing review verdict; without a run directory, proof is not part of the gate.
 
 While babysitting, it also owns the PR's draft state and Verification section:
 
@@ -28,7 +28,7 @@ While babysitting, it also owns the PR's draft state and Verification section:
 | In a run on a ready PR or merged endpoint, the draft's cause has cleared (no unproven claim applies, or the review gate now passes) and every other gate condition holds on the latest head | Marks the draft ready |
 | A re-prove yields an unproven claim on a ready PR | Converts it back to a draft |
 | A draft is standalone (no run directory or ledger) | Never marks it ready; treats it as blocked and asks |
-| A fix or rebase changes the `verification.md` | Refreshes only the Verification section of the PR body, summarizing the new proof the way [pr](pr.md) does and running its secret and private-detail check first; the rest of the body stays untouched |
+| A fix or rebase changes the `verification.md` | Refreshes only the Verification section of the PR body from the new proof, the way [pr](pr.md) does; the rest of the body stays untouched |
 
 Where it stops depends on the endpoint:
 

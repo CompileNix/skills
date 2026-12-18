@@ -75,7 +75,7 @@ Proved at <full SHA>.
 - Tests kept: <test paths, or none>
 ```
 
-Write the `Unproven claims:` line exactly as `Unproven claims: none` when no claim is unproven: `none` is the recorded answer, not a placeholder to fill in. When any claim is unproven, write `Unproven claims:` followed by one entry per claim, `<claim>: tried <what was tried>; stopped by <limit or missing consent>`, and drop the word `none` entirely.
+Write the `Unproven claims:` line exactly as `Unproven claims: none` when no claim is unproven: `none` is the recorded answer, not a placeholder to fill in, and means no unproven claim applies. When any claim is unproven, write `Unproven claims:` followed by one entry per claim, `<claim>: tried <what was tried>; stopped by <limit or missing consent>`, and drop the word `none` entirely; an unproven claim applies when the line names a claim.
 
 The grant and every consent this proof used are recorded here too, so a standalone proof can be audited the same way a run's is.
 
@@ -88,4 +88,4 @@ Proof covers the final diff, so it is tied to the SHA it ran on. Prove again on 
 - any fix that changes behaviour;
 - a merge or rebase whose result changes behaviour: any non-trivial conflict resolution, or new base commits that touch the change's files.
 
-A summary proved at an older SHA still holds while every commit since it is comment-only or doc-only, and across a clean rebase onto base commits that touch none of the change's files.
+A summary proved at an older SHA still holds while every commit since it is comment-only or doc-only, and across a clean rebase onto base commits that touch none of the change's files (a clean rebase keeps the Proof and verdict per ADR 0008).

@@ -35,7 +35,7 @@ The PR opens ready for review so review bots run on it, except in two cases:
 | The review gate failed (a `ship-feature` run reports this) | Each open finding with both sides |
 | An unproven claim applies | The unproven claims in Verification |
 
-An unproven claim applies when the `verification.md` of the proof covering the head, by `prove`'s re-prove rule, lists one on its `Unproven claims:` line, or the caller reports one; `Unproven claims: none` means none, and any named claim means unproven. An existing ready PR in either case is converted to a draft. A draft becomes ready when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while one applies.
+An unproven claim applies when the proof covering the head lists one, or the caller reports one (see [prove](prove.md)). An existing ready PR in either case is converted to a draft. A draft becomes ready when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while one applies.
 
 Every piece of forge text ends with the **AI note** as its own final italic line, once, in the text's language (English or German). The wording depends on whether you review the text before it counts:
 
