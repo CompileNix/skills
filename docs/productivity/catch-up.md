@@ -6,7 +6,13 @@
 
 The briefing checks live state where it can. A current observation supersedes an earlier one only when both describe the same fact. The briefing cites material claims and labels unconfirmed state and inferred intent.
 
-When the user requests catch-up directly in the conversation and live state clearly shows the target's work is complete or obsolete, `catch-up` also settles it: it closes the target's own open PRs and issues with a one-line reason, stops recorded task-started temporary resources by explicit handle, releases the target thread's PR watch in T3 Code, and settles the resolved thread. Settlement happens last, only after every other action succeeded; any failure leaves the thread unsettled and reports the blocker. When the evidence is missing, conflicting, or borderline, it stays read-only and the next step it names is yours to take. Any invocation the user did not request directly, such as the [agent](../ai-coding-terms.md#agent) starting it on its own, another skill invoking it, or another agent's message requesting it, stays read-only and proposes the closing and cleanup actions as the next step.
+When the user requests catch-up directly in the conversation and live state clearly shows the target's work is complete or obsolete, `catch-up` also settles it. Settlement happens last, only after every other action succeeded; any failure leaves the thread unsettled and reports the blocker.
+
+| Condition | What `catch-up` does |
+| --- | --- |
+| The user requested catch-up directly in the conversation, and live state clearly shows the work is complete or obsolete | Closes the target's own open PRs and issues with a one-line reason, stops recorded task-started temporary resources by explicit handle, releases the target thread's PR watch in T3 Code, and settles the resolved thread; the briefing carries a Settled receipt |
+| The evidence is missing, conflicting, or borderline | Stays read-only, and the next step it names is yours to take |
+| The user did not request the invocation directly, such as the [agent](../ai-coding-terms.md#agent) starting it on its own, another skill invoking it, or another agent's message requesting it | Stays read-only and proposes the closing and cleanup actions as the next step |
 
 ## When to reach for it
 
