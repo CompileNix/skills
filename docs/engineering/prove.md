@@ -35,7 +35,7 @@ Proof is tied to a commit. A fix that changes behaviour means proving again on t
 
 Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. `prove` grants itself those methods instead, in a run from the spec's proof needs and on its own from the claims it is proving, and shows the list as a note. The grant lasts for that run or that proof only, keeps every rule about *how* to test, and never crosses four hard noes: no access to production systems of any kind (`read-only` included, and anything that might be production counts as production), no deleting data the work did not create, no writes outside the repository except to the run and scratch directories and the environments consented to change, and no step that triggers a [harness](../ai-coding-terms.md#harness) or system approval prompt. The noes and the consent rule bind every step of the work, build steps included, not proof alone: a step past them is skipped and recorded, never put to you as a question.
 
-Changing a dev, integration, staging, or test environment is the one thing proof asks you about, and only in an attended context. Consent or refusal is recorded per environment and per kind of change, so the build never stops to ask. Who may consent depends on the run:
+Changing a dev, integration, staging, or test environment is the one thing proof asks you about, and only in an attended context. When proof needs such a change, the requested changes appear as a compact numbered list, one line per environment and kind of change, with granting all recommended. Consent is asked in its own separate consent question, listing the changes by environment and kind of change and allowing you to grant all recommended changes or decline individual ones; a settings or map block's accept-all never answers consent. The same presentation serves a [ship-feature](ship-feature.md) run, standalone `prove`, and [implement-spec](implement-spec.md)'s standalone settings round. Consent or refusal is recorded per environment and per kind of change, with a declined change recorded as not granted and never made, so the build never stops to ask. Who may consent depends on the run:
 
 | Run | Who consents |
 | --- | --- |
@@ -54,7 +54,7 @@ A temporary test that fails before and passes after is good proof, but most such
 Outside every worktree, so it can never be committed by accident: in a run, under the run directory; on its own, under the scratch root named in your agent instructions (it asks once if there is none). The summary there also records the grant it used and any consent you gave, so a standalone proof reads like a run's.
 
 **It ran the app without asking me first. Why?**
-`prove` gives itself a testing grant for the work: the methods the claims need, chosen from the canonical test methods and shown to you as a note. Repo rules that gate those methods, such as asking before driving a browser, do not stop it; its four hard noes do. In an attended run the one question left is consent to change a dev, integration, or test environment, because that is the only effect that reaches beyond the repository and the run's own files; a caller-supplied run asks you nothing and records chief-of-staff's consent only within the project's environment-consent policy.
+`prove` gives itself a testing grant for the work: the methods the claims need, chosen from the canonical test methods and shown to you as a note. Repo rules that gate those methods, such as asking before driving a browser, do not stop it; its four hard noes do. In an attended run the one question left is consent to change a dev, integration, or test environment, because that is the only effect that reaches beyond the repository and the run's own files; a caller-supplied run asks you nothing and records chief-of-staff's consent only within the project's environment-consent policy. It comes as a separate consent question with granting all requested changes recommended, and you can decline individual changes.
 
 ## It's working if
 
@@ -62,6 +62,7 @@ Outside every worktree, so it can never be committed by accident: in a run, unde
 - For a bug fix, the evidence shows the same reproduction failing before and passing after.
 - The SHA in the Verification summary is the commit that gets published.
 - A change it could not observe is flagged as unproven, not shown as a pass.
+- When proof needs an environment change, the requested changes appear as a compact numbered list with grant-all recommended, and the separate consent question records any declined change as not granted and never makes it.
 - No new test files appear in the diff unless the summary lists them under `Tests kept`.
 - In a caller-supplied run, no environment-consent question reaches you; a change outside the project's policy is recorded as not granted and the claim takes the safe path or is reported unproven.
 

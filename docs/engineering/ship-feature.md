@@ -44,17 +44,25 @@ Alignment asks you for each thing at the point the run first needs it:
 
 | You are asked for | When, and why then |
 | --- | --- |
-| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), and which [model](../ai-coding-terms.md#model) does each kind of work ([model-map](model-map.md)); when a role is unmapped, the same round also offers to save the models you approve as your personal map or the repo map | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
-| Consent to change an environment proof needs, one line per change | Last, with the grant, and only when the finished spec shows proof needs such a change; it is the only test question alignment asks, and a change you decline is never made |
+| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), the [model map](model-map.md) for every role, and map persistence | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
+| Consent to change an environment proof needs, shown as a compact numbered list of changes by environment and kind of change, with granting all recommended | Last, with the grant, and only when the finished spec shows proof needs such a change; it is the only test question alignment asks, it keeps its own separate consent question, and a change you decline is recorded as not granted and never made |
+
+The run settings arrive as one compact numbered confirmation block with four fixed slots: Endpoint, Spec home, Model map, and Map persistence. Every slot is always shown, with a proposed value, finite alternatives inline where the slot is open, a recommended answer, and a short reason where useful. A preset Endpoint is marked settled, and Map persistence reads `not offered (all 7 base roles are mapped)` when every base role is mapped; otherwise it lists every unmapped base role with its model and target [effort](../ai-coding-terms.md#effort), and recommends Personal map first, with Repo map and skip alongside.
+
+The model map nests under its slot as compact bullets. Base roles that share a model, effort, layer, and route share one bullet; inherited review axes and workers fold into their parent as `(+ N axes, N workers)`, while any override or unreachable role keeps its own line. Each bullet shows only the target effort the model receives (`xHigh`, `medium`, or `default`), the layer token (`run`, `repo`, `personal`, `defaults`, `coordinator`), and the route token (`native`, `T3 <provider>`, `unreachable`). An unreachable role recommends accepting the coordinator's model explicitly, so accept-all never substitutes a model silently.
+
+After the block, the footer `Reply yes to accept all, or name a number to change.` works in any harness; where the harness has a question tool, one confirm-all question shows the recommended `Accept all` option first alongside a change option. A correction is applied and the full block shown again.
 
 The defaults come from your repo's run defaults, or from ready PR and scratch. The test seams and the testing grant are not asked of you: the agent settles them itself and shows them as notes, the grant within the limits [prove](prove.md#the-testing-grant) defines. The grant comes last, because only the finished spec says what proof needs.
 
 Design grilling runs in the ship-feature mode of the [grilling](../productivity/grilling.md) primitive. It asks only outcome-changing choices: scope, user-visible behaviour, cost, and hard-to-reverse calls. It stops when the design is spec-ready: no open branch would change what the spec says. The agent settles implementation details in its own judgement instead of putting them to you and states them in the closing confirmation so [to-spec](to-spec.md) can record them in the spec. The one brief confirmation of shared understanding before [to-spec](to-spec.md), showing the settled problem, decisions, implementation details, and out-of-scope, stays.
 
-When the settings round offers to save the map:
+When the grant shows proof needs an environment change, the requested changes appear as a compact numbered list, one line per environment and kind of change, with granting all recommended. Consent is asked in its own separate consent question, never by the settings block's accept-all, and allows declining individual changes; each answer is recorded, with a declined change marked not granted and never made.
 
-- A personal map answer is written at once.
-- A repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
+When Map persistence offers to save the map:
+
+- A Personal map answer is written at once.
+- A Repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
 
 Everything alignment learns about the codebase and the outside world lands as **notes** in the run directory, each indexed by the question it answers. The build reads that index before it plans, so it explores only the gaps the notes leave instead of reading the same code again. A finding that matters beyond the run belongs in the spec, the glossary, or an ADR; the notes themselves are never committed.
 
@@ -76,17 +84,18 @@ When you or a caller hands back a run directory, `ship-feature` continues from w
 
 ## It's working if
 
-- The settings round comes before the first grilling question in a direct run, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
+- The settings round comes before the first grilling question in a direct run as one compact numbered block showing all four fixed slots and the confirm-all footer, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
 - The design grilling asks only outcome-changing choices, stops at spec-ready, and lists any implementation details the agent settled in the closing confirmation so [to-spec](to-spec.md) can record them in the spec rather than asking you.
 - Before the spec is written, the design grilling ends with one brief confirmation of shared understanding that includes the settled implementation details.
 - A direct run asks you to consent to an environment change only with the grant, after the finished spec shows proof needs it, and a change you decline is never made.
 - After direct alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
 - A ready-PR run ends with the PR open and unmerged (ready, or a draft when the gate failed or a claim is unproven), and a report naming its head, how it was proved, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the alignment record, the notes with their index, a proof folder for the final commit, and a review ledger; none of it is committed.
-- With no map files, the settings round carries an item offering to save the models, and a repo map answer shows up as a separate map-only commit in the PR.
+- When every base role is mapped, Map persistence reads `not offered (all 7 base roles are mapped)`; with no map files it lists every unmapped base role and offers Personal map first and recommended, Repo map, and skip, and a repo map answer shows up as a separate map-only commit in the PR.
+- An environment-change request appears as its own compact numbered list and separate consent question, never as part of the settings block's accept-all, and a declined change never runs.
 - A caller-supplied run asks you no questions: its feature subagent gets alignment answers from chief-of-staff through the live channel or an Alignment question report, and reports blockers, waits, and final results to chief-of-staff.
 - A caller-supplied testing grant consents only inside the environment-consent policy; a change outside it is recorded as not granted and proof takes its safe path.
-- Handing a run directory back after an interruption continues where it stopped, on the same settings and models, and a caller-supplied resume never reopens user questions.
+- Handing a run directory back to `/ship-feature` after an interruption continues where it stopped, on the same settings and models, and a caller-supplied resume never reopens user questions.
 
 ## Where it fits
 
