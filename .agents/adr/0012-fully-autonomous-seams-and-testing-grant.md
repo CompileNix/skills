@@ -1,5 +1,7 @@
 # Fully autonomous seams and testing grant
 
+Superseded in part by [ADR 0019](./0019-remove-the-prove-skill-without-replacement.md): the **Testing grant** with its four hard noes, the environment-consent question, the safe path, and the draft-on-unproven rule are gone with the `prove` skill; fully autonomous **Seams** stand. The rest stands.
+
 Superseded in part by [ADR 0016](./0016-caller-named-grilling-mode-for-ship-feature.md): only this ADR's consequence line that `grilling` still puts every design decision to the user is superseded in part, since the `ship-feature` mode asks only outcome-changing decisions and the agent settles implementation details itself and states them in the closing confirmation for the spec. The rest stands.
 
 The agent decides test **Seams** and the **Testing grant** on its own everywhere: in a **Run** and in standalone `tdd`, `implement`, `implement-spec`, and `prove`. The **Approval escalation** is gone. A seam call that once escalated (a new seam where none fits, more than one seam or one below the highest, a seam that adds or changes a public interface, only a too-shallow seam, a conflict with the spec, an ADR, or the user's earlier words) is decided and recorded with its argument, and the final report lists these calls after any unproven claims. The seam note and the grant note stay, waiting on nothing.
