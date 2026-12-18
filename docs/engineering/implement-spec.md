@@ -67,8 +67,8 @@ prove → review-loop → publish to the endpoint
 | Endpoint | Gate passes | Gate passes, proof has an unproven claim | Gate fails |
 | --- | --- | --- | --- |
 | Reviewed branch | Report the branch; nothing is pushed | Report the branch and its unproven claim; nothing is pushed | Report the open findings |
-| Ready PR | [pr](pr.md) files it ready, [babysit-pr](babysit-pr.md) carries it through CI and bots; never merged | [pr](pr.md) files it as a draft, with the unproven claim in Verification, and [babysit-pr](babysit-pr.md) carries CI and bots; never marked ready, never merged | A draft PR listing the open findings with both sides, and a question to you |
-| Merged | As ready PR, then merged through branch protection | As ready PR's draft: the PR stays a draft, so it is never merged | As ready PR |
+| Ready PR | [pr](pr.md) files it ready, [babysit-pr](babysit-pr.md) carries it through CI and bots; never merged | [pr](pr.md) files it as a draft, with the unproven claim in Verification, and [babysit-pr](babysit-pr.md) carries CI and bots; it stays a draft and is never marked ready or merged while the claim is unproven, and a later re-prove that clears the claim lets `babysit-pr` mark it ready | A draft PR listing the open findings with both sides, and a question to you; when the run resumes after your answer and reaches publishing again, `pr` updates the PR and marks it ready once the gate has passed and no claim is unproven |
+| Merged | As ready PR, then merged through branch protection | As ready PR's draft: it stays a draft and unmerged while the claim is unproven, and a later re-prove that clears the claim lets `babysit-pr` mark it ready and merge it once the gate passes | As ready PR |
 
 ## Delegated build: three reports, no watch
 
@@ -99,8 +99,8 @@ A worktree holds only what Git tracks. Tests that read gitignored fixtures, loca
 
 One of two reasons:
 
-- A claim is **unproven**: no method inside the grant's limits could observe it after the safe path. This asks you nothing, and its Verification section names the claim; the PR stays a draft until you decide what to do with it.
-- The review loop ended failed (budget exhausted, a dispute unresolved, a fix that would not land) or a claim failed outright. The draft lists each open finding with the reviewer's side and the agent's, and the run asks you what it could not decide.
+- A claim is **unproven**: no method inside the grant's limits could observe it after the safe path. This asks you nothing, and its Verification section names the claim; the PR stays a draft while the claim is unproven, and a later re-prove that clears it lets `babysit-pr` mark the PR ready once the gate conditions hold.
+- The review loop ended failed (budget exhausted, a dispute unresolved, a fix that would not land) or a claim failed outright. The draft lists each open finding with the reviewer's side and the agent's, and the run asks you what it could not decide. When the run resumes after your answer and reaches publishing again, `pr` updates the PR and marks it ready once the gate has passed with no unproven claim.
 
 ## It's working if
 
@@ -111,7 +111,7 @@ One of two reasons:
 - Every issue's trace shows `tdd` running, with a failing test before the code.
 - The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
 - A ready-PR run ends with the PR open and unmerged, ready or waiting only for your approval, and a report naming its head, proof, and remaining risks.
-- A run whose proof leaves an unproven claim ends with a draft PR, that claim first in the report and in the PR's Verification section, and no question about it.
+- A run whose proof leaves an unproven claim ends with a draft PR, that claim first in the report and in the PR's Verification section, and no question about it; if a later re-prove clears the claim, `babysit-pr` marks the PR ready once the gate conditions hold.
 - In a delegated build, the build's own thread never asks you anything or holds a PR watch: each turn ends with a report to chief-of-staff, which decides it or carries the blocker to the milestone brief.
 
 ## Where it fits

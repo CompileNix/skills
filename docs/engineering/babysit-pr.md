@@ -19,7 +19,11 @@ Type `/babysit-pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it a
 
 ## The gate, and where it stops
 
-The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. When a run directory exists, [proof](prove.md) must cover the head too, and when a review ledger exists, so must a passing review verdict; without a run directory, proof is not part of the gate. Where it stops depends on the endpoint:
+The **gate** is the readiness check on the latest head: required checks green, review bots finished with each finding fixed or answered, no human review requesting changes, the branch up to date with its base and mergeable. When a run directory exists, [proof](prove.md) must cover the head too, and when a review ledger exists, so must a passing review verdict; without a run directory, proof is not part of the gate.
+
+A draft is not ready for review until `babysit-pr` marks it ready: on a ready-PR or merged endpoint it marks a draft ready when every other gate condition holds on the latest head and no unproven claim applies, and it never marks a draft ready while an unproven claim applies or the review gate has not passed. A re-prove that yields an unproven claim on a ready PR converts it back to a draft; a later re-prove that clears the claim and passes the gate conditions marks it ready again. A fix or rebase that changes the `verification.md` also refreshes the PR body's Verification section from the new file, leaving the rest of the body untouched.
+
+Where it stops depends on the endpoint:
 
 | Endpoint | When the gate passes |
 | --- | --- |
@@ -34,7 +38,7 @@ When the gate has not passed yet, what it does depends on who called it. A **del
 | The gate cannot pass for a reason other than an unproven claim, or another PR makes this one obsolete | Asks through the [harness](../ai-coding-terms.md#harness)'s question tool; with no answer, leaves the PR open and unmerged | Leaves the PR open and unmerged and hands the question up; the coordinator ends its turn with a blocker report, which reaches you in chief-of-staff's session |
 | Only a human approval stands in the way | Stops and says so rather than waiting on you | The same |
 
-A proof step past the testing grant's limits is not one of those questions: it takes [prove](prove.md)'s safe path, skipping the step and proving the claim with the strongest method inside the limits. If the claim stays unproven, the PR stays a draft, is never marked ready or merged whatever the endpoint, and babysitting still handles its CI and reviews, then stops and reports the claim without asking.
+A proof step past the testing grant's limits is not one of those questions: it takes [prove](prove.md)'s safe path, skipping the step and proving the claim with the strongest method inside the limits. If the claim stays unproven, the PR stays a draft and is never marked ready or merged while the claim is unproven, whatever the endpoint; babysitting still handles its CI and reviews, then stops and reports the claim without asking. When a later re-prove clears the claim and the gate conditions hold, babysitting marks the PR ready, and on a merged endpoint it merges once the gate passes. The unproven-claim check reads the `verification.md` of the proof covering the head, by `prove`'s re-prove rule, so a clean rebase keeps its proof; `Unproven claims: none` means none, and any named claim means unproven.
 
 ## Waiting without polling
 
@@ -57,6 +61,8 @@ Each reply ends with `Note: AI-generated.`, the variant for text nobody reviewed
 - No "still waiting" comments or messages appear while CI runs.
 - On a ready-PR run, the PR is still open and unmerged when it reports, and nothing is set to merge it behind you.
 - A PR with an unproven claim stays a draft and unmerged, and its CI and reviews are still handled.
+- A draft whose unproven claim is later proved is marked ready once the gate conditions hold.
+- A re-prove that changes verification updates the PR's Verification section and applies the resulting draft or ready state.
 - The report names the final head SHA, and the proof it cites covers that SHA.
 
 ## Where it fits

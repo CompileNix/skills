@@ -2,7 +2,7 @@
 
 ## What it does
 
-`ship-feature` takes one feature from an idea, a settled conversation, or code already on a branch to where you want it to stop: a reviewed integration branch, a ready PR, or a merged PR. A run has two phases. In the **alignment phase** the [agent](../ai-coding-terms.md#agent) settles everything the build could need from you, or from the caller in a caller-supplied run. In the **build phase**, [implement-spec](implement-spec.md) implements, proves, reviews, publishes, and babysits the PR without checking in.
+`ship-feature` takes one feature from an idea, a settled conversation, or code already on a branch to where you want it to stop: a reviewed integration branch, a ready PR, or a merged PR. A run has two phases. In the **alignment phase** the [agent](../ai-coding-terms.md#agent) settles everything the build could need from you, or from the caller in a caller-supplied run. In the **build phase**, [implement-spec](implement-spec.md) implements, proves, reviews, publishes, and babysits the PR without checking in. A ready-PR or merged run ends ready or merged only with a passed gate and no unproven claim; while the gate has failed or a claim is unproven, the PR stays a draft and is never merged.
 
 Alignment front-loads every decision, so the build can run [AFK](../ai-coding-terms.md#afk). A direct run is attended: the run settings come first, then the design ([grilling](../ai-coding-terms.md#grilling), or a summary to confirm), the [spec](../ai-coding-terms.md#spec) and its test seams, and last the testing grant, all settled before the first implementer starts. You approve the settings and the design, and the agent settles the seams and the grant itself and shows them as notes. The only test question alignment asks you is consent to an [environment](../ai-coding-terms.md#environment) change proof needs, put last, with the grant; afterwards the run interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool.
 
@@ -81,7 +81,7 @@ When you or a caller hands back a run directory, `ship-feature` continues from w
 - Before the spec is written, the design grilling ends with one brief confirmation of shared understanding that includes the settled implementation details.
 - A direct run asks you to consent to an environment change only with the grant, after the finished spec shows proof needs it, and a change you decline is never made.
 - After direct alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
-- A ready-PR run ends with the PR open and unmerged, and a report naming its head, how it was proved, the review verdict, and the risks that remain.
+- A ready-PR run ends with the PR open and unmerged (ready, or a draft when the gate failed or a claim is unproven), and a report naming its head, how it was proved, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the alignment record, the notes with their index, a proof folder for the final commit, and a review ledger; none of it is committed.
 - With no map files, the settings round carries an item offering to save the models, and a repo map answer shows up as a separate map-only commit in the PR.
 - A caller-supplied run asks you no questions: its feature subagent gets alignment answers from chief-of-staff through the live channel or an Alignment question report, and reports blockers, waits, and final results to chief-of-staff.

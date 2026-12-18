@@ -19,13 +19,15 @@ Type `/prove`, or the agent reaches for it automatically when a task fits: you a
 
 ## Claims, and the evidence for each
 
-`prove` turns the change into **claims**: in a run, one per user story in the [spec](../ai-coding-terms.md#spec); on its own, one per behaviour the diff changes. Each claim gets the most direct method available, and ends in one of three states:
+`prove` turns the change into **claims**: in a run, one per user story in the [spec](../ai-coding-terms.md#spec); on its own, one per behaviour the diff changes. Claims cover what a user of the change does and sees before publication; what the coordinator does afterwards (filing or publishing the PR, marking it ready, merging) is never a claim. Each claim gets the most direct method available, and ends in one of three states:
 
 | State | Meaning | What happens |
 | --- | --- | --- |
 | Proved | Evidence on the commit under test shows it working | It appears in the Verification summary |
 | Failed | Evidence shows it broken | A blocker finding goes back to whoever owns the change; `prove` fixes nothing itself |
-| Unproven | No method inside the grant's limits could observe it | Flagged in the Verification summary under `Unproven claims` and printed first in the report; the work carries on |
+| Unproven | No method inside the grant's limits could observe it | Flagged on the Verification summary's `Unproven claims:` line and printed first in the report; the work carries on |
+
+The summary's `Unproven claims:` line reads exactly `Unproven claims: none` when no claim is unproven, and names each unproven claim with what was tried and the limit or missing consent that stopped it otherwise.
 
 Proof is tied to a commit. A fix that changes behaviour means proving again on the new commit, and so does a rebase that changes behaviour: a non-trivial conflict resolution, or new base commits that touch the change's files. A clean rebase onto unrelated base changes keeps the proof. Either way, the summary describes what is actually shipped.
 

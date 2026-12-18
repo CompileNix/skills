@@ -57,6 +57,10 @@ _Avoid_: execution phase, AFK mode
 **Endpoint**:
 Where a **Run** stops, chosen in its **Alignment phase**: a reviewed **Integration branch**, a ready PR left unmerged, or a merged PR.
 
+**Draft PR**:
+A PR that is not open for review because its review gate failed or a **Proof** claim is unproven. A draft is not an **Endpoint**: it returns to ready once its cause clears, and it is never merged while a claim is unproven.
+_Avoid_: draft endpoint, work-in-progress PR
+
 **Integration branch**:
 The single branch on which a **Run** lands all of its work.
 
@@ -153,6 +157,7 @@ _Avoid_: automatic sync permission
 - A **Run** has one **Alignment phase** followed by one **Build phase**, lands on one **Integration branch**, and stops at one **Endpoint**
 - A **Milestone** holds one or more **Runs** and ends with a **Milestone brief**
 - A **Feature subagent** runs one caller-supplied **Run**
+- A **Draft PR** is a provisional state of a PR on a ready-PR or merged **Endpoint**, not an **Endpoint** of its own
 - A **Delegated build** is a **Build phase**; the coordinator that started it relays its questions and waits
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
 - The **Model map** assigns one model to each **Role**
