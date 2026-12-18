@@ -33,7 +33,7 @@ The run starts wherever the work stands, so you never repeat yourself:
 
 | The work is | The run |
 | --- | --- |
-| A design still open | Grills you with [grill-with-docs](grill-with-docs.md), recording terms and decisions in `GLOSSARY.md` and ADRs as they land |
+| A design still open | Grills you with [grill-with-docs](grill-with-docs.md) in its ship-feature grilling mode, recording terms and decisions in `GLOSSARY.md` and ADRs as they land |
 | A design already settled in the conversation | Shows you a summary to confirm instead of grilling again |
 | Code already on a branch | Confirms the intent, writes the spec from the conversation and the diff, and starts the build at proof |
 
@@ -48,6 +48,8 @@ Alignment asks you for each thing at the point the run first needs it:
 
 The defaults come from your repo's run defaults, or from ready PR and scratch. The test seams and the testing grant are not asked of you: the agent settles them itself and shows them as notes, the grant within the limits [prove](prove.md#the-testing-grant) defines. The grant comes last, because only the finished spec says what proof needs.
 
+Design grilling runs in the ship-feature mode of the [grilling](../productivity/grilling.md) primitive. It asks only outcome-changing choices: scope, user-visible behaviour, cost, and hard-to-reverse calls. It stops when the design is spec-ready: no open branch would change what the spec says. The agent settles implementation details in its own judgement instead of putting them to you and states them in the closing confirmation so [to-spec](to-spec.md) can record them in the spec. The one brief confirmation of shared understanding before [to-spec](to-spec.md), showing the settled problem, decisions, implementation details, and out-of-scope, stays.
+
 When the settings round offers to save the map:
 
 - A personal map answer is written at once.
@@ -61,7 +63,9 @@ Slicing the work into a task graph is the build's job, because once the spec, it
 
 ## It's working if
 
-- The settings round comes before the first grilling question, and the first grilling question asks for a decision, never a fact the code could answer.
+- The settings round comes before the first grilling question, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
+- The design grilling asks only outcome-changing choices, stops at spec-ready, and lists any implementation details the agent settled in the closing confirmation so [to-spec](to-spec.md) can record them in the spec rather than asking you.
+- Before the spec is written, the design grilling ends with one brief confirmation of shared understanding that includes the settled implementation details.
 - After alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
 - A ready-PR run ends with the PR open and unmerged, and a report naming its head, how it was proved, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the notes with their index, a proof folder for the final commit, and a review ledger; none of it is committed.
