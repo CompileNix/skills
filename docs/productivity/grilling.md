@@ -30,9 +30,22 @@ Inside a round, every question has a fixed format: numbered and titled behind a 
 
 After the written round, if your [harness](../ai-coding-terms.md#harness) has a question tool, the agent also puts the round to you there, so you can pick answers instead of typing them. The written round keeps the reasoning. Each question in the dialog makes sense without it and offers the same options in the same order, with A first and labelled "(Recommended)". Where the tool allows fewer options than a question has, the dialog shows A and the strongest alternatives, and you pick any other by typing its letter. A round larger than the tool allows is split across calls. With no question tool, you answer the written round by number and letter.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](../ai-coding-terms.md#environment) can settle, the agent dispatches a [sub-agent](../ai-coding-terms.md#subagent) to find out rather than asking you. A skill that runs `grilling` can also name a role and a notes directory for that legwork, as a [ship-feature](../engineering/ship-feature.md) run does: the sub-agents then run on the [model](../ai-coding-terms.md#model) and route the caller resolved for that role (resolved through [model-map](../engineering/model-map.md) when it handed none), and each finding lands as a note indexed in the directory's `index.md`, so later work reuses it instead of looking it up again. Without them, it dispatches as usual. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](../ai-coding-terms.md#environment) can settle, the agent dispatches a [sub-agent](../ai-coding-terms.md#subagent) to find out rather than asking you. A skill that runs `grilling` can also name a role and a notes directory for that legwork, as a [ship-feature](../engineering/ship-feature.md) run does: the sub-agents then run on the [model](../ai-coding-terms.md#model) and route the caller resolved for that role (resolved through [model-map](../engineering/model-map.md) when it handed none), and each finding lands as a note indexed in the directory's `index.md`, so later work reuses it instead of looking it up again. Without them, it dispatches as usual. In default grilling, decisions are yours, and the agent must wait for them; an agent running `grilling` that answers its own decisions has broken the skill. The default session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
 The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
+
+## Grilling modes
+
+`grilling` has one caller-named **grilling mode**. A caller names it only when it wants something other than the default; with no mode named, the interview stays exhaustive.
+
+| Mode | What grilling asks | When it stops |
+| --- | --- | --- |
+| Default (no mode named) | the whole frontier in each round, with every branch of the design tree visited | the frontier is empty |
+| ship-feature mode | only **outcome-changing** decisions: scope, user-visible behaviour, cost, and hard-to-reverse calls | the design is **spec-ready** |
+
+In the ship-feature mode the agent settles **implementation details** in its own judgement instead of putting them to you, and will record them in the spec. `spec-ready` means no open branch would change what the spec says; any remaining details are settled by the agent and recorded in the spec. The mode keeps the shared round format, fact-finding by the agent, and one brief shared-understanding confirmation before the caller moves on.
+
+Standalone `/grilling`, `/grill-me`, and a `grill-with-docs` session with no mode named all run the default exhaustive interview. A `ship-feature` run names the ship-feature mode through `grill-with-docs` for its design alignment.
 
 ## What lives here and what lives in the wrappers
 
@@ -47,7 +60,7 @@ This page covers the mechanism. The wrapper skills' pages cover how each one use
 ## Common questions
 
 **Can I cap the number of questions?**
-No, and a cap is out of scope on purpose. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. The intended control is plain language. Tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
+No, and a cap is out of scope on purpose. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. The intended control is plain language. Tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces. In the ship-feature mode, the `spec-ready` stop is a scope stop rather than a question cap: grilling stops asking when no open branch would change the spec, however many questions that takes.
 
 **I installed `grill-me` on its own and nothing happens.**
 `grill-me` is a one-line skill whose whole body is "run a `/grilling` session", so it needs this skill installed too. The same is true of `grill-with-docs`, which additionally needs [domain-modeling](../engineering/domain-modeling.md). Installing the whole set avoids the problem; installing selectively means installing the primitives as well.
@@ -60,8 +73,8 @@ No, and a cap is out of scope on purpose. Some plans need three questions and so
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
-- Question count stays high while round count stays low.
+- In default grilling, question count stays high while round count stays low; in the ship-feature mode, questions stay on outcome-changing decisions and implementation details land in the spec rather than in questions.
 
 ## Where it fits
 
-`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](grill-me.md) and [grill-with-docs](../engineering/grill-with-docs.md) are its two named front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](../engineering/to-spec.md), whether you drive it by hand or a [ship-feature](../engineering/ship-feature.md) run calls it once its settings are approved. [wayfinder](../engineering/wayfinder.md) runs it to resolve decision issues, [triage](../engineering/triage.md) to grill a vague report into a workable one, and [improve-codebase-architecture](../engineering/improve-codebase-architecture.md) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [which-skill](../engineering/which-skill.md) routes you.
+`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](grill-me.md) and [grill-with-docs](../engineering/grill-with-docs.md) are its two named front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](../engineering/to-spec.md), whether you drive it by hand or a [ship-feature](../engineering/ship-feature.md) run calls it in the ship-feature mode once its settings are approved. [wayfinder](../engineering/wayfinder.md) runs it to resolve decision issues, [triage](../engineering/triage.md) to grill a vague report into a workable one, and [improve-codebase-architecture](../engineering/improve-codebase-architecture.md) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [which-skill](../engineering/which-skill.md) routes you.
