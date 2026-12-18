@@ -135,7 +135,7 @@ _Avoid_: resolved candidate, stale finding
 
 **Settled thread**:
 A thread whose work is complete or obsolete, set aside so it leaves the user's attention. Distinct from settling a decision.
-_Avoid_: archived thread, snoozed thread, completed thread
+_Avoid_: archived, snoozed, completed thread
 
 **Agent defaults**:
 The shared instructions, policies, setup guidance, and tools that define the baseline for an agent installation across machines.
