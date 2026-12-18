@@ -22,11 +22,11 @@ Reach for it when the build is too big for one agent [session](../ai-coding-term
 
 ## Prerequisites
 
-The tracker home needs the tracker and triage labels configured; when they are missing, `to-spec` runs `setup-skills` itself first. Scratch and Git homes need no setup.
+The tracker home needs the tracker and triage labels configured; when they are missing, `to-spec` runs `setup-skills` itself first, except in a caller-supplied run, where a missing tracker configuration goes back to the caller as a blocker or alignment question rather than prompting the user. Scratch and Git homes need no setup; in a caller-supplied run a missing scratch root is returned to the caller the same way.
 
 ## Spec homes
 
-Name the home when you invoke it. Otherwise it takes the default from the run defaults [setup-skills](setup-skills.md) wrote, and with none, scratch.
+Name the home when you invoke it. Otherwise it takes the default from the run defaults [setup-skills](setup-skills.md) wrote, and with none, scratch. In a caller-supplied run, the caller-named home and location are used, and no user question is asked.
 
 | Home | Where it lands | Pick it when |
 | --- | --- | --- |
