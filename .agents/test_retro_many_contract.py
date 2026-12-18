@@ -5,9 +5,11 @@ skills/engineering/retro-many/SKILL.md, its docs page, the two README
 mirrors, the openai.yaml short_description, and GLOSSARY.md is the
 behavior. Every expected literal below comes from the run's spec
 "Approved wording (verbatim, the contract)" section (passages A through
-L, plus the glossary entries of M), the user-approved contract, never
-from the implementation's own phrasing, so the test can never pass by
-re-reading what the skill happens to say.
+L, plus the glossary entries of M), the user-approved contract, except
+the confirmation block literals (D and E), which come from the compact
+confirmation format spec and were chosen with this issue's skill change.
+The literals are never taken from the implementation by re-reading what
+the skill happens to say.
 
 The seam catches re-sync drift and contract regressions: a stale README
 mirror, a resurrected "no cap", a dropped default, a missing new section
@@ -72,21 +74,67 @@ APPROVED_RESOLVER = (
     "sessions itself."
 )
 
-# D. Confirmation item 4 (both Roles).
-APPROVED_CONFIRMATION_ROLES = (
-    "The models of the Roles the sweep dispatches, `explore` and "
-    "`retro`: for each, the model, the effort (requested and "
-    "translated), the layer it came from, and the route, as "
-    "`model-map`'s standalone confirmation requires."
+# D. Confirmation block opener and fixed six slots.
+APPROVED_CONFIRMATION_BLOCK = (
+    "Show the confirmation as a numbered block of six fixed slots, all "
+    "always shown, each carrying a recommended answer:"
+)
+APPROVED_CONFIRMATION_SLOTS = (
+    "1. Sessions that will run: harness, date, size, and title for each.",
+    "2. Skipped sessions: each with its reason, or `none` when empty.",
+    (
+        "3. Running total: the count and total size of the sessions that "
+        "will run. The skipped sessions are listed separately and are "
+        "not in these numbers."
+    ),
+    (
+        "4. Model map: the Roles the sweep dispatches, `explore` and "
+        "`retro`, as a bullet list nested under this item in `model-map`'s "
+        "compact form `- <roles>: <model> @ <effort> (<layer> / <route>)`. "
+        "Roles that share the same model, effort, layer, and route share "
+        "one bullet; inherited review axes and workers fold into their "
+        "parent's bullet as a count, while any axis or worker with its "
+        "own model, effort, layer, or route gets its own bullet; effort "
+        "shows only the target level actually sent, or `default` when the "
+        "model reports no levels; layer tokens are `run`, `repo`, "
+        "`personal`, `defaults`, and `coordinator`; route tokens are "
+        "`native`, `T3 <provider>`, and `unreachable`. An unreachable "
+        "role gets its own bullet with its model, layer, and route token, "
+        "and its recommended resolution is accepting the Coordinator's "
+        "model, alongside the alternatives to pick another model or make "
+        "the model reachable."
+    ),
+    (
+        "5. Map persistence: always shown. It reads `not offered (all 7 "
+        "base roles are mapped)` when all seven base roles are mapped; "
+        "otherwise it lists every Unmapped base role with its model and "
+        "target effort and offers Personal map first and recommended "
+        "(written at once), Repo map, and skip, or outside a Git "
+        "repository only Personal map and skip. The sweep dispatches only "
+        "`explore` and `retro`, so any other Unmapped base Role is "
+        "resolved for the offer only."
+    ),
+    (
+        "6. Batch size: how many workers the sweep keeps in flight at a "
+        "time. The default is 10, recommended, with any positive integer "
+        "as the alternative. It must be a positive integer: a value that "
+        "is not one is refused and the full block shown again. A sweep "
+        "with fewer sessions than the batch size runs every session at "
+        "once."
+    ),
 )
 
-# E. Confirmation item 6 (batch size, default 10).
-APPROVED_CONFIRMATION_ITEM = (
-    "The batch size: how many workers the sweep keeps in flight at a "
-    "time. The default is 10. It must be a positive integer: a value "
-    "that is not one is refused and the confirmation shown again. A "
-    "sweep with fewer sessions than the batch size runs every session "
-    "at once."
+# E. Confirmation footer, confirm-all question, and correction re-show.
+APPROVED_CONFIRMATION_FOOTER = (
+    "Show the footer `Reply yes to accept all, or name a number to "
+    "change.` When the harness has a question tool, also ask one "
+    "confirm-all question with the recommended option `Accept all` first "
+    "and a change option (for example `Change an item`). A user can name "
+    "a numbered item and its new value in the answer or free-form text. "
+    "A correction, a different session list or a different model, is "
+    "applied and the full block shown again. The confirmation is done "
+    "when the user approves the block. The same format works without a "
+    "question tool through the written footer."
 )
 
 # F. Persist-offer item, scope sentence.
@@ -317,14 +365,67 @@ class RetroManyContractTest(unittest.TestCase):
     def test_confirmation_resolves_both_dispatched_roles(self):
         for literal in (
             APPROVED_CONFIRMATION_PREAMBLE,
-            APPROVED_CONFIRMATION_ROLES,
             APPROVED_PERSIST_SCOPE,
         ):
             with self.subTest(literal=literal[:48]):
                 self.assertIn(literal, self.skill)
 
-    def test_confirmation_item_carries_batch_size_with_default_10(self):
-        self.assertIn(APPROVED_CONFIRMATION_ITEM, self.skill)
+    def test_confirmation_block_has_six_fixed_slots(self):
+        self.assertIn(APPROVED_CONFIRMATION_BLOCK, self.skill)
+        for slot in APPROVED_CONFIRMATION_SLOTS:
+            with self.subTest(slot=slot[:48]):
+                self.assertIn(slot, self.skill)
+        positions = [self.skill.index(slot) for slot in APPROVED_CONFIRMATION_SLOTS]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_confirmation_model_map_uses_compact_rules_and_tokens(self):
+        slot = APPROVED_CONFIRMATION_SLOTS[3]
+        for rule_or_token in (
+            "share one bullet",
+            "fold into their parent's bullet as a count",
+            "gets its own bullet",
+            "only the target level actually sent",
+            "`default` when the model reports no levels",
+            "`run`, `repo`, `personal`, `defaults`, and `coordinator`",
+            "`native`, `T3 <provider>`, and `unreachable`",
+            "accepting the Coordinator's model",
+        ):
+            with self.subTest(rule=rule_or_token):
+                self.assertIn(rule_or_token, self.skill)
+                self.assertIn(rule_or_token, slot)
+
+    def test_confirmation_persistence_slot_is_always_shown(self):
+        slot = APPROVED_CONFIRMATION_SLOTS[4]
+        for literal in (
+            "always shown",
+            "`not offered (all 7 base roles are mapped)`",
+            "Personal map first and recommended",
+            "Repo map, and skip",
+        ):
+            with self.subTest(literal=literal):
+                self.assertIn(literal, self.skill)
+
+    def test_confirmation_batch_size_carries_default_10_and_refusal(self):
+        slot = APPROVED_CONFIRMATION_SLOTS[5]
+        for literal in (
+            "The default is 10, recommended",
+            "any positive integer",
+            "a value that is not one is refused and the full block shown again",
+        ):
+            with self.subTest(literal=literal):
+                self.assertIn(literal, self.skill)
+                self.assertIn(literal, slot)
+
+    def test_confirmation_has_confirm_all_footer_and_correction_res_show(self):
+        self.assertIn(APPROVED_CONFIRMATION_FOOTER, self.skill)
+        for literal in (
+            "Reply yes to accept all, or name a number to change.",
+            "one confirm-all question",
+            "recommended option `Accept all` first",
+            "A correction, a different session list or a different model, is applied and the full block shown again.",
+        ):
+            with self.subTest(literal=literal):
+                self.assertIn(literal, self.skill)
 
     # H and I: fan out, dispatch rule and dependency.
 
