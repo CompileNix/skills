@@ -31,9 +31,17 @@ Proof is tied to a commit. A fix that changes behaviour means proving again on t
 
 ## The testing grant
 
-Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. `prove` grants itself those methods instead, in a run from the spec's proof needs and on its own from the claims it is proving, and shows the list as a note. The grant lasts for that run or that proof only, keeps every rule about *how* to test, and never crosses four hard noes: no access to production systems of any kind (`read-only` included, and anything that might be production counts as production), no deleting data the work did not create, no writes outside the repository except to the run and scratch directories and the environments you consented to change, and no step that triggers a [harness](../ai-coding-terms.md#harness) or system approval prompt. The noes and the consent rule bind every step of the work, build steps included, not proof alone: a step past them is skipped and recorded, never put to you as a question.
+Many repos ask the agent to check before running the app, driving a browser, or taking over the screen. `prove` grants itself those methods instead, in a run from the spec's proof needs and on its own from the claims it is proving, and shows the list as a note. The grant lasts for that run or that proof only, keeps every rule about *how* to test, and never crosses four hard noes: no access to production systems of any kind (`read-only` included, and anything that might be production counts as production), no deleting data the work did not create, no writes outside the repository except to the run and scratch directories and the environments consented to change, and no step that triggers a [harness](../ai-coding-terms.md#harness) or system approval prompt. The noes and the consent rule bind every step of the work, build steps included, not proof alone: a step past them is skipped and recorded, never put to you as a question.
 
-Changing a dev, integration, staging, or test environment is the one thing proof asks you about: in a run the question comes once during alignment, and the answer is recorded per environment and per kind of change, so the build never stops to ask. A step past a no, or a change you did not consent to, is skipped and the claim is proved another way inside the limits. If that also fails, the claim is reported as unproven, flagged in the Verification section and first in the report, and the work carries on. If the build needs a method the repo gates and the grant lacks, proof adds it inside the limits, records the reason, and reports it.
+Changing a dev, integration, staging, or test environment is the one thing proof asks you about, and only in an attended context. Consent or refusal is recorded per environment and per kind of change, so the build never stops to ask. Who may consent depends on the run:
+
+| Run | Who consents |
+| --- | --- |
+| Attended run (a direct [ship-feature](ship-feature.md) run or an attended build) | You consent once during Alignment, per environment and kind of change; a change you decline is recorded as not granted |
+| Standalone proof | You consent at the point of need, per environment and kind of change; a change you decline is recorded as not granted |
+| Caller-supplied run (a [chief-of-staff](chief-of-staff.md) feature subagent) | No user question is asked; chief-of-staff consents only within the project's recorded environment-consent policy, per environment and kind of change, and records the decision. Anything outside that policy is recorded as not granted, chief-of-staff cannot widen the policy without you, and proof takes the safe path |
+
+Consent is never added mid-build. A step past a no, or a change not consented to, is skipped and the claim is proved another way inside the limits. If that also fails, the claim is reported as unproven, flagged in the Verification section and first in the report, and the work carries on. If the build needs a method the repo gates and the grant lacks, proof adds it inside the limits, records the reason, and reports it.
 
 ## Common questions
 
@@ -44,7 +52,7 @@ A temporary test that fails before and passes after is good proof, but most such
 Outside every worktree, so it can never be committed by accident: in a run, under the run directory; on its own, under the scratch root named in your agent instructions (it asks once if there is none). The summary there also records the grant it used and any consent you gave, so a standalone proof reads like a run's.
 
 **It ran the app without asking me first. Why?**
-`prove` gives itself a testing grant for the work: the methods the claims need, chosen from the canonical test methods and shown to you as a note. Repo rules that gate those methods, such as asking before driving a browser, do not stop it; its four hard noes do. The one question left is consent to change a dev, integration, or test environment, because that is the only effect that reaches beyond the repository and the run's own files.
+`prove` gives itself a testing grant for the work: the methods the claims need, chosen from the canonical test methods and shown to you as a note. Repo rules that gate those methods, such as asking before driving a browser, do not stop it; its four hard noes do. In an attended run the one question left is consent to change a dev, integration, or test environment, because that is the only effect that reaches beyond the repository and the run's own files; a caller-supplied run asks you nothing and records chief-of-staff's consent only within the project's environment-consent policy.
 
 ## It's working if
 
@@ -53,7 +61,8 @@ Outside every worktree, so it can never be committed by accident: in a run, unde
 - The SHA in the Verification summary is the commit that gets published.
 - A change it could not observe is flagged as unproven, not shown as a pass.
 - No new test files appear in the diff unless the summary lists them under `Tests kept`.
+- In a caller-supplied run, no environment-consent question reaches you; a change outside the project's policy is recorded as not granted and the claim takes the safe path or is reported unproven.
 
 ## Where it fits
 
-`prove` is a step of the `ship-feature` build: once every issue has landed, [implement-spec](implement-spec.md) proves the integration tip, then reviews it, then publishes it. Proof failures enter the review ledger as blockers. It is also a reach-for-it-anytime standalone on any change. Its neighbours are [tdd](tdd.md), whose seam tests it complements rather than replaces, and [pr](pr.md), whose Verification section carries its summary. [which-skill](which-skill.md) routes you across the whole set.
+`prove` is a step of the `ship-feature` build: once every issue has landed, [implement-spec](implement-spec.md) proves the integration tip, then reviews it, then publishes it. Proof failures enter the review ledger as blockers. A caller-supplied [chief-of-staff](chief-of-staff.md) run reaches the same proof through its feature subagent, where chief-of-staff's policy-bound consent replaces your answer and no question reaches you. It is also a reach-for-it-anytime standalone on any change. Its neighbours are [tdd](tdd.md), whose seam tests it complements rather than replaces, and [pr](pr.md), whose Verification section carries its summary. [which-skill](which-skill.md) routes you across the whole set.
