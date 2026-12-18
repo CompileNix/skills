@@ -2,7 +2,7 @@
 
 `grilling` accepts a caller-named **grilling mode**. A caller names a mode only when it wants non-default behavior; with no mode named, the skill keeps its exhaustive interview unchanged. A `ship-feature` run names the `ship-feature` mode when its alignment phase invokes grilling through `grill-with-docs`, alongside the `explore` role and the run's notes directory.
 
-In the `ship-feature` mode, grilling asks only **outcome-changing** decisions: scope, user-visible behaviour, cost, and hard-to-reverse calls. The agent settles implementation details in its own judgement and records them in the spec rather than putting them to the user. Grilling stops when the design is **spec-ready**: no open branch would change what the spec says, and any remaining details are settled by the agent and recorded in the spec. The shared round format, fact-finding by the agent, and one brief shared-understanding confirmation before the caller moves to `to-spec` all stay.
+In the `ship-feature` mode, grilling asks only **outcome-changing** decisions: scope, user-visible behaviour, cost, and hard-to-reverse calls. Instead of putting implementation details to the user, the agent settles them in its own judgement and states them in the closing confirmation so `to-spec` can record them in the spec. Grilling stops when the design is **spec-ready**: no open branch would change what the spec says, and any remaining details are settled by the agent and stated in the confirmation so `to-spec` can record them in the spec. The shared round format, fact-finding by the agent, and one brief shared-understanding confirmation showing the settled problem, decisions, implementation details, and out-of-scope before the caller moves to `to-spec` all stay.
 
 Standalone grilling, `grill-with-docs` called without a mode, and every other caller keep the exhaustive default: the whole frontier in each round, every branch of the design tree visited, facts looked up rather than asked, and a frontier-empty stop condition.
 
@@ -18,6 +18,6 @@ Standalone grilling, `grill-with-docs` called without a mode, and every other ca
 
 ## Consequences
 
-This ADR supersedes in part [ADR 0011](./0011-auto-approved-seams-and-testing-grant.md) and [ADR 0012](./0012-fully-autonomous-seams-and-testing-grant.md): ADR 0012's consequence line that `grilling` still puts every design decision to the user no longer holds in full, because the `ship-feature` mode asks only outcome-changing decisions and the agent settles implementation details and records them in the spec. The rest of both ADRs stands.
+This ADR supersedes in part [ADR 0011](./0011-auto-approved-seams-and-testing-grant.md) and [ADR 0012](./0012-fully-autonomous-seams-and-testing-grant.md): ADR 0012's consequence line that `grilling` still puts every design decision to the user no longer holds in full, because the `ship-feature` mode asks only outcome-changing decisions and the agent settles implementation details and states them in the closing confirmation for the spec rather than putting them to the user. The rest of both ADRs stands.
 
 README entries, skill names, and invocation frontmatter stay unchanged. There is no question cap: in the `ship-feature` mode, `spec-ready` is a scope stop, not a limit on how many questions are asked, and in the default mode plain-language control remains the way to wrap up.

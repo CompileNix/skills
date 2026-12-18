@@ -43,7 +43,7 @@ The frontier has one limit. The agent chooses it by judgement; it does not compu
 | Default (no mode named) | the whole frontier in each round, with every branch of the design tree visited | the frontier is empty |
 | ship-feature mode | only **outcome-changing** decisions: scope, user-visible behaviour, cost, and hard-to-reverse calls | the design is **spec-ready** |
 
-In the ship-feature mode the agent settles **implementation details** in its own judgement instead of putting them to you, and will record them in the spec. `spec-ready` means no open branch would change what the spec says; any remaining details are settled by the agent and recorded in the spec. The mode keeps the shared round format, fact-finding by the agent, and one brief shared-understanding confirmation before the caller moves on.
+In the ship-feature mode the agent settles **implementation details** in its own judgement instead of putting them to you, and states them in the closing confirmation so `to-spec` can record them in the spec. The design is `spec-ready` when no open branch would change what the spec says; any remaining details are settled by the agent and stated in the confirmation so `to-spec` can record them in the spec. The mode keeps the shared round format, fact-finding by the agent, and one brief shared-understanding confirmation showing the settled problem, decisions, implementation details, and out-of-scope before the caller moves on.
 
 Standalone `/grilling`, `/grill-me`, and a `grill-with-docs` session with no mode named all run the default exhaustive interview. A `ship-feature` run names the ship-feature mode through `grill-with-docs` for its design alignment.
 
@@ -73,7 +73,7 @@ No, and a cap is out of scope on purpose. Some plans need three questions and so
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
-- In default grilling, question count stays high while round count stays low; in the ship-feature mode, questions stay on outcome-changing decisions and implementation details land in the spec rather than in questions.
+- In default grilling, question count stays high while round count stays low; in the ship-feature mode, questions stay on outcome-changing decisions and implementation details are stated in the closing confirmation to land in the spec rather than in questions.
 
 ## Where it fits
 
