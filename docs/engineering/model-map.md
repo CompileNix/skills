@@ -2,7 +2,7 @@
 
 ## What it does
 
-`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning [effort](../ai-coding-terms.md#effort), runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `prove`, `review`, `retro` for the per-session retro workers of [retro-many](retro-many.md) and its compile, plus the retro subagents of [chief-of-staff](chief-of-staff.md)'s Retro procedure, `review.<axis>` for a single review axis, and `review.<axis>.<worker>` for each **axis worker** (a [subagent](../ai-coding-terms.md#subagent) an axis dispatches for part of its review, declared by a file in that axis's `workers` folder). The skills that hand work to subagents ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md), [research](research.md), [retro-many](retro-many.md), and [chief-of-staff](chief-of-staff.md) for the subagents it dispatches itself) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review. With no map at all it still puts a cheap model on mechanical work and the strongest model it can reach on planning and review, picked from every model your [session](../ai-coding-terms.md#session) can reach, T3 Code providers included.
+`model-map` decides which [model](../ai-coding-terms.md#model), and which reasoning [effort](../ai-coding-terms.md#effort), runs each **role** of delegated work: `explore`, `plan`, `implement`, `merge`, `review`, `retro` for the per-session retro workers of [retro-many](retro-many.md) and its compile, plus the retro subagents of [chief-of-staff](chief-of-staff.md)'s Retro procedure, `review.<axis>` for a single review axis, and `review.<axis>.<worker>` for each **axis worker** (a [subagent](../ai-coding-terms.md#subagent) an axis dispatches for part of its review, declared by a file in that axis's `workers` folder). The skills that hand work to subagents ([ship-feature](ship-feature.md), [implement-spec](implement-spec.md), [review-loop](review-loop.md), [code-review](code-review.md), [research](research.md), [retro-many](retro-many.md), and [chief-of-staff](chief-of-staff.md) for the subagents it dispatches itself) pull it in before they dispatch anything, so you can put a cheap model on mechanical work and a strong one on review. With no map at all it still puts a cheap model on mechanical work and the strongest model it can reach on planning and review, picked from every model your [session](../ai-coding-terms.md#session) can reach, T3 Code providers included.
 
 It never substitutes a model behind your back. A role whose model the [harness](../ai-coding-terms.md#harness) cannot reach or run is flagged in the map with its model and where it came from and a recommended resolution to accept the coordinator's model, and you, or the caller in a caller-supplied run, choose what happens instead; accepting it resolves the role explicitly, and a lower layer is never used as a silent fallback. In a caller-supplied run, the caller (chief-of-staff in a caller-supplied run) decides and records the resolution, never the user.
 
@@ -38,7 +38,6 @@ A role that no run override, repo map, or personal map names gets a model by kin
 | `plan` | strongest model, high |
 | `implement` | middle-ground model, high, else cheap model, max |
 | `merge` | cheap model, medium |
-| `prove` | cheap model, medium |
 | `review` | strongest model, high |
 | `retro` | middle-ground model, high, else cheap model, max |
 
@@ -57,7 +56,7 @@ Wherever the map is shown, in a run's settings round or the one standalone confi
 
 An unreachable role is flagged with a recommended resolution to accept the coordinator's model; accepted, it resolves to the coordinator's model at the role's default effort and layer `coordinator`, with no silent substitution or fallback. A standalone confirmation is one compact confirmation block answered in one reply, holding its changes for that invocation only, except through the Map persistence slot.
 
-A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the seven base roles count, never an axis or worker role, and a run override does not make a role mapped. Map persistence is always shown as a fixed slot, even when there is nothing to save:
+A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the six base roles count, never an axis or worker role, and a run override does not make a role mapped. Map persistence is always shown as a fixed slot, even when there is nothing to save:
 
 | Slot status or answer | What happens |
 | --- | --- |
@@ -79,7 +78,7 @@ A repo map answer lands at different moments:
 - An unreachable role shows up in its own bullet with its model and layer and a recommended resolution to accept the coordinator's model, to you or to chief-of-staff in a caller-supplied run, never as a quiet switch to another model.
 - In a caller-supplied run, the feature subagent uses the resolved map chief-of-staff passed as given, and any change or unreachable role goes back to chief-of-staff, never to you.
 - A resumed run dispatches on the same models it recorded, without resolving the map again.
-- With no map at all, a direct run's settings round shows `explore`, `merge`, and `prove` on a cheap model, `plan` and `review` on the strongest model you can reach, and `retro` on a middle-ground model, each with the layer token `defaults`.
+- With no map at all, a direct run's settings round shows `explore` and `merge` on a cheap model, `plan` and `review` on the strongest model you can reach, and `retro` on a middle-ground model, each with the layer token `defaults`.
 - Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), or [research](research.md) shows the two fixed slots Model map and Map persistence, lists the roles it will dispatch in the same compact bullets, and asks one confirm-all question before it dispatches anything; a review loop does not ask again each round.
 - The Map persistence slot is always shown: with no map at all it lists every unmapped base role with its model and target effort and offers Personal map first and recommended, Repo map, and skip; with every base role named in a map file it reads `not offered (all roles filled from persistent layers)`.
 - After you pick Personal map, a new file holds one line per unmapped role and nothing else (an existing file keeps its content and gains those lines), and the next resolution shows those roles with the layer token `personal`.

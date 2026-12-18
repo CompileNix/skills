@@ -1,6 +1,6 @@
 ---
 name: model-map
-description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, prove, review, retro, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research, retro-many, chief-of-staff), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
+description: "Resolve which model, and reasoning effort, runs each Role of delegated work (explore, plan, implement, merge, review, retro, review.<axis>, review.<axis>.<worker>) through the layered Model map, filling roles no map names from its Role defaults, and dispatch subagents on it. Use when a skill resolves or dispatches a role's model (a run's alignment, implement-spec, review-loop, code-review, research, retro-many, chief-of-staff), when the user asks which model does which work, or when writing a model-map file or offering to persist one."
 ---
 
 The **Model map** assigns a model, and optionally a reasoning effort, to each **Role**: each kind of delegated work. Follow this skill whenever you resolve the map (a run's alignment, a standalone `code-review`, `review-loop`, `research`, or `retro-many`, or `chief-of-staff` for the subagents it dispatches itself) or dispatch a subagent for a role.
@@ -13,7 +13,6 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `plan` | Proposing the task graph and build shape. |
 | `implement` | Implementer subagents, and the fix workers of a review loop. |
 | `merge` | Resolving a conflicting merge onto the integration branch. |
-| `prove` | Exercising the assembled change and collecting proof evidence. |
 | `review` | Every review axis without its own entry. |
 | `retro` | The per-session retro workers of `retro-many` and its compile, plus the retro subagents of `chief-of-staff`'s Retro procedure. |
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
@@ -41,7 +40,7 @@ Whenever you resolve the map, also resolve every worker role of every discovered
 
 ## Role defaults
 
-Role defaults name only the seven base roles:
+Role defaults name only the six base roles:
 
 | Role | Kind | Effort |
 | --- | --- | --- |
@@ -49,7 +48,6 @@ Role defaults name only the seven base roles:
 | `plan` | strongest | high |
 | `implement` | middle ground; else cheap | high; else max |
 | `merge` | cheap | medium |
-| `prove` | cheap | medium |
 | `review` | strongest | high |
 | `retro` | middle ground; else cheap | high; else max |
 
@@ -133,7 +131,7 @@ In an attended run, the alignment settings round shows it before anything is dis
 Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one standalone confirmation before its first dispatch. The confirmation is a numbered list of two fixed slots, always shown:
 
 1. `Model map`: every role the caller will dispatch in the bullet form above. Each unreachable role is flagged in its own bullet with its model, layer, and recommended answer (the Coordinator's model).
-2. `Map persistence`: `not offered (all roles filled from persistent layers)` when all seven base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
+2. `Map persistence`: `not offered (all roles filled from persistent layers)` when all six base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
 
 Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question with the recommended option `Accept all` first and a change option (for example `Change a role`). A user can name a numbered item and its new value in the answer or free-form text. A correction is applied and the full block is shown again. The confirmation is done when the user approves the block. The same format works without a question tool through the written footer.
 
@@ -141,11 +139,11 @@ Later rounds of the same invocation (each `review-loop` round) reuse the origina
 
 ## Offering to persist the map
 
-A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `prove`, `review`, and `retro` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
+A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `review`, and `retro` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
 
 The persist choice is always shown as the `Map persistence` slot of the confirmation, alongside the `Model map` slot:
 
-- When all seven base roles are mapped, the slot reads `not offered (all roles filled from persistent layers)`.
+- When all six base roles are mapped, the slot reads `not offered (all roles filled from persistent layers)`.
 - Otherwise, it lists every Unmapped role with its model and target effort. Resolve any such role you do not otherwise dispatch (`research` resolves only `explore`), for the offer only.
 - Offer **Personal map** first and recommended, **Repo map**, and skip. Outside a Git repository, offer only Personal map and skip.
 - A caller-passed resolved map skips the confirmation and gets no offer. Later rounds reuse the original answer. Skip writes no state, and the offer returns at a later resolution while a gap remains.

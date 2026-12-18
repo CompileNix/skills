@@ -94,7 +94,7 @@ APPROVED_CONFIRMATION_SLOTS = (
     ),
     (
         "5. Map persistence: always shown. It reads `not offered (all "
-        "roles filled from persistent layers)` when all seven base roles are mapped; "
+        "roles filled from persistent layers)` when all six base roles are mapped; "
         "otherwise it lists every Unmapped base role with its model and "
         "target effort and offers Personal map first and recommended "
         "(written at once), Repo map, and skip, or outside a Git "
