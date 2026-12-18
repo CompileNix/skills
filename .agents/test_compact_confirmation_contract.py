@@ -8,9 +8,9 @@ bullet shape, and the short layer and route tokens. Everything else asserts
 the contract rules and slot names the spec requires, not incidental wording.
 
 The seam catches a missing fixed slot, a lost compact model-map rule, a
-missing token, a confirm-all regression, or a lost consent separation across
-the included skills and docs. It misses runtime rendering differences
-between harnesses and prose quality.
+missing token, and a confirm-all regression across the included skills and
+docs. It misses runtime rendering differences between harnesses and prose
+quality.
 
 Usage: python3 -m unittest discover -s .agents -p 'test_*.py'
 """
@@ -178,16 +178,15 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.skill = raw(IMPLEMENT_SKILL)
         self.docs = prose(IMPLEMENT_DOCS)
 
-    def test_settings_block_has_five_fixed_slots_in_order(self):
+    def test_settings_block_has_four_fixed_slots_in_order(self):
         self.assert_terms(
             self.skill,
             (
-                "compact confirmation block of five fixed slots, always shown",
+                "compact confirmation block of four fixed slots, always shown",
                 "1. **Endpoint**",
                 "2. **Spec home and location**",
                 "3. **Model map**",
                 "4. **Map persistence**",
-                "5. **Environment consent**",
             ),
         )
         positions = [
@@ -197,7 +196,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "2. **Spec home and location**",
                 "3. **Model map**",
                 "4. **Map persistence**",
-                "5. **Environment consent**",
             )
         ]
         self.assertEqual(positions, sorted(positions))
@@ -206,28 +204,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             (
                 "one compact confirmation block",
                 "answered in one reply",
-            ),
-        )
-
-    def test_environment_consent_status_and_separation(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "shown as `not needed` when the Testing grant needs no environment change",
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all requested changes recommended",
-                "own separate consent question",
-                "never by this block's accept-all",
-                "declining individual ones",
-                "recorded as not granted and never made",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "Environment consent reads `not needed`",
-                "own separate consent question",
             ),
         )
 
@@ -264,7 +240,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "answered in one reply",
                 "Model map displays the resolved roles in compact form",
                 "unreachable roles flagged and never substituted silently",
-                "Environment consent reads `not needed`",
             ),
         )
 
