@@ -134,6 +134,8 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "preset Endpoint is marked settled",
                 "Map persistence is always shown",
                 "offering to save the map when a base role is unmapped",
+                "marked not offered when the map is complete",
+                "not offered (all 7 base roles are mapped)",
             ),
         )
 
@@ -178,6 +180,8 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
+                "reply-yes footer",
+                "where the harness has a question tool",
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
@@ -318,6 +322,8 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "folded into their parent",
                 "overrides or unreachable roles on their own lines",
                 "settled",
+                "reply-yes footer",
+                "where the harness has a question tool",
                 "one confirm-all question",
                 "`Accept all`",
                 "correction is applied and the full block shown again",
@@ -427,6 +433,8 @@ class ModelMapContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "one compact numbered confirmation block with two fixed slots, all always shown",
+                "reply-yes footer",
+                "where the harness has a question tool",
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
@@ -505,6 +513,8 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
                 "fold inherited review axes and workers into their parent",
                 "target effort",
                 "Map persistence is always shown",
+                "reply-yes footer",
+                "where the harness has a question tool",
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
