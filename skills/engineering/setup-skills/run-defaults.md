@@ -8,7 +8,7 @@ Default settings for a `ship-feature` run in this repo. The alignment phase show
 
 Where a run stops:
 
-- **reviewed branch**: the integration branch, proved and reviewed, not pushed.
+- **reviewed branch**: the integration branch, reviewed, not pushed.
 - **ready PR**: a PR opened ready after the review gate pass, babysat until it is ready to merge, never merged.
 - **merged**: the same, then merged through the repo's branch protection.
 
