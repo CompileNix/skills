@@ -14,7 +14,6 @@ Type `/review-loop`, or the agent reaches for it automatically when you want rev
 | --- | --- |
 | You want the findings on a branch fixed and re-checked until the gate passes | `review-loop` |
 | You want one verdict on a diff and will act on it yourself | [code-review](code-review.md) |
-| You want to see the change actually work | [prove](prove.md) |
 | The PR is open and CI or review bots are reporting on it | [babysit-pr](babysit-pr.md) |
 
 Like `code-review`, it needs a fixed point to review from, and asks for one when you give none.
@@ -26,7 +25,7 @@ Run on its own, it asks once before round 1 which models it will use. When a rol
 
 ## Rounds, budget, and the ledger
 
-Every finding goes into a **ledger** with its id, axis, severity, the round it appeared in, its outcome (fixed, disputed, declined as a follow-up), and the evidence behind that outcome. The ledger lives outside the repository: in a [ship-feature](ship-feature.md) run, in the run directory; on its own, under the scratch root named in your agent instructions. Failed claims from [prove](prove.md) enter the same ledger as blockers and go to the same fix worker.
+Every finding goes into a **ledger** with its id, axis, severity, the round it appeared in, its outcome (fixed, disputed, declined as a follow-up), and the evidence behind that outcome. The ledger lives outside the repository: in a [ship-feature](ship-feature.md) run, in the run directory; on its own, under the scratch root named in your agent instructions.
 
 | Rule | What it means |
 | --- | --- |
@@ -36,7 +35,7 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Early stop | A round that returns only nits ends the loop as a pass when the gate passes |
 | No new round | Comment-only or doc-only fixes and declined nits never trigger one |
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |
-| Verdict | Tied to the commit reviewed; it survives comment-only or doc-only changes and a clean rebase, as [prove](prove.md) defines it, and any other change needs the gate to pass again |
+| Verdict | Tied to the commit reviewed; it survives comment-only or doc-only changes, and any other change needs the gate to pass again |
 
 The agent may also re-grade a finding against its own axis's fixed severity mapping (the `## Severity` section of its `AXIS.md`): a Correctness reviewer calling a rare edge case a blocker gets it graded as the nit it is, and the ledger records the change.
 
@@ -58,4 +57,4 @@ Either the agent checked the finding against the code and it did not hold up, or
 
 ## Where it fits
 
-`review-loop` is the review step of a build: [implement-spec](implement-spec.md) runs it after [prove](prove.md) on the integration tip, and [implement](implement.md) closes out with it. It is also a reach-for-it-anytime standalone on any branch. It drives [code-review](code-review.md) for each pass, and [babysit-pr](babysit-pr.md) takes over once the reviewed change is a PR. [which-skill](which-skill.md) routes you across the whole set.
+`review-loop` is the review step of a build: [implement-spec](implement-spec.md) runs it on the integration tip, and [implement](implement.md) closes out with it. It is also a reach-for-it-anytime standalone on any branch. It drives [code-review](code-review.md) for each pass, and [babysit-pr](babysit-pr.md) takes over once the reviewed change is a PR. [which-skill](which-skill.md) routes you across the whole set.
