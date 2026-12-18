@@ -4,7 +4,7 @@ A prose-only skill has no runtime interface, so its published text is the
 behavior. This suite reads the published artifacts as files and asserts the
 contract facts fixed by the chief-of-staff milestone spec and its domain-doc
 handoff across skills, docs pages, README mirrors, openai descriptions,
-which-skill, the invocation doc, GLOSSARY.md, and ADRs 0016 and 0013. The
+which-skill, the invocation doc, GLOSSARY.md, and ADRs 0017 and 0013. The
 seam catches cross-file drift, stale mirrors, and missing required concepts;
 it misses prose quality and live agent behavior, which only a fresh-context
 reading probe or a live run can observe.
@@ -61,7 +61,7 @@ ARTIFACTS = {
     "ship_openai": "skills/engineering/ship-feature/agents/openai.yaml",
     "invocation": ".agents/invocation.md",
     "glossary": "GLOSSARY.md",
-    "adr0016": ".agents/adr/0016-chief-of-staff-milestones-and-caller-supplied-alignment.md",
+    "adr0017": ".agents/adr/0017-chief-of-staff-milestones-and-caller-supplied-alignment.md",
     "adr0013": ".agents/adr/0013-chief-of-staff-delegates-builds-of-aligned-runs.md",
 }
 
@@ -300,9 +300,9 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("feature subagent runs one caller-supplied run", r"feature subagent runs one caller-supplied run"),
         )
 
-    def test_adr0016_records_the_milestone_design(self):
+    def test_adr0017_records_the_milestone_design(self):
         self.check(
-            "adr0016",
+            "adr0017",
             ("milestone-driven chief-of-staff", r"chief-of-staff", r"milestones"),
             ("ship-feature runs per milestone", r"ship-feature runs", r"milestone"),
             ("feature subagents", r"feature subagents"),
@@ -322,7 +322,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
         self.check(
             "adr0013",
             ("superseded in part", r"superseded in part"),
-            ("names ADR 0016", r"0016-chief-of-staff-milestones-and-caller-supplied-alignment|adr 0016"),
+            ("names ADR 0017", r"0017-chief-of-staff-milestones-and-caller-supplied-alignment|adr 0017"),
             ("alignment moves to feature subagent", r"feature subagent", r"caller-supplied run"),
             ("alignment at milestone boundaries", r"alignment with the user", r"milestone boundaries"),
             ("delegated reporting and watch still stand", r"delegated-build reporting rules", r"pr watch", r"stand"),
