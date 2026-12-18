@@ -133,6 +133,10 @@ _Avoid_: impact tag, pain point
 A retro candidate whose proposed change already exists in current steering files; a **Compile** reports it apart from the proposals.
 _Avoid_: resolved candidate, stale finding
 
+**Settled thread**:
+A thread whose work is complete or obsolete, set aside so it leaves the user's attention. Distinct from settling a decision.
+_Avoid_: archived thread, snoozed thread, completed thread
+
 **Agent defaults**:
 The shared instructions, policies, setup guidance, and tools that define the baseline for an agent installation across machines.
 
@@ -163,6 +167,7 @@ _Avoid_: automatic sync permission
 - The **Model map** assigns one model to each **Role**
 - **Role defaults** fill each **Role** no map names, before the **Coordinator**'s own model
 - An **Unmapped role** prompts an offer to persist the **Model map** into the **Personal map** or the **Repo map**
+- A **Settled thread** follows a `catch-up` DROP of a complete or obsolete target
 
 ## Flagged ambiguities
 

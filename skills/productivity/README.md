@@ -18,7 +18,7 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 
 Model- or user-reachable (rich trigger phrasing so the model can reach for them).
 
-- **[catch-up](./catch-up/SKILL.md)**: Reconstruct work you have been away from: a session, thread, or branch, as a short read-only briefing with the goal, the current state, and the next step.
+- **[catch-up](./catch-up/SKILL.md)**: Reconstruct work you have been away from, a session, thread, or branch, as a short briefing with the goal, the current state, and the next step, and settle the thread when the work is clearly complete or obsolete.
 - **[grilling](./grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
 - **[subagent-delegation](./subagent-delegation/SKILL.md)**: Decide when to delegate to subagents and how to run the delegation: the gates, the five-field brief, bounded nesting, verifying returns, and the stop condition.
 - **[writing-for-agents](./writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
