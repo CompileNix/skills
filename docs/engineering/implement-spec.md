@@ -24,9 +24,7 @@ What it asks depends on who started it:
 | --- | --- |
 | A direct `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
 | A caller-supplied `ship-feature` run (a fresh [chief-of-staff](chief-of-staff.md) feature [subagent](../ai-coding-terms.md#subagent)) | None, as in a direct run. The feature subagent ran alignment from chief-of-staff's alignment packet and continues as Coordinator of a delegated build with chief-of-staff as caller: it never addresses you, and each [turn](../ai-coding-terms.md#turn) ends with a report to chief-of-staff |
-| You, on its own | One attended round before the build, as one compact confirmation block answered in one reply |
-
-The standalone round is one compact confirmation block answered in one reply: the Model map displays the resolved roles in compact form, with unreachable roles flagged and never substituted silently, and Environment consent reads `not needed` when the grant, derived first from the spec, needs no environment change, staying a separate question rather than part of that reply. Changing the spec home routes through [to-spec](to-spec.md) first.
+| You, on its own | One attended round before the build, as one compact confirmation block answered in one reply: the Model map displays the resolved roles in compact form, with unreachable roles flagged and never substituted silently, and Environment consent reads `not needed` when no change is needed, otherwise showing the requested changes with granting all recommended in their own separate consent question |
 
 ## Prerequisites
 

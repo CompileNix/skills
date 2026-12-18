@@ -255,7 +255,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "Environment consent reads `not needed`",
-                "separate question rather than part of that reply",
+                "own separate consent question",
             ),
         )
 
@@ -268,13 +268,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "spec issue already published there stays: say so, and offer to close it",
             ),
         )
-        self.assert_terms(
-            self.docs,
-            (
-                "Changing the spec home routes through to-spec first",
-            ),
-        )
-
     def test_compact_map_persistence_and_confirm_all_rules(self):
         self.assert_terms(
             self.skill,
@@ -416,7 +409,6 @@ class ModelMapContractTest(PublishedContractTestCase):
                         "Personal map",
                         "Repo map",
                         "skip",
-                        "outside a Git repository",
                     ),
                 )
         self.assert_terms(
@@ -433,7 +425,7 @@ class ModelMapContractTest(PublishedContractTestCase):
             (
                 "Map persistence is always shown as a fixed slot",
                 "offers Personal map first and recommended, Repo map, and skip",
-                "only Personal map and skip",
+                "offered only inside a Git repository",
                 "Written to `~/.config/agents/model-map.md` right away",
             ),
         )

@@ -53,8 +53,6 @@ The defaults come from your repo's run defaults, or from ready PR and scratch. T
 
 Design grilling runs in the ship-feature mode of the [grilling](../productivity/grilling.md) primitive. It asks only outcome-changing choices: scope, user-visible behaviour, cost, and hard-to-reverse calls. It stops when the design is spec-ready: no open branch would change what the spec says. The agent settles implementation details in its own judgement instead of putting them to you and states them in the closing confirmation so [to-spec](to-spec.md) can record them in the spec. The one brief confirmation of shared understanding before [to-spec](to-spec.md), showing the settled problem, decisions, implementation details, and out-of-scope, stays.
 
-When the grant shows proof needs an environment change, the requested changes appear as a compact numbered list, one line per environment and kind of change, with granting all recommended. Consent is asked in its own separate consent question, never by the settings block's accept-all, and allows declining individual changes; each answer is recorded, with a declined change marked not granted and never made.
-
 When Map persistence offers to save the map:
 
 - A Personal map answer is written at once.
@@ -83,12 +81,11 @@ When you or a caller hands back a run directory, `ship-feature` continues from w
 - The settings round comes before the first grilling question in a direct run as one compact numbered block showing all four fixed slots and the confirm-all footer, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
 - The design grilling asks only outcome-changing choices, stops at spec-ready, and lists any implementation details the agent settled in the closing confirmation so [to-spec](to-spec.md) can record them in the spec rather than asking you.
 - Before the spec is written, the design grilling ends with one brief confirmation of shared understanding that includes the settled implementation details.
-- A direct run asks you to consent to an environment change only with the grant, after the finished spec shows proof needs it, and a change you decline is never made.
+- A direct run asks you to consent to an environment change only with the grant, after the finished spec shows proof needs it, as a compact numbered list, one line per environment and kind of change, with granting all recommended, in its own separate consent question, never by the settings block's accept-all, with a declined change marked not granted and never made.
 - After direct alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
 - A ready-PR run ends with the PR open and unmerged (ready, or a draft when the gate failed or a claim is unproven), and a report naming its head, how it was proved, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the alignment record, the notes with their index, a proof folder for the final commit, and a review ledger; none of it is committed.
 - When every base role is mapped, Map persistence reads `not offered (all 7 base roles are mapped)`; with no map files it lists every unmapped base role and offers Personal map first and recommended, Repo map, and skip, and a repo map answer shows up as a separate map-only commit in the PR.
-- An environment-change request appears as its own compact numbered list and separate consent question, never as part of the settings block's accept-all, and a declined change never runs.
 - A caller-supplied run asks you no questions: its feature subagent gets alignment answers from chief-of-staff through the live channel or an Alignment question report, and reports blockers, waits, and final results to chief-of-staff.
 - A caller-supplied testing grant consents only inside the environment-consent policy; a change outside it is recorded as not granted and proof takes its safe path.
 - Handing a run directory back to `/ship-feature` after an interruption continues where it stopped, on the same settings and models, and a caller-supplied resume never reopens user questions.

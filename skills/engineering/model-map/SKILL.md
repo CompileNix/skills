@@ -121,7 +121,7 @@ Wherever the resolved map is shown, present it as a bullet list nested under its
 - <roles>: <model> @ <effort> (<layer> / <route>)
 ```
 
-- **Grouping.** Base roles that share the same model, effort, layer, and route share one bullet, naming all of them separated by commas.
+- **Grouping.** Base roles that share the same model, effort, layer, and route share one bullet, naming all of them separated by commas, except that a role carrying folded axis or worker counts stays on its own bullet beside its folded sub-roles.
 - **Folding.** Review axis and worker roles that inherit their parent's model, effort, layer, and route fold into the parent role's bullet as a count: `review (+ 5 axes, 5 workers)`. A sub-role with its own model, effort, layer, or route gets its own bullet so an override is never hidden.
 - **Effort.** `<effort>` is only the target level actually sent, as the model reports it (`xHigh`, `medium`). A model that reports no levels shows `default`. The shown map never displays a requested-to-translated pair; the Run record and stored map files keep their effort rules as written below.
 - **Layer tokens.** `run` for a run override, `repo` for the Repo map, `personal` for the Personal map, `defaults` for Role defaults, `coordinator` for the Coordinator's model.
