@@ -62,35 +62,17 @@ Direct alignment ends with an ordinary (non-delegated) handover to `implement-sp
 
 ## Caller-supplied alignment
 
-When chief-of-staff runs a feature, one fresh feature subagent per run and per resume receives an **alignment packet** and calls `ship-feature` in caller-supplied alignment mode. The packet is authoritative for the alignment settings and names:
+When chief-of-staff runs a feature, one fresh subagent per run and per resume runs the whole `ship-feature` run as a caller-supplied run from an **alignment packet**. The packet is authoritative for the alignment settings, and the run asks you no questions: it skips the run-confirmation question and the settings round, settles design details with `explore`, `plan`, and `research` helpers, and messages chief-of-staff through the harness's live parent-child channel for any decision it cannot derive, waiting in the same subagent thread for the answer. Where the harness has no live channel, it ends its [turn](../ai-coding-terms.md#turn) with a structured **Alignment question report** as the fallback, and the caller answers by resuming the run in a fresh feature subagent.
 
-- Project and milestone context: goal wiki pointers, the milestone outcome and acceptance criteria, and active project settings.
-- The feature problem, scope, constraints, and acceptance criteria.
-- The endpoint from the project endpoint policy or a recorded per-feature override, and the spec home and location.
-- The resolved model map with each role's route, any run override, and the persistence decision.
-- The environment-consent policy and any explicit consent decisions already recorded.
-- Pointers to relevant notes or roadmap entries.
+The alignment record (`alignment.md` in the run directory) is marked as caller-supplied and records every caller answer and decision, so the run is auditable and resumable.
 
-A caller-supplied run skips the run-confirmation question and the settings round and asks you nothing; a correction to the packet is recorded as a caller-supplied answer. The feature subagent settles design details starting from the packet's problem and scope, using `explore`, `plan`, and `research` helpers as needed, and writes the spec in the named home through `to-spec` and `tdd`'s seam approval. When a decision cannot be derived or conflicts with the packet, it messages chief-of-staff through the harness's live parent-child channel and waits in the same subagent thread; the answer continues the same run and is recorded in the run's alignment record. Where the harness has no live channel, the subagent ends its [turn](../ai-coding-terms.md#turn) with a structured **Alignment question report** listing the question, options with its recommendation first, what it tried, the run directory, and what waits; the caller answers and resumes the run in a fresh feature subagent.
+For the testing grant, a caller-supplied run asks no user-facing consent question. This is policy-bound consent: chief-of-staff consents only inside the project's environment-consent policy, anything outside it is recorded as not granted and proof takes its safe path, the policy is never widened for the run, the four hard noes of the Testing grant stay unchanged, and the grant note goes to the caller.
 
-The alignment record (`alignment.md` in the run directory) is marked as caller-supplied and records every caller answer and decision, every resolved setting and role route, the consent record, and the spec location, seams, and content hash, so the run is auditable and resumable.
-
-For the testing grant, a caller-supplied run asks no user-facing consent question. For each environment change the finished spec names, the feature subagent consults the environment-consent policy and any explicit consent in the packet and records chief-of-staff's decision per environment and per kind of change: granted inside the policy, and recorded as not granted outside it, with proof taking its safe path. This is policy-bound consent: the policy is never widened for the run, the four hard noes of the Testing grant stay unchanged, and the grant note goes to the caller.
-
-Before handing over, the feature subagent settles anything still needing the caller's decision through the live channel or an Alignment question report, then calls `implement-spec` with the delegated-build flag, naming chief-of-staff as caller. The delegated build reports `Blocker report`, `Wait report`, and `Final report` to chief-of-staff and never addresses you; the feature subagent reports blockers, waits, and final results to chief-of-staff and never addresses you.
+Before handing over, the feature subagent settles anything still needing the caller's decision, then calls `implement-spec` with the delegated-build flag, naming chief-of-staff as caller. The delegated build reports `Blocker report`, `Wait report`, and `Final report` to chief-of-staff and never addresses you.
 
 ## Resume
 
-When you or a caller hands back a run directory, `ship-feature` verifies it belongs to this repository, works out whether the run is direct or caller-supplied from its record, and continues from where it stopped:
-
-| What the run has | What happens |
-| --- | --- |
-| A run record (`run.md`) | Resumes through `implement-spec` with the recorded settings and model map; a caller-supplied run preserves recorded answers and routes, reopens no user questions, and returns any gap or dead route to its caller as a blocker or alignment question, with a fresh feature subagent reporting to chief-of-staff |
-| No run record, caller-supplied alignment complete | Verifies the recorded handover, spec hash, and worktree, then goes straight to the delegated build with the recorded handover; it re-asks no setting and reopens no user question, and a gap or dead route goes back to the caller instead |
-| No run record, partial caller-supplied alignment | Continues from the first unfinished alignment step, reusing recorded settings, notes, answers, routes, and consent records; it reopens no user question, checks recorded routes again, returns an unreachable route or missing or conflicting decision to the caller, and settles any unfinished design with helpers and caller answers, not user confirmation |
-| Only a direct alignment record | Continues from the first unfinished alignment step, reusing every recorded setting, note, and approval, including the persistence decision; an unreachable recorded role goes back to you, and an unfinished spec needs the design confirmed with you before it is written |
-
-A recorded caller-supplied run stays caller-supplied whenever it is handed back: it never reopens user questions and keeps its recorded answers and routes. Only a caller-supplied run hands over as a delegated build; a fresh direct run stays attended and hands over as an ordinary run.
+When you or a caller hands back a run directory, `ship-feature` continues from where the run stopped on its recorded settings and models. A caller-supplied run stays caller-supplied whenever it is handed back: it never reopens user questions and keeps its recorded answers and routes, and any gap or dead route goes back to the caller as a blocker or alignment question. Only a caller-supplied run hands over as a delegated build; a fresh direct run stays attended and hands over as an ordinary run.
 
 ## It's working if
 

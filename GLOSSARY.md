@@ -23,7 +23,7 @@ One pass of `ship-feature` taking a single feature from idea to its **Endpoint**
 _Avoid_: job, session (a session may host several runs, or resume one)
 
 **Milestone**:
-A planned outcome toward a goal, made of one or more **Runs**, with acceptance criteria and recorded acceptance evidence. It is reached when every planned feature reaches its **Endpoint** or is explicitly deferred or dropped and the integrated acceptance check passes or its remaining failure is recorded as unproven.
+A planned outcome toward a goal, made of one or more **Runs**, with acceptance criteria and recorded acceptance evidence. It is reached when every planned feature reaches its **Endpoint** or is explicitly deferred or dropped and the integrated acceptance check passes or its remaining failure is recorded as unproven and unresolvable.
 _Avoid_: wave, iteration
 
 **Milestone brief**:

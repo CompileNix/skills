@@ -23,14 +23,14 @@ What it asks depends on who started it:
 | Started by | Settings round |
 | --- | --- |
 | A direct `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| A caller-supplied `ship-feature` run (a fresh [chief-of-staff](chief-of-staff.md) feature subagent) | None, as in a direct run. The feature subagent ran alignment from chief-of-staff's alignment packet and continues as Coordinator of a delegated build with chief-of-staff as caller: it never addresses you, and each [turn](../ai-coding-terms.md#turn) ends with a report to chief-of-staff |
+| A caller-supplied `ship-feature` run (a fresh [chief-of-staff](chief-of-staff.md) feature [subagent](../ai-coding-terms.md#subagent)) | None, as in a direct run. The feature subagent ran alignment from chief-of-staff's alignment packet and continues as Coordinator of a delegated build with chief-of-staff as caller: it never addresses you, and each [turn](../ai-coding-terms.md#turn) ends with a report to chief-of-staff |
 | You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant, derived first from the spec, needs a change to an environment, and it is consent to each change |
 
 ## Prerequisites
 
 - **A scratch root** for the run directory (the spec's working copy, issue files, run record, review ledger, proof evidence). Workers need to read it, and it stays outside every Git worktree.
 - **Tracker issues:** [setup-skills](setup-skills.md) for the tracker that holds them.
-- **A harness that runs [subagents](../ai-coding-terms.md#subagent) in the background and gives each one a Git worktree**, for a graph wide enough to build in parallel.
+- **A harness that runs subagents in the background and gives each one a Git worktree**, for a graph wide enough to build in parallel.
 
 ## Task graph, frontier, build shape
 
