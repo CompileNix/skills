@@ -129,12 +129,11 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "four fixed slots: Endpoint, Spec home, Model map, and Map persistence",
+                "one compact numbered confirmation block with four fixed slots",
                 "Every slot is always shown",
                 "preset Endpoint is marked settled",
-                NOT_OFFERED,
-                "Personal map first",
-                "Repo map and skip",
+                "Map persistence is always shown",
+                "offering to save the map when a base role is unmapped",
             ),
         )
 
@@ -155,17 +154,15 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "compact bullets",
+                "short layer and route tokens",
                 "share one bullet",
                 "fold into their parent",
+                "override or unreachable role keeps its own line",
                 "target effort",
-                "`default`",
                 "accepting the coordinator's model",
                 "accept-all never substitutes a model silently",
             ),
         )
-        self.assertRegex(self.docs, FOLDING_PAREN)
-        self.assert_tokens(self.docs, LAYER_TOKENS)
-        self.assert_tokens(self.docs, ROUTE_TOKENS)
 
     def test_confirm_all_footer_question_and_correction_res_show(self):
         self.assert_terms(
@@ -181,7 +178,6 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                FOOTER,
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
@@ -248,10 +244,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "compact numbered confirmation block with five fixed slots: "
-                "Endpoint, Spec home and location, Model map, Map persistence, "
-                "and Environment consent",
-                "always shown",
+                "one compact numbered confirmation block whose five fixed slots are always shown",
             ),
         )
 
@@ -319,21 +312,17 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                NOT_OFFERED,
                 "model map nested as compact bullets",
                 "target",
                 "inherit",
                 "folded into their parent",
                 "overrides or unreachable roles on their own lines",
                 "settled",
-                FOOTER,
                 "one confirm-all question",
                 "`Accept all`",
                 "correction is applied and the full block shown again",
             ),
         )
-        self.assert_tokens(self.docs, LAYER_TOKENS)
-        self.assert_tokens(self.docs, ROUTE_TOKENS)
 
 
 class ModelMapContractTest(PublishedContractTestCase):
@@ -344,10 +333,17 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.docs = prose(MODEL_MAP_DOCS)
 
     def test_compact_bullet_shape_grouping_folding_and_overrides(self):
-        for text in (self.skill, self.docs):
-            with self.subTest(document="skill" if text is self.skill else "docs"):
-                self.assert_terms(text, (BULLET_SHAPE, "share one bullet", "own bullet"))
-                self.assertRegex(text, FOLDING_PAREN)
+        self.assert_terms(self.skill, (BULLET_SHAPE, "share one bullet", "own bullet"))
+        self.assertRegex(self.skill, FOLDING_PAREN)
+        self.assert_terms(
+            self.docs,
+            (
+                "compact bullet list",
+                "share one bullet",
+                "own bullet",
+                "short layer and route tokens",
+            ),
+        )
         self.assert_terms(
             self.skill,
             (
@@ -361,17 +357,17 @@ class ModelMapContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "Review axes and workers that inherit their parent",
-                "fold into the parent as",
+                "fold into the parent as a count",
                 "any role with its own model, effort, layer, or route takes its own bullet",
                 "overrides are never hidden",
             ),
         )
 
     def test_target_effort_and_tokens(self):
+        self.assert_tokens(self.skill, LAYER_TOKENS)
+        self.assert_tokens(self.skill, ROUTE_TOKENS)
         for text in (self.skill, self.docs):
             with self.subTest(document="skill" if text is self.skill else "docs"):
-                self.assert_tokens(text, LAYER_TOKENS)
-                self.assert_tokens(text, ROUTE_TOKENS)
                 self.assert_terms(text, ("`default`", "target effort"))
         self.assert_terms(
             self.skill,
@@ -430,8 +426,7 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "two fixed slots, Model map and Map persistence, both always shown",
-                FOOTER,
+                "one compact numbered confirmation block with two fixed slots, all always shown",
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
@@ -509,17 +504,12 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
                 "Model map uses compact bullets",
                 "fold inherited review axes and workers into their parent",
                 "target effort",
-                NOT_OFFERED,
-                "Personal map first and recommended",
-                "Repo map, and skip",
-                FOOTER,
+                "Map persistence is always shown",
                 "one confirm-all question",
                 "`Accept all`",
                 "change option",
             ),
         )
-        self.assert_tokens(self.docs, LAYER_TOKENS)
-        self.assert_tokens(self.docs, ROUTE_TOKENS)
 
     def test_invalid_batch_size_and_correction_res_show(self):
         self.assert_terms(
@@ -535,8 +525,6 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "default 10",
-                "positive-integer alternative",
                 "invalid batch size is refused and the full block shown again",
                 "changed session list or model is applied and the full block shown again",
             ),

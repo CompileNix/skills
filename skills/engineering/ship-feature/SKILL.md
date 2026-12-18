@@ -62,13 +62,13 @@ Until `implement-spec` opens the run record, keep alignment's progress in `<run 
 
 ### 2. Settle the run settings
 
-In a direct run, present one settings confirmation as a numbered block of four fixed slots, always shown in this order, before any other question. Each open slot states its proposed value and its finite alternatives inline, with a short source or reason where useful; a settled or absent slot states its status. Structured detail nests under its slot. The confirmed shape:
+In a direct run, present one settings confirmation as a numbered block of four fixed slots, always shown in this order, after the opener and before any other alignment question. Each open slot states its proposed value and its finite alternatives inline, with a short source or reason where useful; a settled or absent slot states its status. Structured detail nests under its slot. The confirmed shape:
 
 ```text
 Run settings
 
 1. Endpoint: merged (settled by preset `full send`)
-2. Spec home: scratch (recommended; also git, tracker) - no run-defaults file; working copy at <run directory>/spec.md
+2. Spec home: scratch (recommended; also git, tracker); no run-defaults file; working copy at <run directory>/spec.md
 3. Model map: personal map; 17 roles, all reachable (name a role to change its model or effort)
    - explore, plan, implement, merge, prove: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
    - review (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
