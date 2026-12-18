@@ -75,7 +75,7 @@ A repo map answer lands at different moments:
 
 ## It's working if
 
-- A run's settings round or a caller-supplied alignment packet lists every role before anything is dispatched, as compact bullets showing each role's model, target effort, layer token, and route token; roles that share all four share a bullet, inherited review axes and workers fold into their parent, and overrides keep their own lines.
+- A run's settings round or a caller-supplied alignment packet lists every role before anything is dispatched, as compact bullets showing each role's model, target effort, layer token, and route token; roles that share all four share a bullet, except a role carrying folded axis or worker counts stays on its own bullet beside its folded sub-roles, and overrides keep their own lines.
 - An unreachable role shows up in its own bullet with its model and layer and a recommended resolution to accept the coordinator's model, to you or to chief-of-staff in a caller-supplied run, never as a quiet switch to another model.
 - In a caller-supplied run, the feature subagent uses the resolved map chief-of-staff passed as given, and any change or unreachable role goes back to chief-of-staff, never to you.
 - A resumed run dispatches on the same models it recorded, without resolving the map again.

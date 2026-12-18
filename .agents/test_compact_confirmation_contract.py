@@ -190,11 +190,9 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all recommended",
+                "with granting all recommended",
                 "own separate consent question",
-                "never by the settings block's accept-all",
-                "declined change marked not granted",
+                "recorded as not granted and never made",
             ),
         )
 
