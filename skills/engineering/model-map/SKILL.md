@@ -19,13 +19,13 @@ The **Model map** assigns a model, and optionally a reasoning effort, to each **
 | `review.<axis>` | One review axis, named by its `name` (its folder: `review.visual`, `review.security`). |
 | `review.<axis>.<worker>` | One **Axis worker**: a worker file in a discovered axis's `workers` folder (`review.security.judge`). |
 
-The **Coordinator** is the user's own session. In a **Delegated build**, the subagent another coordinator starts to run the Build phase is a coordinator too, and it runs on the model of the coordinator that started it. No coordinator is ever mapped or re-dispatched to another model.
+The **Coordinator** is the user's own session. In a **Delegated build**, the subagent another coordinator starts to run the Build phase is a coordinator too, and it runs on the model of the coordinator that started it. In a caller-supplied **Run**, the **Feature subagent** is the Coordinator from its **Alignment phase** through its **Build phase**: chief-of-staff starts it, and it runs on chief-of-staff's model as the coordinator that started it. No coordinator is ever mapped or re-dispatched to another model.
 
 ## Layers
 
 Resolve each role through five layers, most specific first. The first layer that names the role wins:
 
-1. **Run override**: what the user set for this run in the alignment phase, held in the run record.
+1. **Run override**: what was set for this run in the alignment phase (by the user, or in a caller-supplied run by chief-of-staff in the alignment packet), held in the run record.
 2. **Repo map**: `docs/agents/model-map.md` in the repo.
 3. **Personal map**: `~/.config/agents/model-map.md`.
 4. **Role defaults**: the kind of model and the effort this skill gives each base role (see Role defaults below), picked from the available models.
@@ -37,7 +37,7 @@ Model and effort resolve together: a role takes both from the layer that wins. A
 
 ### Worker roles
 
-Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round shows them and a handed-down map holds them. Discover axes and their workers as `code-review` step 3 does: an axis's workers are the Markdown files in its built-in and repo `workers` folders, after that step's replacement rules, and each file `<worker>.md` gives one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round or a caller-supplied alignment packet shows them and a handed-down map holds them. Discover axes and their workers as `code-review` step 3 does: an axis's workers are the Markdown files in its built-in and repo `workers` folders, after that step's replacement rules, and each file `<worker>.md` gives one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
 
 ## Role defaults
 
@@ -117,7 +117,7 @@ A role resolved to the coordinator's model always has a route: the native subage
 
 Wherever the resolved map is shown, list each role with its model, its effort (the requested level and the value it translates to), the layer it came from (`run override`, `repo map`, `personal map`, `role defaults`, or `coordinator's model`), and its route.
 
-In a run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override.
+In an attended run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override. In a caller-supplied run, chief-of-staff supplies the resolved map and any run override in the alignment packet; the feature subagent uses it as given and puts any change or unreachable role to chief-of-staff, not the user, recording the resolution in the run record. A caller-supplied run never asks the user to confirm models or make a persist choice, beyond what the caller supplies in the packet.
 
 Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one confirmation before its first dispatch. It shows every role it will dispatch, whatever layer each came from, flags each unreachable role as Unreachable models says, and waits for the answer. Later rounds of the same invocation (each `review-loop` round) reuse that answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except through the persist offer below.
 
@@ -143,10 +143,10 @@ Whenever you resolve and show the map yourself and at least one base role is unm
 
 ## Unreachable models
 
-Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one with its model and the layer it came from, then ask the user to pick another model, accept the coordinator's model, or make the model reachable. Outside a run, ask it within the standalone confirmation. A role-defaults pick is held to the same rule: one that is unreachable or stops working is never swapped for another model or for the coordinator's model without the user's answer. A model that becomes unreachable during the build is a blocker.
+Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one with its model and the layer it came from, then ask the user to pick another model, accept the coordinator's model, or make the model reachable; in a caller-supplied run, ask chief-of-staff instead and record the resolution in the run record. Outside a run, ask it within the standalone confirmation. A role-defaults pick is held to the same rule: one that is unreachable or stops working is never swapped for another model or for the coordinator's model without the answer of the user, or of chief-of-staff in a caller-supplied run. A model that becomes unreachable during the build is a blocker.
 
 ## Run record
 
 The coordinator records the resolved map in the run record: for each role, the model, the effort (requested and translated), the layer it came from, and the route. A resumed run dispatches from the recorded map rather than resolving it again; a recorded route that no longer works is a blocker, as above.
 
-A caller that already resolved the map (a run handing it to `review-loop`, which hands it to `code-review`) passes the resolved map; the callee uses it as given.
+A caller that already resolved the map (chief-of-staff handing it to a caller-supplied run, or a run handing it to `review-loop`, which hands it to `code-review`) passes the resolved map; the callee uses it as given.
