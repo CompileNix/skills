@@ -104,7 +104,7 @@ The budget is 3 rounds. Extend it to 5 once, recording the reason, when a securi
 
 ## Verdict
 
-Write the verdict into the ledger against the commit it covers. A passing verdict holds for that commit, for any later commit whose changes since are comment-only or doc-only; any other change to the tip invalidates it, and the gate must pass again on the new tip. Push nothing during the loop; standalone, push afterwards only if the user asked to push or update the PR.
+Write the verdict into the ledger against the commit it covers. A passing verdict holds for that commit, for any later commit whose changes since are comment-only or doc-only, and across a clean rebase that changes none of the change's files, the way `babysit-pr`'s Base branch rule keeps it valid on the rebased head; a non-trivial conflict resolution or new base commits touching the change's files invalidates it, as does any other change to the tip, and the gate must pass again on the new tip. Push nothing during the loop; standalone, push afterwards only if the user asked to push or update the PR.
 
 Report:
 
