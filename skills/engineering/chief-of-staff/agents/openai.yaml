@@ -1,5 +1,5 @@
 interface:
   display_name: "Chief Of Staff"
-  short_description: "Delegate the work to fresh subagents and remember what it taught you in a dated, commit-cited wiki per goal"
+  short_description: "Pursue a long-running goal as milestones: plan each outcome, run ready features concurrently through fresh feature subagents on caller-supplied ship-feature runs, and return to the user at milestone boundaries with a dated brief and a continue-or-grill fork."
 policy:
   allow_implicit_invocation: false
