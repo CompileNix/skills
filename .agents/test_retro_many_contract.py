@@ -89,20 +89,8 @@ APPROVED_CONFIRMATION_SLOTS = (
     ),
     (
         "4. Model map: the Roles the sweep dispatches, `explore` and "
-        "`retro`, as a bullet list nested under this item in `model-map`'s "
-        "compact form `- <roles>: <model> @ <effort> (<layer> / <route>)`. "
-        "Roles that share the same model, effort, layer, and route share "
-        "one bullet; inherited review axes and workers fold into their "
-        "parent's bullet as a count, while any axis or worker with its "
-        "own model, effort, layer, or route gets its own bullet; effort "
-        "shows only the target level actually sent, or `default` when the "
-        "model reports no levels; layer tokens are `run`, `repo`, "
-        "`personal`, `defaults`, and `coordinator`; route tokens are "
-        "`native`, `T3 <provider>`, and `unreachable`. An unreachable "
-        "role gets its own bullet with its model, layer, and route token, "
-        "and its recommended resolution is accepting the Coordinator's "
-        "model, alongside the alternatives to pick another model or make "
-        "the model reachable."
+        "`retro`, shown as a bullet list nested under this item as "
+        "`model-map`'s \"Showing and confirming the map\" says."
     ),
     (
         "5. Map persistence: always shown. It reads `not offered (all 7 "
@@ -378,21 +366,15 @@ class RetroManyContractTest(unittest.TestCase):
         positions = [self.skill.index(slot) for slot in APPROVED_CONFIRMATION_SLOTS]
         self.assertEqual(positions, sorted(positions))
 
-    def test_confirmation_model_map_uses_compact_rules_and_tokens(self):
+    def test_confirmation_model_map_points_to_model_map_rules(self):
         slot = APPROVED_CONFIRMATION_SLOTS[3]
-        for rule_or_token in (
-            "share one bullet",
-            "fold into their parent's bullet as a count",
-            "gets its own bullet",
-            "only the target level actually sent",
-            "`default` when the model reports no levels",
-            "`run`, `repo`, `personal`, `defaults`, and `coordinator`",
-            "`native`, `T3 <provider>`, and `unreachable`",
-            "accepting the Coordinator's model",
+        for literal in (
+            "`explore` and `retro`",
+            '`model-map`\'s "Showing and confirming the map" says',
         ):
-            with self.subTest(rule=rule_or_token):
-                self.assertIn(rule_or_token, self.skill)
-                self.assertIn(rule_or_token, slot)
+            with self.subTest(literal=literal):
+                self.assertIn(literal, self.skill)
+                self.assertIn(literal, slot)
 
     def test_confirmation_persistence_slot_is_always_shown(self):
         slot = APPROVED_CONFIRMATION_SLOTS[4]

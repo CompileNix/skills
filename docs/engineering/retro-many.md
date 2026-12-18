@@ -18,7 +18,7 @@ Reach for it when you want to learn from more than one session: a week of work, 
 | Several sessions: a project, a date range, the last N, or a mix | `/retro-many` |
 | A long-running goal that retrospects its own subagent sessions along the way | [chief-of-staff](chief-of-staff.md) |
 
-That confirmation, Confirm once, is one compact numbered confirmation block with six fixed slots, all always shown, each carrying a recommended answer, so accepting the round takes one reply while a wrong selector or an expensive fan-out is still caught before anything runs. The Model map uses compact bullets that share one bullet for matching roles, fold inherited review axes and workers into their parent, and show only the target effort the model receives. Map persistence is always shown, even when there is nothing to save. It ends with a reply-yes footer and, where the harness has a question tool, one confirm-all question putting the recommended `Accept all` first alongside a change option; a changed session list or model is applied and the full block shown again, and an invalid batch size is refused and the full block shown again.
+That confirmation, Confirm once, is one compact confirmation block so accepting the round takes one reply, while a wrong selector or an expensive fan-out is still caught before anything runs. The Model map displays the resolved roles in compact form, and Map persistence is kept visible even when there is nothing to save.
 
 ## Prerequisites
 
@@ -37,8 +37,8 @@ Every per-session candidate carries the same three severity tags, `high`, `mediu
 - Candidates from different sessions carry the same `high`, `medium`, `low` tags, so you can rank them together.
 - A candidate fixed during the window shows up under Already fixed with the fix's evidence, not among the proposals.
 - Sessions where a retro already ran or where any sweep subagent already ran appear as skipped with their reason, never analysed.
-- The confirmation shows all six fixed slots, with the Model map in compact bullets and Map persistence marked `not offered (all 7 base roles are mapped)` when every base role is mapped.
-- A changed session list, a changed model, or an invalid batch size re-shows the full confirmation block before anything is dispatched.
+- The confirmation shows the sessions, skipped ones, batch size, a compact Model map, and Map persistence in one reply before anything runs.
+- A changed session list or model, or an invalid batch size, is caught before anything is dispatched.
 - The sweep leaves its files in one scratch run directory; only an approved Repo map commit may touch the repo.
 - Every per-session report is reachable by a link in the summary.
 

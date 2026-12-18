@@ -53,9 +53,9 @@ Effort is one vocabulary (`minimal`, `low`, `medium`, `high`, `xhigh`, `max`) fo
 
 ## Showing and saving the map
 
-Wherever the map is shown, in a run's settings round or the one standalone confirmation, it renders as a compact bullet list nested under its slot, labelled with short layer and route tokens. Roles that share model, target effort, layer, and route share one bullet naming all of them. Review axes and workers that inherit their parent's model, effort, layer, and route fold into the parent as a count, while any role with its own model, effort, layer, or route takes its own bullet, so overrides are never hidden.
+Wherever the map is shown, in a run's settings round or the one standalone confirmation, it renders in compact form so every role and its overrides can be read at a glance: overrides are never hidden.
 
-An unreachable role appears in its own bullet with its model and layer, and recommends accepting the coordinator's model alongside the alternatives of picking another model or making the model reachable. Accepted, the role resolves to the coordinator's model at the role's default effort and layer `coordinator`, with no silent substitution or fallback. A standalone confirmation is one compact numbered confirmation block with two fixed slots, all always shown. It ends with a reply-yes footer and, where the harness has a question tool, one confirm-all question with the recommended `Accept all` option first and a change option; a correction is applied and the full block shown again. Changes in a standalone confirmation hold for that invocation only, except through the Map persistence slot.
+An unreachable role is flagged with a recommended resolution to accept the coordinator's model; accepted, it resolves to the coordinator's model at the role's default effort and layer `coordinator`, with no silent substitution or fallback. A standalone confirmation is one compact confirmation block answered in one reply, holding its changes for that invocation only, except through the Map persistence slot.
 
 A base role is **unmapped** when neither the repo map nor the personal map has a line for it. Only the seven base roles count, never an axis or worker role, and a run override does not make a role mapped. Map persistence is always shown as a fixed slot, even when there is nothing to save:
 

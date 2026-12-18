@@ -129,13 +129,9 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "one compact numbered confirmation block with four fixed slots",
-                "Every slot is always shown",
-                "preset Endpoint is marked settled",
-                "Map persistence is always shown",
-                "offering to save the map when a base role is unmapped",
-                "marked not offered when the map is complete",
-                "not offered (all 7 base roles are mapped)",
+                "one compact confirmation block",
+                "answered in one reply",
+                NOT_OFFERED,
             ),
         )
 
@@ -144,24 +140,16 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "compact bullet list",
-                "grouped roles",
-                "folded inherited axis and worker counts",
-                "target effort",
-                "short layer and route tokens",
-                "unreachable role flagged in its own bullet",
-                "Coordinator's model",
+                '`model-map`\'s "Showing and confirming the map" says',
+                "run override",
             ),
         )
         self.assert_terms(
             self.docs,
             (
-                "compact bullets",
-                "short layer and route tokens",
-                "share one bullet",
-                "fold into their parent",
-                "override or unreachable role keeps its own line",
+                "compact form",
                 "target effort",
-                "accepting the coordinator's model",
+                "recommends accepting the coordinator's model",
                 "accept-all never substitutes a model silently",
             ),
         )
@@ -180,12 +168,8 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "reply-yes footer",
-                "where the harness has a question tool",
-                "one confirm-all question",
-                "`Accept all`",
-                "change option",
-                "A correction is applied and the full block shown again",
+                "one compact confirmation block",
+                "answered in one reply",
             ),
         )
 
@@ -248,7 +232,8 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "one compact numbered confirmation block whose five fixed slots are always shown",
+                "one compact confirmation block",
+                "answered in one reply",
             ),
         )
 
@@ -270,9 +255,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             self.docs,
             (
                 "Environment consent reads `not needed`",
-                "compact list with grant-all recommended",
-                "own separate consent question",
-                "block's accept-all never decides",
+                "separate question rather than part of that reply",
             ),
         )
 
@@ -288,7 +271,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "a spec-home change calls to-spec for the new home first",
+                "Changing the spec home routes through to-spec first",
             ),
         )
 
@@ -301,12 +284,8 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "**Personal map** first and recommended",
                 "**Repo map**, and skip",
                 "compact bullet list",
-                "folded as counts",
-                "overrides on their own line",
-                "target effort only",
-                "short layer and route tokens",
-                "unreachable role flagged in its own bullet",
-                "Coordinator's model",
+                '`model-map`\'s "Showing and confirming the map" gives it',
+                "run override",
                 FOOTER,
                 "one confirm-all question",
                 "recommended option `Accept all` first",
@@ -316,17 +295,11 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "model map nested as compact bullets",
-                "target",
-                "inherit",
-                "folded into their parent",
-                "overrides or unreachable roles on their own lines",
-                "settled",
-                "reply-yes footer",
-                "where the harness has a question tool",
-                "one confirm-all question",
-                "`Accept all`",
-                "correction is applied and the full block shown again",
+                "one compact confirmation block",
+                "answered in one reply",
+                "Model map displays the resolved roles in compact form",
+                "unreachable roles flagged and never substituted silently",
+                "Environment consent reads `not needed`",
             ),
         )
 
@@ -344,10 +317,8 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "compact bullet list",
-                "share one bullet",
-                "own bullet",
-                "short layer and route tokens",
+                "compact form",
+                "overrides are never hidden",
             ),
         )
         self.assert_terms(
@@ -362,10 +333,7 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "Review axes and workers that inherit their parent",
-                "fold into the parent as a count",
-                "any role with its own model, effort, layer, or route takes its own bullet",
-                "overrides are never hidden",
+                "every role and its overrides can be read at a glance",
             ),
         )
 
@@ -406,8 +374,7 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "recommends accepting the coordinator's model",
-                "picking another model or making the model reachable",
+                "recommended resolution to accept the coordinator's model",
                 "no silent substitution or fallback",
                 "layer `coordinator`",
             ),
@@ -432,14 +399,9 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "one compact numbered confirmation block with two fixed slots, all always shown",
-                "reply-yes footer",
-                "where the harness has a question tool",
-                "one confirm-all question",
-                "`Accept all`",
-                "change option",
-                "a correction is applied and the full block shown again",
-                "hold for that invocation only",
+                "one compact confirmation block",
+                "answered in one reply",
+                "holding its changes for that invocation only",
             ),
         )
 
@@ -489,10 +451,8 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "numbered block of six fixed slots, all always shown",
-                BULLET_SHAPE,
-                "fold into their parent's bullet as a count",
-                "only the target level actually sent",
-                "`default` when the model reports no levels",
+                "`explore` and `retro`",
+                '`model-map`\'s "Showing and confirming the map" says',
                 "Map persistence: always shown",
                 NOT_OFFERED,
                 "Personal map first and recommended",
@@ -503,21 +463,14 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
                 "Change an item",
             ),
         )
-        self.assert_tokens(self.skill, LAYER_TOKENS)
-        self.assert_tokens(self.skill, ROUTE_TOKENS)
         self.assert_terms(
             self.docs,
             (
-                "compact numbered confirmation block with six fixed slots, all always shown",
-                "Model map uses compact bullets",
-                "fold inherited review axes and workers into their parent",
-                "target effort",
-                "Map persistence is always shown",
-                "reply-yes footer",
-                "where the harness has a question tool",
-                "one confirm-all question",
-                "`Accept all`",
-                "change option",
+                "one compact confirmation block",
+                "one reply",
+                "compact form",
+                "Map persistence",
+                "nothing to save",
             ),
         )
 
@@ -535,8 +488,9 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.docs,
             (
-                "invalid batch size is refused and the full block shown again",
-                "changed session list or model is applied and the full block shown again",
+                "changed session list or model",
+                "invalid batch size",
+                "caught before anything is dispatched",
             ),
         )
 
