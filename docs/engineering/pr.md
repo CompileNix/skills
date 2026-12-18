@@ -26,20 +26,16 @@ Type `/pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatic
 
 ## Filing and the AI note
 
-`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. Filing sets the ready or draft state explicitly on every route, and ready is the default:
-
-- T3 Code: `pull_request_create` with `draft: false` for ready or `draft: true` for draft, and `pull_request_update` with `ready: true` to mark a draft ready or `ready: false` to convert a ready PR to draft. An existing open PR is updated in place, because `pull_request_create` returns it without changing its state.
-- `gh`: `gh pr create` opens ready, with `--draft` only for a draft; `gh pr ready` marks ready and `gh pr ready --undo` converts to draft. The GitHub REST fallback creation call sets the `draft` field explicitly, for example `-F draft=false`.
-- `glab`: `glab mr create` opens ready, with `--draft` only for a draft; `glab mr update --ready` marks ready and `glab mr update --draft` converts to draft.
+`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. Every filing route sets the ready or draft state explicitly and ready is the default, updating an existing open PR in place rather than opening a second.
 
 The PR opens ready for review so review bots run on it, except in two cases:
 
 | Case | The draft carries |
 | --- | --- |
 | The review gate failed (a `ship-feature` run reports this) | Each open finding with both sides |
-| The verification of the proof covering the head lists an unproven claim | The unproven claims in Verification |
+| An unproven claim applies | The unproven claims in Verification |
 
-An existing ready PR in either case is converted to a draft. A draft becomes ready when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while a claim is unproven. The unproven-claim check reads the `verification.md` of the proof covering the head, by `prove`'s re-prove rule; `Unproven claims: none` means none, and any named claim means unproven.
+An unproven claim applies when the `verification.md` of the proof covering the head, by `prove`'s re-prove rule, lists one on its `Unproven claims:` line, or the caller reports one; `Unproven claims: none` means none, and any named claim means unproven. An existing ready PR in either case is converted to a draft. A draft becomes ready when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while one applies.
 
 Every piece of forge text ends with the **AI note** as its own final italic line, once, in the text's language (English or German). The wording depends on whether you review the text before it counts:
 

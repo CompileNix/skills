@@ -58,7 +58,7 @@ _Avoid_: execution phase, AFK mode
 Where a **Run** stops, chosen in its **Alignment phase**: a reviewed **Integration branch**, a ready PR left unmerged, or a merged PR.
 
 **Draft PR**:
-A PR that is not open for review because its review gate failed or a **Proof** claim is unproven. A draft is not an **Endpoint**: it returns to ready once its cause clears, and it is never merged while a claim is unproven.
+A PR that is not open for review because its review gate failed or a **Proof** claim is unproven. It is a provisional state, not an **Endpoint**.
 _Avoid_: draft endpoint, work-in-progress PR
 
 **Integration branch**:

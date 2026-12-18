@@ -17,7 +17,7 @@ Three branches reach this skill:
 | A PR body only (to paste, or for a caller to file) | Steps 2 to 5 |
 | The AI note rules (another skill posting forge text) | Step 4 |
 
-A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the `verification.md` of the Proof covering the head lists. That file is chosen by `prove`'s re-prove rule (a clean rebase keeps the Proof and verdict per ADR 0008), not whichever `verification.md` is newest by time. An unproven claim applies when its `Unproven claims:` line names a claim: `Unproven claims: none` means no unproven claim, and any named claim means unproven. Standalone, the session is attended: the user reviews what you file. In a caller-supplied or delegated run, any uncertainty about private details or a filing decision goes to the caller (`chief-of-staff`), never directly to the user; direct user behavior is unchanged.
+A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the `verification.md` of the Proof covering the head lists. That file is chosen by `prove`'s re-prove rule (a clean rebase keeps the Proof and verdict per ADR 0008), not whichever `verification.md` is newest by time. An unproven claim applies when its `Unproven claims:` line names a claim, or the caller reports one: `Unproven claims: none` means no unproven claim, and any named claim means unproven. Standalone, the session is attended: the user reviews what you file. In a caller-supplied or delegated run, any uncertainty about private details or a filing decision goes to the caller (`chief-of-staff`), never directly to the user; direct user behavior is unchanged.
 
 ## 1. Find the existing PR
 
@@ -212,7 +212,7 @@ Screenshots are S-tier, when the environment is set up for it and the change is 
 
 Execution-based evidence is A-tier: test results, console output, the command or app actually run. Show the exact test that now fails and passes, using pseudocode.
 
-**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When the `verification.md` of the Proof covering the head names an unproven claim, copy that line here with what was tried and the limit or missing consent that stopped it; `Unproven claims: none` means there is none. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
+**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When an unproven claim applies, copy its `Unproven claims:` line here with what was tried and the limit or missing consent that stopped it. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
 
 ### Merge Danger
 
@@ -249,7 +249,7 @@ Open it ready for review by default, so review bots run on it, unless the caller
 | Draft | The caller reports a failed review gate. | The Open findings section. |
 | Draft | An unproven claim applies. | The unproven claims in its Verification section. |
 
-An unproven claim applies when the `verification.md` of the Proof covering the head, by `prove`'s re-prove rule (a clean rebase keeps the Proof and verdict per ADR 0008), names one on its `Unproven claims:` line, or the caller reports one. `Unproven claims: none` means no unproven claim; any named claim means unproven. A draft becomes ready only when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while an unproven claim applies.
+A draft becomes ready only when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while an unproven claim applies.
 
 An existing PR (step 1) gets its title and body updated instead, and carries its state into the update: mark it ready only when the caller reports a passed gate and no unproven claim applies, and convert it to a draft when the caller reports a failed gate or an unproven claim applies. State changes on an existing open PR use `pull_request_update`, because `pull_request_create` returns an existing open PR without changing its state.
 
