@@ -29,8 +29,6 @@ MODEL_MAP_SKILL = REPO / "skills" / "engineering" / "model-map" / "SKILL.md"
 MODEL_MAP_DOCS = REPO / "docs" / "engineering" / "model-map.md"
 RETRO_SKILL = REPO / "skills" / "engineering" / "retro-many" / "SKILL.md"
 RETRO_DOCS = REPO / "docs" / "engineering" / "retro-many.md"
-PROVE_SKILL = REPO / "skills" / "engineering" / "prove" / "SKILL.md"
-PROVE_DOCS = REPO / "docs" / "engineering" / "prove.md"
 
 # Exact literals fixed by spec.md or an existing contract.
 FOOTER = "Reply yes to accept all, or name a number to change."
@@ -105,7 +103,7 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
                 "2. Spec home: scratch (recommended, alt.: git or tracker)",
                 "3. Model map: personal map",
-                "- `explore`, `plan`, `implement`, `merge`, `prove`: "
+                "- `explore`, `plan`, `implement`, `merge`: "
                 "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
                 "@ xHigh (personal / native)",
                 "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
@@ -480,40 +478,6 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
                 "changed session list or model",
                 "invalid batch size",
                 "caught before anything is dispatched",
-            ),
-        )
-
-
-class ProveConsentContractTest(PublishedContractTestCase):
-    """Environment-change consent uses the compact list with separate consent."""
-
-    def setUp(self):
-        self.skill = raw(PROVE_SKILL)
-        self.docs = prose(PROVE_DOCS)
-
-    def test_compact_env_list_grant_all_and_separate_consent_question(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "state once that granting all requested changes is recommended",
-                "own separate consent question",
-                "never as part of a settings or map block's accept-all",
-                "granting all recommended changes or declining individual ones",
-                "A declined change is recorded as not granted and never made",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all recommended",
-                "own separate consent question",
-                "allowing you to grant all recommended changes or decline individual ones",
-                "accept-all never answers consent",
-                "declined change recorded as not granted and never made",
             ),
         )
 

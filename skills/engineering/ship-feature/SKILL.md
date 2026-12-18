@@ -71,7 +71,7 @@ Run settings:
 1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)
 2. Spec home: scratch (recommended, alt.: git or tracker)
 3. Model map: personal map
-   - `explore`, `plan`, `implement`, `merge`, `prove`: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
+   - `explore`, `plan`, `implement`, `merge`: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
    - `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
    - `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)
 4. Map persistence: not offered (all roles filled from persistent layers)
