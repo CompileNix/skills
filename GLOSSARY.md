@@ -31,7 +31,7 @@ The plain-text report at a **Milestone** boundary: what was worked on, what chan
 _Avoid_: status report, checkpoint
 
 **Alignment packet**:
-The caller-furnished input to a caller-supplied **Run**: project and **Milestone** context, feature problem, scope, constraints, acceptance criteria, settings, and consent policy. It supplies the decisions the user would make in an attended **Alignment phase**.
+The caller-furnished input to a caller-supplied **Run**: project and **Milestone** context, feature problem, scope, constraints, acceptance criteria, and settings. It supplies the decisions the user would make in an attended **Alignment phase**.
 _Avoid_: prompt, feature brief
 
 **Coordinator**:

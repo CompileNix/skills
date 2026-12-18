@@ -237,13 +237,12 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("caller-furnished input to caller-supplied run", r"caller-furnished", r"caller-supplied run"),
             ("project and milestone context", r"project and milestone context"),
             (
-                "problem, scope, constraints, criteria, settings, consent policy",
+                "problem, scope, constraints, criteria, settings",
                 r"feature problem",
                 r"scope",
                 r"constraints",
                 r"acceptance criteria",
                 r"settings",
-                r"consent policy",
             ),
             ("supplies attended alignment decisions", r"decisions", r"attended alignment phase"),
         )
@@ -660,7 +659,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("run record gaps or dead routes to caller", r"gap or dead route", r"to the caller"),
             ("complete caller alignment record", r"mode: caller-supplied", r"caller-supplied alignment: complete"),
             ("complete checks handover spec hash worktree", r"handover", r"spec hash", r"worktree"),
-            ("complete goes straight to delegated build", r"step 7's call to implement-spec", r"delegated-build flag", r"chief-of-staff"),
+            ("complete goes straight to delegated build", r"step 6's call to implement-spec", r"delegated-build flag", r"chief-of-staff"),
             ("complete gap never reopens user questions", r"never reopens user questions"),
             ("partial caller alignment continues from unfinished step", r"mode: caller-supplied", r"continue from the first alignment step"),
             ("partial preserves caller-supplied marking", r"preserve the caller-supplied marking"),
@@ -760,7 +759,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             "tdd_skill",
             ("caller-supplied conflict with packet or caller answer is non-obvious", r"caller-supplied run", r"alignment packet or a caller answer"),
             ("non-obvious call decided and recorded", r"decide each", r"record it"),
-            ("never asked of user or caller", r"never asked of the user or the caller"),
+            ("no call is put to the user", r"no call is put to the user"),
         )
         self.check(
             "tdd_docs",
