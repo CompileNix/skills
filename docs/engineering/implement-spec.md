@@ -78,7 +78,7 @@ When [chief-of-staff](chief-of-staff.md) ships a feature, it starts one fresh fe
 | --- | --- | --- |
 | Blocker report | The question first, then the PR link, what blocks the run, what was tried, and the options with a recommendation | Decides it itself when project and milestone direction make the answer clear and resumes the run with that decision, recording it; otherwise releases its watch, parks that feature while other features keep running, and carries the blocker to the milestone brief for you to resolve at the next alignment |
 | Wait report | The PR, what to wait for (checks on a ready-PR endpoint, the merge on a merged one), and the run directory | Owns the watch on the PR and resumes the run on each wake |
-| Final report | The same report a direct run ends with | Records the feature outcome, releases its watch, ingests durable findings into the goal wiki, and updates its live state |
+| Final report | The same report a direct run ends with | Records the feature outcome, releases its watch, ingests durable findings into the goal wiki, updates its live state, and relays the outcome to you in the milestone brief |
 
 The notes a direct run would post (seams, grant, task graph) ride along in the next report. A run stays delegated only when its resumer says so:
 
