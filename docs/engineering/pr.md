@@ -26,14 +26,16 @@ Type `/pr`, or the [agent](../ai-coding-terms.md#agent) reaches for it automatic
 
 ## Filing and the AI note
 
-`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. The PR opens ready for review so review bots run on it, except in two cases:
+`pr` files through T3 Code's PR tools when the session has them, and otherwise through `gh` or `glab`, picked from the remote's host, so a self-hosted GitLab works the same as GitHub. Every filing route sets the ready or draft state explicitly and ready is the default, updating an existing open PR in place rather than opening a second.
+
+The PR opens ready for review so review bots run on it, except in two cases:
 
 | Case | The draft carries |
 | --- | --- |
 | The review gate failed (a `ship-feature` run reports this) | Each open finding with both sides |
-| The proof lists an unproven claim | The unproven claims in Verification |
+| An unproven claim applies | The unproven claims in Verification |
 
-An existing ready PR in either case is converted to a draft, and a draft is never marked ready while a claim is unproven.
+An unproven claim applies when the proof covering the head lists one, or the caller reports one (see [prove](prove.md)). An existing ready PR in either case is converted to a draft. A draft becomes ready when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while one applies.
 
 Every piece of forge text ends with the **AI note** as its own final italic line, once, in the text's language (English or German). The wording depends on whether you review the text before it counts:
 
@@ -48,7 +50,7 @@ The note is the whole disclosure for the PR itself: no model name, harness name,
 
 **Does it keep the body up to date as the PR changes?**
 
-Only when it runs again. Ask the agent to rewrite the body after a large change; it finds the existing PR, updates its title and body in place, and keeps a single AI note at the end.
+`pr` rewrites it only when it runs again; [babysit-pr](babysit-pr.md) still refreshes the Verification section when a re-prove changes the proof. Ask the agent to rewrite the body after a large change; it finds the existing PR, updates its title and body in place, and keeps a single AI note at the end.
 
 **My change has no UI. What goes in Verification?**
 

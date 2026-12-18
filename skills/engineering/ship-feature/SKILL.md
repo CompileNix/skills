@@ -15,8 +15,8 @@ Presets apply to direct user-invoked runs.
 
 | The user said | Endpoint |
 | --- | --- |
-| "full stop" | **ready PR**: opened ready after the gate, babysat until it is ready to merge, never merged |
-| "full send" | **merged**: the same, then merged through branch protection |
+| "full stop" | **ready PR**: opened ready once the gate passes with no unproven claim; a draft while the gate has failed or a claim is unproven; babysat until it is ready to merge, never merged |
+| "full send" | **merged**: the same, then merged through branch protection once the gate passes with no unproven claim |
 | neither | asked in the settings round |
 
 A preset settles the Endpoint question and nothing else: the rest of alignment runs as usual. A caller-supplied run takes its Endpoint from the alignment packet and asks for no preset.
@@ -64,7 +64,7 @@ Until `implement-spec` opens the run record, keep alignment's progress in `<run 
 
 In a direct run, hold one settings round in the grilling format, numbered, each setting with its recommended answer so the user can accept in a word or change one. Show every setting, defaults included; nothing is silently assumed:
 
-1. **Endpoint**: reviewed branch, ready PR, or merged. A preset shows it as settled rather than asking.
+1. **Endpoint**: reviewed branch, ready PR, or merged. On a ready-PR or merged Endpoint the PR ends ready or merged only with a passed gate and no unproven claim; while the gate has failed or a claim is unproven it stays a draft and is never merged. A preset shows it as settled rather than asking.
 2. **Spec home**: scratch, git, or tracker. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch.
 3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Show each role with its resolved model, effort, and layer, and flag every unreachable role with how to resolve it. Any change the user makes becomes the run override.
 4. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 3.

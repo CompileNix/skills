@@ -17,7 +17,7 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
 ## Steps
 
-1. **List the claims.** In a run, write one claim per user story the change delivers, phrased as what its user does and sees. Standalone, write one claim per behaviour the diff changes. Then map every changed behaviour in the diff to a claim. Done when no behaviour change in the diff is left without a claim.
+1. **List the claims.** Claims are user-facing behaviours observable before publication; coordinator post-gate actions (filing or publishing the PR, marking it ready, merging) are never proof claims. In a run, write one claim per user story the change delivers, phrased as what its user does and sees. Standalone, write one claim per behaviour the diff changes. Then map every changed behaviour in the diff to a claim. Done when no behaviour change in the diff is left without a claim.
 
 2. **Pick the most direct method per claim,** in this order of preference:
    - reproduce the original failure on the fixed point (a separate worktree checked out there), then the same reproduction on the commit under test;
@@ -32,7 +32,7 @@ In a run, proof is the `prove` role's work: the coordinator dispatches it to a s
 
 5. **Report the verdict.** Every claim proved: the change is proved at that commit. Otherwise:
    - each **failed** claim is a blocker finding: id `P<n>`, axis Proof, severity blocker, the claim, where it fails, and the evidence path. In a run, hand these to the coordinator for the ledger, where they go to fix workers like review findings;
-   - each **unproven** claim is flagged in the Verification section under `Unproven claims`, with what was tried and the limit or missing consent that stopped it, and it leads the report (in a run, the run's final report). It is not a blocker finding and never a question, so the run continues. Never present an unproven claim as proved.
+   - each **unproven** claim is named on the Verification summary's `Unproven claims:` line with what was tried and the limit or missing consent that stopped it (write `Unproven claims: none` when there are none), and it leads the report (in a run, the run's final report). It is not a blocker finding and never a question, so the run continues. Never present an unproven claim as proved.
 
 6. **Write the Verification summary** (below) into the evidence folder and return it with the verdict.
 
@@ -71,9 +71,11 @@ Proved at <full SHA>.
 - CI checks: <commands run>: <result>
 - Granted methods used: <list, or none>; each method added mid-build carries the reason proof needed it
 - Consented environments: <environment: kind of change consented, or none>
-- Unproven claims: <list, or none>; each with what was tried and the limit or missing consent that stopped it
+- Unproven claims: none
 - Tests kept: <test paths, or none>
 ```
+
+Write the `Unproven claims:` line exactly as `Unproven claims: none` when no claim is unproven: `none` is the recorded answer, not a placeholder to fill in, and means no unproven claim applies. When any claim is unproven, write `Unproven claims:` followed by one entry per claim, `<claim>: tried <what was tried>; stopped by <limit or missing consent>`, and drop the word `none` entirely; an unproven claim applies when the line names a claim.
 
 The grant and every consent this proof used are recorded here too, so a standalone proof can be audited the same way a run's is.
 
@@ -86,4 +88,4 @@ Proof covers the final diff, so it is tied to the SHA it ran on. Prove again on 
 - any fix that changes behaviour;
 - a merge or rebase whose result changes behaviour: any non-trivial conflict resolution, or new base commits that touch the change's files.
 
-A summary proved at an older SHA still holds while every commit since it is comment-only or doc-only, and across a clean rebase onto base commits that touch none of the change's files.
+A summary proved at an older SHA still holds while every commit since it is comment-only or doc-only, and across a clean rebase onto base commits that touch none of the change's files (a clean rebase keeps the Proof and verdict per ADR 0008).

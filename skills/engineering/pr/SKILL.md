@@ -17,7 +17,7 @@ Three branches reach this skill:
 | A PR body only (to paste, or for a caller to file) | Steps 2 to 5 |
 | The AI note rules (another skill posting forge text) | Step 4 |
 
-A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the latest `verification.md` lists. Standalone, the session is attended: the user reviews what you file. In a caller-supplied or delegated run, any uncertainty about private details or a filing decision goes to the caller (`chief-of-staff`), never directly to the user; direct user behavior is unchanged.
+A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the `verification.md` of the Proof covering the head lists. That is the file `prove`'s re-prove rule keeps in force, not whichever `verification.md` is newest by time (call the Skill tool with `prove` for the re-prove rule). An unproven claim applies when that file names one on its `Unproven claims:` line (call the Skill tool with `prove` for the line's rules), or the caller reports one. Standalone, the session is attended: the user reviews what you file. In a caller-supplied or delegated run, any uncertainty about private details or a filing decision goes to the caller (`chief-of-staff`), never directly to the user; direct user behavior is unchanged.
 
 ## 1. Find the existing PR
 
@@ -212,7 +212,7 @@ Screenshots are S-tier, when the environment is set up for it and the change is 
 
 Execution-based evidence is A-tier: test results, console output, the command or app actually run. Show the exact test that now fails and passes, using pseudocode.
 
-**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When the latest `verification.md` lists an unproven claim, copy that line here with what was tried and the limit or missing consent that stopped it. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
+**Proof** names how the change was proved: a reproduction before and after, the checks the repo's CI runs, a scenario run, a temporary test run before cleanup. A caller's proof evidence is summarized here, not pasted. When an unproven claim applies, copy its `Unproven claims:` line here with what was tried and the limit or missing consent that stopped it. When no permanent test cleared the repo's testing bar, write `Tests kept: none` and let the proof carry the section.
 
 ### Merge Danger
 
@@ -241,13 +241,23 @@ Before submission, read the title, body, quotes, screenshots, and attachments fo
 
 ## 6. File the PR
 
-Open it ready for review, so review bots run on it, unless the caller reports a failed review gate or an unproven claim applies. An unproven claim applies when the latest `verification.md` the caller passed lists one on its `Unproven claims` line, or the caller reports one. A draft carries the Open findings section when the gate failed, or the unproven claims in its Verification section, and you never mark it ready or merge it. An existing PR (step 1) gets its title and body updated instead; when it is ready and the caller reports a failed review gate or an unproven claim applies, convert it to a draft, and when it is a draft, the caller reports a passed gate, and no unproven claim applies, mark it ready. Never mark a draft ready while an unproven claim applies.
+Open it ready for review by default, so review bots run on it, unless the caller reports a failed review gate or an unproven claim applies:
+
+| State | When | Draft carries |
+| --- | --- | --- |
+| Ready | The gate passed and no unproven claim applies (including standalone, with no caller gate report). | |
+| Draft | The caller reports a failed review gate. | The Open findings section. |
+| Draft | An unproven claim applies. | The unproven claims in its Verification section. |
+
+A draft becomes ready only when the caller reports a passed gate and no unproven claim applies, and it is never marked ready or merged while an unproven claim applies.
+
+An existing PR (step 1) gets its title and body updated instead, and carries its state into the update: mark it ready only when the caller reports a passed gate and no unproven claim applies, and convert it to a draft when the caller reports a failed gate or an unproven claim applies. State changes on an existing open PR use `pull_request_update`, because `pull_request_create` returns an existing open PR without changing its state.
 
 Pick the filing route in this order:
 
-1. T3 Code's `pull_request_*` tools (`pull_request_create`, `pull_request_update`) when the session has them. They cover GitHub and GitLab alike.
+1. T3 Code's `pull_request_*` tools (`pull_request_create`, `pull_request_update`) when the session has them. They cover GitHub and GitLab alike. Create with `pull_request_create` and `draft: false` for ready or `draft: true` for draft; change state with `pull_request_update`, `ready: true` to mark a draft ready or `ready: false` to convert a ready PR to draft.
 2. Otherwise the forge's own CLI, chosen from the host in `git remote get-url origin`: `gh` for GitHub, `glab` for GitLab, self-hosted instances included (`gh auth status` and `glab auth status` list the hosts each one is logged in to).
 
-Push the branch first. Write the body to a file in the scratch root and pass it from there (`gh pr create --body-file <file>`, `glab mr create --description "$(cat <file>)"`), so the shell never rewrites the Markdown. When `gh pr create` fails on an exhausted GraphQL rate limit, open the PR through REST: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
+Push the branch first. Write the body to a file in the scratch root and pass it from there (`gh pr create --body-file <file>`, `glab mr create --description "$(cat <file>)"`), so the shell never rewrites the Markdown. `gh pr create` and `glab mr create` open ready by default, with `--draft` only for a draft; change state with `gh pr ready` to mark ready and `gh pr ready --undo` to convert to draft, or `glab mr update --ready` to mark ready and `glab mr update --draft` to convert to draft. When `gh pr create` fails on an exhausted GraphQL rate limit, open the PR through REST with `draft` set explicitly: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file> -F draft=false`, or `-F draft=true` for a draft (`-F` sends a JSON boolean; lowercase `-f` would send a string).
 
 Filing is done when the PR exists with this title and body: report its URL. To watch it through CI and review bots to the Endpoint, call the Skill tool with `babysit-pr`.
