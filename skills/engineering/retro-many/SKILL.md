@@ -28,16 +28,18 @@ If no session survives the drop, present the skipped list with its reasons and s
 
 ### 2. Confirm once
 
-Ask one confirmation before any dispatch. It is both the session confirmation and `model-map`'s standalone confirmation, so the user answers once. Call the Skill tool with `model-map` and resolve the `explore` and `retro` Roles as it says: this is a standalone resolution, not a run, so there is no run override and resolution starts at the repo map. The confirmation holds:
+Ask one confirmation before any dispatch. It is both the session confirmation and `model-map`'s standalone confirmation, so the user answers once. Call the Skill tool with `model-map` and resolve the `explore` and `retro` Roles as it says: this is a standalone resolution, not a run, so there is no run override and resolution starts at the repo map.
 
-1. The sessions that will run: harness, date, size, and title for each.
-2. The skipped sessions, each with its reason.
-3. The count and total size of the sessions that will run. The skipped sessions are listed separately and are not in these numbers.
-4. The models of the Roles the sweep dispatches, `explore` and `retro`: for each, the model, the effort (requested and translated), the layer it came from, and the route, as `model-map`'s standalone confirmation requires.
-5. The persist offer, per `model-map`'s own rule: whenever at least one base Role is an **Unmapped role**, in the format `model-map` gives, listing every Unmapped role with its model and effort. The sweep dispatches only `explore` and `retro`, so any other Unmapped base Role is resolved for the offer only.
-6. The batch size: how many workers the sweep keeps in flight at a time. The default is 10. It must be a positive integer: a value that is not one is refused and the confirmation shown again. A sweep with fewer sessions than the batch size runs every session at once.
+Show the confirmation as a numbered block of six fixed slots, all always shown, each carrying a recommended answer:
 
-A correction, a different session list or a different model, is applied and the confirmation shown again.
+1. Sessions that will run: harness, date, size, and title for each.
+2. Skipped sessions: each with its reason, or `none` when empty.
+3. Running total: the count and total size of the sessions that will run. The skipped sessions are listed separately and are not in these numbers.
+4. Model map: the Roles the sweep dispatches, `explore` and `retro`, shown as a bullet list nested under this item as `model-map`'s "Showing and confirming the map" says.
+5. Map persistence: always shown. It reads `not offered (all 7 base roles are mapped)` when all seven base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip, or outside a Git repository only Personal map and skip. The sweep dispatches only `explore` and `retro`, so any other Unmapped base Role is resolved for the offer only.
+6. Batch size: how many workers the sweep keeps in flight at a time. The default is 10, recommended, with any positive integer as the alternative. It must be a positive integer: a value that is not one is refused and the full block shown again. A sweep with fewer sessions than the batch size runs every session at once.
+
+Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question with the recommended option `Accept all` first and a change option (for example `Change an item`). A user can name a numbered item and its new value in the answer or free-form text. A correction, a different session list or a different model, is applied and the full block shown again. The confirmation is done when the user approves the block. The same format works without a question tool through the written footer.
 
 ### 3. Fan out
 

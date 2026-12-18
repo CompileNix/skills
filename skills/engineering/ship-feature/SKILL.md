@@ -62,14 +62,28 @@ Until `implement-spec` opens the run record, keep alignment's progress in `<run 
 
 ### 2. Settle the run settings
 
-In a direct run, hold one settings round in the grilling format, numbered, each setting with its recommended answer so the user can accept in a word or change one. Show every setting, defaults included; nothing is silently assumed:
+In a direct run, hold one settings round, presented as one settings confirmation as a numbered block of four fixed slots, always shown in this order, after the opener and before any other alignment question. Each open slot states its proposed value and its finite alternatives inline, with a short source or reason where useful; a settled or absent slot states its status. Structured detail nests under its slot. The confirmed shape:
 
-1. **Endpoint**: reviewed branch, ready PR, or merged. On a ready-PR or merged Endpoint the PR ends ready or merged only with a passed gate and no unproven claim; while the gate has failed or a claim is unproven it stays a draft and is never merged. A preset shows it as settled rather than asking.
-2. **Spec home**: scratch, git, or tracker. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch.
-3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Show each role with its resolved model, effort, and layer, and flag every unreachable role with how to resolve it. Any change the user makes becomes the run override.
-4. **Map persistence**: when the `model-map` skill's persist offer applies, ask it here as that skill says, as one more item of this round and not a separate question. It saves the map as approved in item 3.
+```text
+Run settings
 
-Take the Endpoint default from `docs/agents/run-defaults.md`; without it, recommend ready PR. A correction is applied and the round shown again. Done when the user has approved every setting; record them in `alignment.md`, with the resolved map and each role's route, and the persistence decision. Only an approved **Repo map** is a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit. A **Personal map** answer is written at once and a skip stores nothing, so neither leaves a request.
+1. Endpoint: merged (settled by preset `full send`)
+2. Spec home: scratch (recommended; also git, tracker); no run-defaults file; working copy at <run directory>/spec.md
+3. Model map: personal map; 17 roles, all reachable (name a role to change its model or effort)
+   - explore, plan, implement, merge, prove: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
+   - review (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
+   - retro: claude-opus-5-5 @ medium (personal / T3 claudeAgent)
+4. Map persistence: not offered (all 7 base roles are mapped)
+
+Reply yes to accept all, or name a number to change.
+```
+
+1. **Endpoint**: reviewed branch, ready PR, or merged. On a ready-PR or merged Endpoint the PR ends ready or merged only with a passed gate and no unproven claim; while the gate has failed or a claim is unproven it stays a draft and is never merged. A preset shows it as settled by the preset. Take the default from `docs/agents/run-defaults.md`; without it, recommend ready PR.
+2. **Spec home**: scratch, git, or tracker, with the working copy path. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch. A change here re-shows the block.
+3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Nest the compact bullet list under this slot as `model-map`'s "Showing and confirming the map" says. Any change the user makes becomes the run override.
+4. **Map persistence**: always shown. When all seven base roles are mapped it reads `not offered (all 7 base roles are mapped)`; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip, or only Personal map and skip outside a Git repository, as `model-map`'s persist offer says. It saves the map as approved in slot 3.
+
+Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question after the block, with the recommended option `Accept all` first and a change option such as `Change a setting`. A user can instead reply `yes`, name a number, or name a numbered slot and its new value. A correction is applied and the full block shown again; a change to Endpoint or Spec home re-shows the block. Done when the user approves the block; record the settings in `alignment.md`, with the resolved map and each role's route, and the persistence decision. Only an approved **Repo map** is a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit. A **Personal map** answer is written at once and a skip stores nothing, so neither leaves a request.
 
 In a caller-supplied run, skip the settings round and ask the user nothing. The Alignment packet (see Caller-supplied alignment and feature subagents) is authoritative for every setting. Check each recorded route as in a direct run; an unreachable role, a missing required setting, or a change to the recorded settings goes to the caller as an alignment question, never to the user. Record every resolved setting, role route, and correction in `alignment.md` as caller-supplied answers.
 
@@ -105,7 +119,7 @@ In a caller-supplied run, `to-spec` uses the caller-named spec home and location
 
 Call the Skill tool with `prove` for its Testing grant section, and derive the grant from the finished spec: the test methods the spec's proof needs, auto-approved for the run, within the limits `prove` defines. Map each of the spec's claims to the method that proves it, and name the environment changes among those methods; when the spec records none, ask nothing and leave `prove` to take the safe path later.
 
-In a direct run, when proof needs an environment change, put every such change to the user in a single question, the grant's only question, each with its environment and kind of change; the harness's question tool may render it as a multi-select or a numbered list, and the wording does not depend on which. No other question is asked here. Record each answer in `alignment.md` and in the grant handed to the build, and record a declined change as not granted rather than asking again. Post the grant to the user as a note either way: the methods and why proof needs each one. The note waits on nothing.
+In a direct run, when proof needs an environment change, put every such change to the user in a single question, the grant's only question, in its own separate consent question, never as part of the settings block's accept-all. Present the requested changes as `prove`'s Testing grant section says (call the Skill tool with `prove` for its consent presentation rules): a compact numbered list, one line per environment and kind of change, with granting all requested changes recommended once. The question lists the changes by environment and kind of change and allows granting all recommended changes or declining individual ones, and the harness's question tool may render it as a multi-select or a numbered list, with the wording not depending on which. No other question is asked here. Record each answer in `alignment.md` and in the grant handed to the build, and record a declined change as not granted rather than asking again; a declined change is never made. Post the grant to the user as a note either way: the methods and why proof needs each one. The note waits on nothing.
 
 In a caller-supplied run, no user-facing grant consent question is asked. For each environment change the spec names, consult the supplied environment-consent policy and any explicit consent decision in the packet, and record chief-of-staff's consent decision per environment and per kind of change: granted when the policy allows that environment and kind of change, and recorded as not granted when it does not. A change outside policy is recorded as not granted and proof takes its safe path; it is never put to the caller to widen policy and never asked again. The four hard noes remain unchanged. Record the consent decision in `alignment.md` and in the grant handed to the build, and post the grant note to the caller. The grant is settled last, from the finished spec, because only the finished spec says what proof needs.
 

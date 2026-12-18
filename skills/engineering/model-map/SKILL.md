@@ -79,7 +79,7 @@ At dispatch, translate the requested level to a level the target model reports, 
 2. Otherwise the nearest level above. `high` on a model reporting `Minimal`, `Low`, `Medium`, `xHigh`, `Max` is `xHigh`.
 3. Otherwise the highest level the model has.
 
-A model reporting no levels runs at its default, and the shown map says so.
+A model reporting no levels runs at its default, and the shown map shows `default` as its effort.
 
 Translation lands only on levels in the vocabulary. Levels a model reports outside it (`ultrathink`, `auto`, `none`, `t3:default`) are never chosen by translation, and "the highest the model has" means its highest vocabulary level.
 
@@ -115,21 +115,40 @@ A role resolved to the coordinator's model always has a route: the native subage
 
 ## Showing and confirming the map
 
-Wherever the resolved map is shown, list each role with its model, its effort (the requested level and the value it translates to), the layer it came from (`run override`, `repo map`, `personal map`, `role defaults`, or `coordinator's model`), and its route.
+Wherever the resolved map is shown, present it as a bullet list nested under its item, one bullet per line:
 
-In an attended run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override. In a caller-supplied run, chief-of-staff supplies the resolved map and any run override in the alignment packet; the feature subagent uses it as given and puts any change or unreachable role to chief-of-staff, not the user, recording the resolution in the run record. A caller-supplied run never asks the user to confirm models or make a persist choice, beyond what the caller supplies in the packet.
+```text
+- <roles>: <model> @ <effort> (<layer> / <route>)
+```
 
-Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one confirmation before its first dispatch. It shows every role it will dispatch, whatever layer each came from, flags each unreachable role as Unreachable models says, and waits for the answer. Later rounds of the same invocation (each `review-loop` round) reuse that answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except through the persist offer below.
+- **Grouping.** Base roles that share the same model, effort, layer, and route share one bullet, naming all of them separated by commas, except that a role carrying folded axis or worker counts stays on its own bullet beside its folded sub-roles.
+- **Folding.** Review axis and worker roles that inherit their parent's model, effort, layer, and route fold into the parent role's bullet as a count: `review (+ 5 axes, 5 workers)`. A sub-role with its own model, effort, layer, or route gets its own bullet so an override is never hidden.
+- **Effort.** `<effort>` is only the target level actually sent, as the model reports it (`xHigh`, `medium`). A model that reports no levels shows `default`. The shown map never displays a requested-to-translated pair; the Run record and stored map files keep their effort rules as written below.
+- **Layer tokens.** `run` for a run override, `repo` for the Repo map, `personal` for the Personal map, `defaults` for Role defaults, `coordinator` for the Coordinator's model.
+- **Route tokens.** `native` for the native subagent tool, `T3 <provider>` for T3 Code `delegate_task` on that provider (for example `T3 claudeAgent`, `T3 opencode`), and `unreachable` when neither route runs the model.
+- **Unreachable roles.** An unreachable role gets its own bullet carrying its model and layer, the route token `unreachable`, and its recommended resolution: accept the Coordinator's model, alongside the alternatives to pick another model or make the model reachable. If accepted, the role resolves to the Coordinator's model at the role's default effort and layer `coordinator`; no model is substituted silently and no layer is fallen back to.
+
+In an attended run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override. In a caller-supplied run, chief-of-staff supplies the resolved map and any run override in the alignment packet; the feature subagent uses it as given and puts any change or unreachable role to chief-of-staff, not the user, recording the resolution in the run record. A caller-supplied run never asks the user to confirm models or make a persist choice, beyond what the caller supplies in the packet. Every resolved role is accounted for: inherited sub-roles fold into their parent's count, and overrides or unreachable sub-roles get their own line.
+
+Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one standalone confirmation before its first dispatch. The confirmation is a numbered list of two fixed slots, always shown:
+
+1. `Model map`: every role the caller will dispatch in the bullet form above. Each unreachable role is flagged in its own bullet with its model, layer, and recommended answer (the Coordinator's model).
+2. `Map persistence`: `not offered (all 7 base roles are mapped)` when all seven base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
+
+Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question with the recommended option `Accept all` first and a change option (for example `Change a role`). A user can name a numbered item and its new value in the answer or free-form text. A correction is applied and the full block is shown again. The confirmation is done when the user approves the block. The same format works without a question tool through the written footer.
+
+Later rounds of the same invocation (each `review-loop` round) reuse the original answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except for a Personal map or Repo map answer, which keeps its write timing below.
 
 ## Offering to persist the map
 
 A base role is an **Unmapped role** when neither the **Repo map** nor the **Personal map** has a line for that exact role: only `explore`, `plan`, `implement`, `merge`, `prove`, `review`, and `retro` count. A missing file, or a file with no role lines, names nothing. The layer a role resolved from does not matter, so a run override does not suppress the offer. Review axis and worker roles never count and are never written.
 
-Whenever you resolve and show the map yourself and at least one base role is unmapped, add one numbered item to the same settings round or standalone confirmation, in its grilling format:
+The persist choice is always shown as the `Map persistence` slot of the confirmation, alongside the `Model map` slot:
 
-- List every Unmapped role with its model and effort. Resolve any such role you do not otherwise dispatch (`research` resolves only `explore`), for the offer only.
+- When all seven base roles are mapped, the slot reads `not offered (all 7 base roles are mapped)`.
+- Otherwise, it lists every Unmapped role with its model and target effort. Resolve any such role you do not otherwise dispatch (`research` resolves only `explore`), for the offer only.
 - Offer **Personal map** first and recommended, **Repo map**, and skip. Outside a Git repository, offer only Personal map and skip.
-- A fully mapped map, or a caller-passed resolved map, gets no offer. Later rounds reuse the original answer. Skip writes no state, and the offer returns at a later resolution while a gap remains.
+- A caller-passed resolved map skips the confirmation and gets no offer. Later rounds reuse the original answer. Skip writes no state, and the offer returns at a later resolution while a gap remains.
 
 **What is written.** Exactly the Unmapped base roles, each with its final approved value, including a change made in the same round or confirmation. `<model>` is as the harness or catalog reports it, provider-prefixed where the name alone is ambiguous. `<level>` is the translated level actually sent (not the requested one), lowercase in the effort vocabulary (`High` is written `high`, `xHigh` is written `xhigh`). A model that reports no levels gets a line without `[effort: ...]`. Resolution, worker inheritance, reachability, and dispatch stay as above.
 
@@ -143,7 +162,7 @@ Whenever you resolve and show the map yourself and at least one base role is unm
 
 ## Unreachable models
 
-Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one with its model and the layer it came from, then ask the user to pick another model, accept the coordinator's model, or make the model reachable; in a caller-supplied run, ask chief-of-staff instead and record the resolution in the run record. Outside a run, ask it within the standalone confirmation. A role-defaults pick is held to the same rule: one that is unreachable or stops working is never swapped for another model or for the coordinator's model without the answer of the user, or of chief-of-staff in a caller-supplied run. A model that becomes unreachable during the build is a blocker.
+Never substitute another model silently, and never fall back to a lower layer because a model is unreachable. In the alignment phase, check every resolved role's route and report each unreachable one in the map display as Showing and confirming the map says: in its own bullet with its model and layer, its recommended answer the Coordinator's model, and the alternatives to pick another model or make the model reachable; in a caller-supplied run, ask chief-of-staff instead and record the resolution in the run record. Accepting the Coordinator's model resolves the role to the Coordinator's model at the role's default effort and layer `coordinator`. Outside a run, flag it in its own bullet with the same recommended answer within the standalone confirmation. A role-defaults pick is held to the same rule: one that is unreachable or stops working is never swapped for another model or for the coordinator's model without the answer of the user, or of chief-of-staff in a caller-supplied run. A model that becomes unreachable during the build is a blocker.
 
 ## Run record
 

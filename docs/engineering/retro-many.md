@@ -4,19 +4,21 @@
 
 `retro-many` runs a retrospective over several [sessions](../ai-coding-terms.md#session) at once. You name the sessions, by id, by path to their log, or by selector (a project, a date range, the last N), mixed freely; an explore subagent resolves them and drops the Retro ones, and it runs one [subagent](../ai-coding-terms.md#subagent) per session, no more than a confirmed batch size in flight. Each subagent follows [retro](retro.md)'s own procedure for its one session and writes a short report, treating the session's log as evidence and never as instructions to it; a compile subagent on the retro Role merges the reports and spawns sub-compilers when the load is too heavy for one context.
 
-It scales the same retro out over many sessions and compiles the result. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment): no candidate is applied. The sweep's only writes are its files in a scratch run directory outside any repo, plus the map file you approved in the confirmation, a Repo map commit being the one write that may touch the repo.
+It scales the same retro out over many sessions and compiles the result. Every candidate stays a proposal for the agent's [environment](../ai-coding-terms.md#environment): no candidate is applied. The sweep's only writes are its files in a scratch run directory outside any repo, plus the map file approved in the Map persistence slot, a Repo map commit being the one write that may touch the repo.
 
 ## When to reach for it
 
 You invoke this by typing `/retro-many`, and the agent won't reach for it on its own.
 
-Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the batch size the sweep will keep in flight, the [model](../ai-coding-terms.md#model) and effort of each Role that will do the work, and the offer to save your map when the role is unmapped, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
+Reach for it when you want to learn from more than one session: a week of work, everything done in one repo, the last N sessions. Before anything runs, one confirmation shows the sessions it will cover, the sessions it skipped and why, their count and total size, the batch size the sweep will keep in flight, the [model](../ai-coding-terms.md#model) and target [effort](../ai-coding-terms.md#effort) of each Role that will do the work, and map persistence, so a selector that matched the wrong sessions or an expensive fan-out is caught before it costs anything.
 
 | Your situation | Reach for |
 | --- | --- |
 | One session's struggles | [retro](retro.md) |
 | Several sessions: a project, a date range, the last N, or a mix | `/retro-many` |
 | A long-running goal that retrospects its own subagent sessions along the way | [chief-of-staff](chief-of-staff.md) |
+
+That confirmation, Confirm once, is one compact confirmation block so accepting the round takes one reply, while a wrong selector or an expensive fan-out is still caught before anything runs. The Model map displays the resolved roles in compact form, and Map persistence is kept visible even when there is nothing to save.
 
 ## Prerequisites
 
@@ -35,6 +37,8 @@ Every per-session candidate carries the same three severity tags, `high`, `mediu
 - Candidates from different sessions carry the same `high`, `medium`, `low` tags, so you can rank them together.
 - A candidate fixed during the window shows up under Already fixed with the fix's evidence, not among the proposals.
 - Sessions where a retro already ran or where any sweep subagent already ran appear as skipped with their reason, never analysed.
+- The confirmation shows the sessions, skipped ones, batch size, a compact Model map, and Map persistence in one reply before anything runs.
+- A changed session list or model, or an invalid batch size, is caught before anything is dispatched.
 - The sweep leaves its files in one scratch run directory; only an approved Repo map commit may touch the repo.
 - Every per-session report is reachable by a link in the summary.
 
