@@ -1,15 +1,15 @@
 ---
 name: babysit-pr
-description: "Babysit an open PR or merge request on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge: fix real findings with proof, answer the rest in writing, and merge only when the endpoint says so. Use when the user asks to babysit, watch, or monitor a PR, when a freshly filed PR should reach ready or merged, or when a ship-feature run publishes its PR."
+description: "Babysit an open PR or merge request on GitHub or GitLab through CI, review bots, and base-branch drift until it is ready to merge: fix real findings with evidence, answer the rest in writing, and merge only when the endpoint says so. Use when the user asks to babysit, watch, or monitor a PR, when a freshly filed PR should reach ready or merged, or when a ship-feature run publishes its PR."
 ---
 
-To **babysit** a PR is to carry it from filed to its **Endpoint**'s gate without the user: wait for CI and review bots, act on what they report, keep the branch current with its base, and stop the moment the gate passes or only a human can move it further. Babysitting adds nothing the goal does not need: every fix is a real finding, proved, and every other ask is answered and left as a follow-up.
+To **babysit** a PR is to carry it from filed to its **Endpoint**'s gate without the user: wait for CI and review bots, act on what they report, keep the branch current with its base, and stop the moment the gate passes or only a human can move it further. Babysitting adds nothing the goal does not need: every fix is a real finding, and every other ask is answered and left as a follow-up.
 
 ## Inputs
 
 - **The PR:** a URL or number, or the open PR whose source branch is the current branch.
 - **The Endpoint:** **ready PR** (stop at the gate, never merge) or **merged** (merge once the gate passes). Standalone, the endpoint is ready PR unless the user explicitly asked for the merge. A ship-feature run passes its endpoint.
-- **In a run:** the run directory, for the Ledger, the proof evidence (the `verification.md` of the Proof that covers the head, by `prove`'s re-prove rule: call the Skill tool with `prove` for it), and the resolved Model map. An unproven claim applies when that file names one on its `Unproven claims:` line (call the Skill tool with `prove` for the line's rules).
+- **In a run:** the run directory, for the Ledger, and the resolved Model map.
 - **Delegated build:** whether the caller says the build is delegated. An `implement-spec` Coordinator running a **Delegated build** says so, including a **Feature subagent** running a caller-supplied run whose caller is `chief-of-staff`; only then does [Delegated build](#delegated-build) apply.
 
 Pick one route for every forge operation and keep it: T3 Code's PR tools (`pull_request_read`, `pull_request_respond`, `pull_request_update`, `pull_request_merge`, `ci_logs`, `ci_rerun`) when the session has them, otherwise the forge's CLI chosen from the host in `git remote get-url origin`: `gh` for GitHub, `glab` for GitLab, self-hosted included. Look up exact flags with the CLI's `--help`.
@@ -51,7 +51,7 @@ Act only on checks and comments newer than the latest push; older ones were hand
 
 - **Verify every finding against the source** before changing code. A bot is often wrong; grade what holds up with the Finding scale (blocker, should, nit).
 - **Fix** blockers and shoulds within the PR's goal, and every CI failure the repository causes, with the smallest change that works; prefer the fix that deletes or narrows code. In a run, record each one in the run's Ledger (id `PR<n>`) and hand it to a fresh `implement`-role fix worker, started with a fresh context window, the way the review loop does.
-- **Re-review and prove each fix before pushing it.** A fix that changes behaviour invalidates the review verdict and the proof. When a ledger exists (a run's, or one the caller names), call the Skill tool with `review-loop` on that ledger, its fixed point, and its remaining budget, so the new commits get reviewed; then call the Skill tool with `prove` on the commit it ends on. With no ledger, call the Skill tool with `prove` on the new commit. A comment-only or doc-only fix needs neither. Commit a new test only under the keep rule of the `prove` skill this step calls.
+- **Re-review each fix before pushing it.** A fix that changes behaviour invalidates the review verdict. When a ledger exists (a run's, or one the caller names), call the Skill tool with `review-loop` on that ledger, its fixed point, and its remaining budget, so the new commits get reviewed. A comment-only or doc-only fix needs none.
 - **Decline** nits and asks outside the goal (tests the testing bar does not call for, guards for edge cases that do not matter, extra integration or compatibility, small performance costs) with a written reason, citing the testing bar for test asks, and list them as follow-ups. Review rounds grow a PR one cheap-looking fix at a time; the PR stays at the size the goal needs.
 - **Tell repository failures from infrastructure flakes.** Read the failing log (`ci_logs`, `gh run view --log-failed`, `glab ci trace <job>`). A failure the code causes is fixed. A flake (a runner lost, a network or registry timeout, a rate limit, a job unrelated to the diff) is re-run once (`ci_rerun`, `gh run rerun --failed`, `glab ci retry <job>`); one that fails the same way again is a gate you cannot pass alone, so a blocker.
 - **A human reviewer's request** gets the same verification. A change request you decline stays open, and only the reviewer can clear it, so it holds the gate: report it rather than wait on it.
@@ -62,7 +62,7 @@ Answer every finding you decline or dispute with a reply on its thread that give
 
 ## Base branch
 
-On every pass, `git fetch` and check whether the PR's base tip is an ancestor of its head. When it is not (the PR is behind) or the forge reports a conflict, rebase the PR's branch onto the base. In a run, a conflicting rebase goes to a fresh `merge`-role subagent, started with a fresh context window. Whether the rebase changed behaviour is `prove`'s re-prove rule (call the Skill tool with `prove`). One that did is handled like a fix that changes behaviour: re-review, then prove. One that did not keeps both the proof and the review verdict valid on the rebased head. Before the push, make sure no working document (run notes, scratch spec, proof evidence) entered the commits since the base, then push with `git push --force-with-lease`. Force-push only this PR's own branch; any other branch is a blocker question.
+On every pass, `git fetch` and check whether the PR's base tip is an ancestor of its head. When it is not (the PR is behind) or the forge reports a conflict, rebase the PR's branch onto the base. In a run, a conflicting rebase goes to a fresh `merge`-role subagent, started with a fresh context window. A rebase that changed behaviour is handled like a fix that changes behaviour: re-review. One that did not keeps the review verdict valid on the rebased head. Before the push, make sure no working document (run notes, scratch spec) entered the commits since the base, then push with `git push --force-with-lease`. Force-push only this PR's own branch; any other branch is a blocker question.
 
 ## Stopping
 
@@ -73,21 +73,9 @@ The **gate** passes when all of this holds on the latest head:
 - no human review still requests changes;
 - the branch is up to date with its base and the forge reports it mergeable;
 - the PR is not a draft;
-- when a run directory exists, proof covers the head, by the re-prove rule of the `prove` skill (call the Skill tool with `prove` for it); without one, proof is not part of the gate;
-- when a ledger exists, its review verdict passed and covers the head;
-- when a run directory exists, no unproven claim applies.
+- when a ledger exists, its review verdict passed and covers the head.
 
-A draft is not ready for review until `babysit-pr` marks it ready, and only a run recovers one: when a run directory or ledger exists, on a ready-PR or merged Endpoint, it marks a draft ready when the draft's recorded cause has cleared (no unproven claim applies, or the review gate now passes) and every other gate condition above holds on the latest head. It never marks a standalone draft ready: a standalone draft stops in the Blocked state.
-
-While an unproven claim applies, the PR stays a draft and is never marked ready or merged, whatever the Endpoint and even when the PR was filed ready; babysitting still handles its CI and reviews, then stops and reports the claim without asking. A re-prove after a fix or rebase that yields an unproven claim on a ready PR converts it back to a draft using the route's explicit operation: T3 Code `pull_request_update` with `ready: false`, `gh pr ready --undo`, or `glab mr update --draft`. A later re-prove that clears the claim lets the recovery rule above mark the PR ready once the gate conditions hold: `pull_request_update` with `ready: true`, `gh pr ready`, or `glab mr update --ready`.
-
-When a fix or rebase in `babysit-pr` triggers a re-prove whose `verification.md` differs, refresh the PR body's Verification section from the new Proof and apply the resulting draft or ready state, leaving the rest of the body untouched. Call the Skill tool with `pr` for its Verification and secret-check rules, and build the section the way `pr` does: summarize the proof evidence from the new `verification.md` rather than pasting the file, keep local scratch and run paths and other private details out, and run `pr`'s secret and private-detail check on the new section before writing it. The new section has one `## Verification` heading and never contains the AI note. Keep the fetched body and the spliced result in private scratch files under a fresh directory unique to this PR and run, created under the run directory in a run or with `mktemp -d` under the scratch root standalone (`<dir>/body.md` and `<dir>/body.new.md` below). Fetch the current body through the chosen route, replace only the top-level `## Verification` section before the next `##` heading or the closing AI note, and write the full body back through the same route:
-
-- T3 Code: read with `pull_request_read` and `include: ["body"]`, then call `pull_request_update` with the complete `body` and `ready: true` or `ready: false` as needed; it writes the body before changing state, so retry only the failed part.
-- `gh`: fetch with `gh pr view <number> --json body --jq .body > <dir>/body.md`, splice in the new section, then `gh pr edit <number> --body-file <dir>/body.new.md` (or `gh api --method PATCH repos/{owner}/{repo}/pulls/<number> -F body=@<dir>/body.new.md`); change state separately with `gh pr ready` or `gh pr ready --undo`.
-- `glab`: fetch with `glab mr view <iid> --output json --jq .description > <dir>/body.md`, splice in the new section, then `glab api --method PUT projects/:id/merge_requests/<iid> -F description=@<dir>/body.new.md`; change state separately with `glab mr update --ready` or `glab mr update --draft`.
-
-Read the body back and confirm the AI note is still present once and the rest of the body is unchanged.
+A draft is not ready for review until `babysit-pr` marks it ready, and only a run recovers one: when a run directory or ledger exists, on a ready-PR or merged Endpoint, it marks a draft ready when the draft's recorded cause has cleared (the review gate now passes) and every other gate condition above holds on the latest head. It never marks a standalone draft ready: a standalone draft stops in the Blocked state.
 
 Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
 
@@ -96,11 +84,8 @@ Stop in one of these states, calling `unwatch_pull_request` first in T3 Code:
 | Ready | The gate passes on a ready-PR endpoint | Leave the PR open and unmerged |
 | Waiting for approval | Only a human approval (or a human's open change request) stands between the PR and the gate | Confirm that is the actual blocker, then stop |
 | Merged | The gate passes on a merged endpoint | Merge, per [Merging](#merging) |
-| Draft: unproven claim | CI is green and review comments are handled, and an unproven claim applies | Leave the PR a draft, report the claim, and ask nothing |
-| Blocked | The gate cannot pass for a reason other than an unproven claim, and you cannot fix it | Ask, per [Asking](#asking) |
+| Blocked | The gate cannot pass and you cannot fix it | Ask, per [Asking](#asking) |
 | Obsolete | Another PR makes this one redundant | Stop babysitting and ask; close the PR only when closing was explicitly authorized |
-
-A proof step past the grant's limits is not a block and not a question: it takes `prove`'s safe path. Skip the step, prove the claim with the strongest method inside the limits, and if the claim stays unproven, record it and carry on.
 
 A draft passes the gate only after `babysit-pr` marks it ready under the recovery rule above.
 
@@ -116,14 +101,14 @@ Ask through the harness's question tool, never in a plain message: put the PR li
 
 ### Report
 
-The PR link, the final head SHA, the state from the table (with the merge commit when merged), the proof and the SHA it covers, any unproven claim that applies, each finding fixed or declined with the follow-ups, any auto-merge or queue change you made, and the risks that remain. Say whether the PR is still open and unmerged.
+The PR link, the final head SHA, the state from the table (with the merge commit when merged), each finding fixed or declined with the follow-ups, any auto-merge or queue change you made, and the risks that remain. Say whether the PR is still open and unmerged.
 
 ## Delegated build
 
-Follow this section only when the caller says the build is delegated: you then run inside an `implement-spec` Coordinator's **Delegated build**, including a **Feature subagent** running a caller-supplied run whose caller is `chief-of-staff`. The build never addresses the user, and its own caller, `chief-of-staff`, owns the watch on the PR. A user babysitting a PR, and a ship-feature run that does not say so, never follow it. Everything else stands as written: the loop's steps 1 to 4, the gate, [Acting](#acting), [Replies](#replies) and the AI note, [Base branch](#base-branch), the stop states, and [Merging](#merging), whose waits go back like every other wait. The draft recovery and Verification refresh above happen during the normal passes and add no waits or questions.
+Follow this section only when the caller says the build is delegated: you then run inside an `implement-spec` Coordinator's **Delegated build**, including a **Feature subagent** running a caller-supplied run whose caller is `chief-of-staff`. The build never addresses the user, and its own caller, `chief-of-staff`, owns the watch on the PR. A user babysitting a PR, and a ship-feature run that does not say so, never follow it. Everything else stands as written: the loop's steps 1 to 4, the gate, [Acting](#acting), [Replies](#replies) and the AI note, [Base branch](#base-branch), the stop states, and [Merging](#merging), whose waits go back like every other wait. The draft recovery above happens during the normal passes and adds no waits or questions.
 
 - **No watch.** Start no watch on either route: no `watch_pull_request`, and no background forge CLI watch. With none on, there is nothing to unwatch.
 - **A wait goes back.** Every wait in this skill is handed back, never taken: step 5's, Merging's wait for green after a rebase, and the merge queue's stay until the forge reports the PR merged. First handle the current checks, comments, and base drift, push, and on a ready-PR endpoint make sure nothing can merge the PR behind the user. Then stop and hand the coordinator, in this order: the PR, what to wait for (`checks` on a ready-PR endpoint, `merged` on a merged one), and the run directory; the coordinator reports the wait to its caller, `chief-of-staff`, never to the user. Never wait yourself. The coordinator ends its turn with its Wait report, and its resume calls this skill again, starting at step 1, so the run reads the PR itself on every wake.
 - **A question goes back.** Wherever this skill would ask through [Asking](#asking) (the Blocked and Obsolete states, and any other blocker question), leave the PR open and unmerged and hand the question up, in this order: the question, the PR link, what blocks it, and the options with your recommendation first; it goes to the caller, `chief-of-staff`, never to the user. The coordinator ends its turn with its Blocker report.
-- **Other stops report as usual.** Ready, Waiting for approval, Merged, and Draft: unproven claim end with the [Report](#report), and the coordinator carries on with its run.
-- **The run record is the coordinator's.** Write nothing to the run record (`run.md`): the coordinator alone updates it, recording what you hand back. The Ledger and proof evidence are kept as in any run.
+- **Other stops report as usual.** Ready, Waiting for approval, and Merged end with the [Report](#report), and the coordinator carries on with its run.
+- **The run record is the coordinator's.** Write nothing to the run record (`run.md`): the coordinator alone updates it, recording what you hand back. The Ledger is kept as in any run.

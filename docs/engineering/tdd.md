@@ -34,7 +34,7 @@ The skill rests on three terms.
 
 **Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **tracer bullet** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
 
-**Seam approval.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions: no test goes at an unapproved seam. `tdd` approves the seams itself: existing seams first, the highest available, as few as possible, one if it can. Each approved seam gets a one-line reason, what it catches and what it misses, and one short note lists them all; the note waits on nothing. A non-obvious call, such as a new seam where none fits, more than one seam or one below the highest, a change to a public interface, only a too-shallow seam, or a conflict with the spec, an ADR, or your earlier words, is decided and recorded with its one-sentence argument; in a caller-supplied run a conflict with the alignment packet or a caller answer is also a non-obvious call, recorded the same way. In a run the call is listed in the final report after any unproven claim, and on its own it joins the note. In the full chain the seams are settled earlier, during [to-spec](to-spec.md), which records them in the spec; invoked on its own, `tdd` does the picking and the approving itself.
+**Seam approval.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions: no test goes at an unapproved seam. `tdd` approves the seams itself: existing seams first, the highest available, as few as possible, one if it can. Each approved seam gets a one-line reason, what it catches and what it misses, and one short note lists them all; the note waits on nothing. A non-obvious call, such as a new seam where none fits, more than one seam or one below the highest, a change to a public interface, only a too-shallow seam, or a conflict with the spec, an ADR, or your earlier words, is decided and recorded with its one-sentence argument; in a caller-supplied run a conflict with the alignment packet or a caller answer is also a non-obvious call, recorded the same way. In a run the call is listed in the final report, and on its own it joins the note. In the full chain the seams are settled earlier, during [to-spec](to-spec.md), which records them in the spec; invoked on its own, `tdd` does the picking and the approving itself.
 
 The three anti-patterns it is written to prevent:
 
@@ -60,7 +60,7 @@ Mocks are for system boundaries only: external APIs, time, randomness, sometimes
 `tdd` runs inside the build step of the main chain (`implement`, or the implementers `implement-spec` dispatches); it is not a step of its own:
 
 ```txt
-ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+ship-feature:  grill-with-docs → to-spec → implement-spec (review-loop → pr → babysit-pr)
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 

@@ -80,8 +80,8 @@ The skill stops at the artifact, and there is no auto-dispatch mode. Dispatch is
 `to-issue` is a step in the main build chain when you drive it by hand; a `ship-feature` run plans its own task graph instead:
 
 ```txt
-ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+ship-feature:  grill-with-docs → to-spec → implement-spec (review-loop → pr → babysit-pr)
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
-Upstream is [to-spec](to-spec.md), which hands it a settled spec to slice against. Keep both in one context window, with no clear between them. Downstream is [implement](implement.md), which builds one issue per fresh session, driving [tdd](tdd.md) for the tests and closing with [review-loop](review-loop.md). [implement-spec](implement-spec.md) is the other way down. It reads the same blocking edges as a task graph and builds the issues solo or in parallel on one integration branch, then proves, reviews, and publishes the result. When you're unsure which skill or flow fits, [which-skill](which-skill.md) routes you.
+Upstream is [to-spec](to-spec.md), which hands it a settled spec to slice against. Keep both in one context window, with no clear between them. Downstream is [implement](implement.md), which builds one issue per fresh session, driving [tdd](tdd.md) for the tests and closing with [review-loop](review-loop.md). [implement-spec](implement-spec.md) is the other way down. It reads the same blocking edges as a task graph and builds the issues solo or in parallel on one integration branch, then reviews and publishes the result. When you're unsure which skill or flow fits, [which-skill](which-skill.md) routes you.

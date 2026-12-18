@@ -8,9 +8,9 @@ bullet shape, and the short layer and route tokens. Everything else asserts
 the contract rules and slot names the spec requires, not incidental wording.
 
 The seam catches a missing fixed slot, a lost compact model-map rule, a
-missing token, a confirm-all regression, or a lost consent separation across
-the included skills and docs. It misses runtime rendering differences
-between harnesses and prose quality.
+missing token, and a confirm-all regression across the included skills and
+docs. It misses runtime rendering differences between harnesses and prose
+quality.
 
 Usage: python3 -m unittest discover -s .agents -p 'test_*.py'
 """
@@ -29,8 +29,6 @@ MODEL_MAP_SKILL = REPO / "skills" / "engineering" / "model-map" / "SKILL.md"
 MODEL_MAP_DOCS = REPO / "docs" / "engineering" / "model-map.md"
 RETRO_SKILL = REPO / "skills" / "engineering" / "retro-many" / "SKILL.md"
 RETRO_DOCS = REPO / "docs" / "engineering" / "retro-many.md"
-PROVE_SKILL = REPO / "skills" / "engineering" / "prove" / "SKILL.md"
-PROVE_DOCS = REPO / "docs" / "engineering" / "prove.md"
 
 # Exact literals fixed by spec.md or an existing contract.
 FOOTER = "Reply yes to accept all, or name a number to change."
@@ -105,7 +103,7 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
                 "2. Spec home: scratch (recommended, alt.: git or tracker)",
                 "3. Model map: personal map",
-                "- `explore`, `plan`, `implement`, `merge`, `prove`: "
+                "- `explore`, `plan`, `implement`, `merge`: "
                 "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
                 "@ xHigh (personal / native)",
                 "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
@@ -172,29 +170,6 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             ),
         )
 
-    def test_environment_consent_is_a_separate_question(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all requested changes recommended",
-                "own separate consent question",
-                "never as part of the settings block's accept-all",
-                "declining individual ones",
-                "declined change as not granted",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "compact numbered list",
-                "with granting all recommended",
-                "own separate consent question",
-                "recorded as not granted and never made",
-            ),
-        )
-
 
 class ImplementSpecContractTest(PublishedContractTestCase):
     """The standalone implement-spec settings round uses the compact contract."""
@@ -203,16 +178,15 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.skill = raw(IMPLEMENT_SKILL)
         self.docs = prose(IMPLEMENT_DOCS)
 
-    def test_settings_block_has_five_fixed_slots_in_order(self):
+    def test_settings_block_has_four_fixed_slots_in_order(self):
         self.assert_terms(
             self.skill,
             (
-                "compact confirmation block of five fixed slots, always shown",
+                "compact confirmation block of four fixed slots, always shown",
                 "1. **Endpoint**",
                 "2. **Spec home and location**",
                 "3. **Model map**",
                 "4. **Map persistence**",
-                "5. **Environment consent**",
             ),
         )
         positions = [
@@ -222,7 +196,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "2. **Spec home and location**",
                 "3. **Model map**",
                 "4. **Map persistence**",
-                "5. **Environment consent**",
             )
         ]
         self.assertEqual(positions, sorted(positions))
@@ -231,28 +204,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             (
                 "one compact confirmation block",
                 "answered in one reply",
-            ),
-        )
-
-    def test_environment_consent_status_and_separation(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "shown as `not needed` when the Testing grant needs no environment change",
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all requested changes recommended",
-                "own separate consent question",
-                "never by this block's accept-all",
-                "declining individual ones",
-                "recorded as not granted and never made",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "Environment consent reads `not needed`",
-                "own separate consent question",
             ),
         )
 
@@ -289,7 +240,6 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "answered in one reply",
                 "Model map displays the resolved roles in compact form",
                 "unreachable roles flagged and never substituted silently",
-                "Environment consent reads `not needed`",
             ),
         )
 
@@ -480,40 +430,6 @@ class RetroManyCompactConfirmationContractTest(PublishedContractTestCase):
                 "changed session list or model",
                 "invalid batch size",
                 "caught before anything is dispatched",
-            ),
-        )
-
-
-class ProveConsentContractTest(PublishedContractTestCase):
-    """Environment-change consent uses the compact list with separate consent."""
-
-    def setUp(self):
-        self.skill = raw(PROVE_SKILL)
-        self.docs = prose(PROVE_DOCS)
-
-    def test_compact_env_list_grant_all_and_separate_consent_question(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "state once that granting all requested changes is recommended",
-                "own separate consent question",
-                "never as part of a settings or map block's accept-all",
-                "granting all recommended changes or declining individual ones",
-                "A declined change is recorded as not granted and never made",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all recommended",
-                "own separate consent question",
-                "allowing you to grant all recommended changes or decline individual ones",
-                "accept-all never answers consent",
-                "declined change recorded as not granted and never made",
             ),
         )
 

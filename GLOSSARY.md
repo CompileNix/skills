@@ -23,15 +23,15 @@ One pass of `ship-feature` taking a single feature from idea to its **Endpoint**
 _Avoid_: job, session (a session may host several runs, or resume one)
 
 **Milestone**:
-A planned outcome toward a goal, made of one or more **Runs**, with acceptance criteria and recorded acceptance evidence. It is reached when every planned feature reaches its **Endpoint** or is explicitly deferred or dropped and the integrated acceptance check passes or its remaining failure is recorded as unproven and unresolvable.
+A planned outcome toward a goal, made of one or more **Runs**, with acceptance criteria and recorded acceptance evidence. It is reached when every planned feature reaches its **Endpoint** or is explicitly deferred or dropped and the integrated acceptance check passes.
 _Avoid_: wave, iteration
 
 **Milestone brief**:
-The plain-text report at a **Milestone** boundary: what was worked on, what changed or was added, what to look at, what is unproven or parked, and a suggested next **Milestone**, or the best future directions when the goal is achieved. The user answers it by choosing to continue at chief-of-staff's discretion or to start a grilling session about what is next.
+The plain-text report at a **Milestone** boundary: what was worked on, what changed or was added, what to look at, what is parked, and a suggested next **Milestone**, or the best future directions when the goal is achieved. The user answers it by choosing to continue at chief-of-staff's discretion or to start a grilling session about what is next.
 _Avoid_: status report, checkpoint
 
 **Alignment packet**:
-The caller-furnished input to a caller-supplied **Run**: project and **Milestone** context, feature problem, scope, constraints, acceptance criteria, settings, and consent policy. It supplies the decisions the user would make in an attended **Alignment phase**.
+The caller-furnished input to a caller-supplied **Run**: project and **Milestone** context, feature problem, scope, constraints, acceptance criteria, and settings. It supplies the decisions the user would make in an attended **Alignment phase**.
 _Avoid_: prompt, feature brief
 
 **Coordinator**:
@@ -47,28 +47,22 @@ The fresh subagent that `chief-of-staff` starts to run one caller-supplied **Run
 _Avoid_: worker, delegated run
 
 **Alignment phase**:
-The first part of a **Run**, in which every decision the build could need is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note; the test question left is consent to any environment change the grant needs, from the user in an attended run or from the caller within the project's consent policy in a caller-supplied run. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses. An attended run asks the user; a caller-supplied run gets an **Alignment packet** and asks its caller.
+The first part of a **Run**, in which every decision the build could need is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec, and the test **Seams**, which the agent settles itself and shows as a note. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses. An attended run asks the user; a caller-supplied run gets an **Alignment packet** and asks its caller.
 _Avoid_: planning phase
 
 **Build phase**:
-The unattended second part of a **Run**, which plans the task graph, implements, proves, reviews, and publishes the feature, interrupting the user (or the caller in a caller-supplied run) only for a blocker it cannot resolve alone.
+The unattended second part of a **Run**, which plans the task graph, implements, reviews, and publishes the feature, interrupting the user (or the caller in a caller-supplied run) only for a blocker it cannot resolve alone.
 _Avoid_: execution phase, AFK mode
 
 **Endpoint**:
 Where a **Run** stops, chosen in its **Alignment phase**: a reviewed **Integration branch**, a ready PR left unmerged, or a merged PR.
 
 **Draft PR**:
-A PR that is not open for review because its review gate failed or a **Proof** claim is unproven. A draft is a provisional state, not an **Endpoint**, and returns to ready once its cause clears.
+A PR that is not open for review because its review gate failed. A draft is a provisional state, not an **Endpoint**, and returns to ready once the gate passes.
 _Avoid_: draft endpoint, work-in-progress PR
 
 **Integration branch**:
 The single branch on which a **Run** lands all of its work.
-
-**Proof**:
-Evidence the agent observed itself that the assembled feature works for its user: the app or command actually run, a reproduction before and after. Tests passing at a seam prove a slice, not the feature.
-
-**Testing grant**:
-Permission for the test methods **Proof** needs, overriding a repo's ask-first rules. The agent derives and approves it itself, from the spec's proof needs in a **Run** or from the claims being proved on its own, and extends it when proof finds another method. Changing a dev, integration, or testing environment is in it only with explicit consent: the user's in an attended run, or the caller's within the project's consent policy in a caller-supplied run. Its fixed limits are never crossed and never asked about: no access to production systems at all, no deleting data the work did not create, no writes outside the repository beyond the consented environments and the run and scratch directories, and no step that triggers a harness or system approval prompt. A claim that cannot be proved inside the limits stays unproven, and its PR stays a draft.
 
 **Seam**:
 The public boundary a test observes behaviour at, without reaching inside. Tests live at seams, never against internals.
@@ -93,7 +87,7 @@ _Avoid_: relay, fallback, escalation
 The record, across review rounds, of each **Finding**'s id, severity, and outcome (fixed, disputed, or declined as a follow-up).
 
 **Role**:
-A kind of delegated work: explore, plan, implement, merge, prove, review, or retro (with an optional override per **Review axis** and per **Axis worker**).
+A kind of delegated work: explore, plan, implement, merge, review, or retro (with an optional override per **Review axis** and per **Axis worker**).
 _Avoid_: agent type, persona
 
 **Model map**:

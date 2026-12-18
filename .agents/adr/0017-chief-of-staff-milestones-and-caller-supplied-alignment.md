@@ -1,5 +1,7 @@
 # chief-of-staff runs goals as milestones with caller-supplied ship-feature runs
 
+Superseded in part by [ADR 0019](./0019-remove-the-prove-skill-without-replacement.md): the delegation of user consent for proof environment changes to chief-of-staff is gone with the `prove` skill. The rest stands.
+
 `chief-of-staff` drives a goal through **Milestones**. Each milestone is a planned outcome made of one or more `ship-feature` **Runs** with acceptance criteria and an integrated acceptance check. Chief-of-staff owns the feature plan inside the outcome, starts ready features concurrently as fresh **Feature subagents** with caller-supplied **Alignment packets**, and handles builds, blockers, parking, and PR watches. Feature subagents never address the user: during alignment they message chief-of-staff for answers and wait, and during build they report blockers, waits, and final results. Alignment with the user happens at milestone boundaries through a plain-text **Milestone brief** and a choice to continue at discretion or start a grilling session. User consent for proof environment changes is delegated to chief-of-staff only within a project-level consent policy. Durable milestone history lives in the goal wiki; live operational state lives in a scratch project file. Direct user-invoked `ship-feature` runs keep their attended behavior.
 
 ## Considered Options
