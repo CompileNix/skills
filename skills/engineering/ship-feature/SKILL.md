@@ -5,7 +5,7 @@ description: "Ship one feature end to end in a two-phase run: an attended alignm
 
 # Ship feature
 
-A **Run** takes one feature to its **Endpoint** in two phases. In the attended **Alignment phase** you, the **Coordinator**, settle with the user everything the build could need from them. In a caller-supplied run, an **Alignment packet** from the caller supplies those decisions and a **Feature subagent** runs the whole run without ever addressing the user. In the unattended **Build phase**, `implement-spec` implements, proves, reviews, publishes, and babysits without checking in. Alignment is done when nothing left in the build needs a decision alignment could have taken: an open question you defer to the build becomes a blocker that stalls it while nobody is watching.
+A **Run** takes one feature to its **Endpoint** in two phases. In a direct run's attended **Alignment phase** you, the **Coordinator**, settle with the user everything the build could need from them. In a caller-supplied run, an **Alignment packet** from the caller supplies those decisions and a **Feature subagent** runs the whole run without ever addressing the user. In the unattended **Build phase**, `implement-spec` implements, proves, reviews, publishes, and babysits without checking in. Alignment is done when nothing left in the build needs a decision alignment could have taken: an open question you defer to the build becomes a blocker that stalls it while nobody is watching.
 
 Each stage belongs to its own skill, which you call through the Skill tool and follow as it says; this skill only orders them and carries the run between them. Keep the working documents (spec working copy, issues, notes, ledger, proof) in one run directory outside every Git worktree; `implement-spec` owns its run record. The feature's code, tests, glossary entries, ADRs, product docs, and a git-home spec belong on the **Integration branch**.
 
@@ -99,7 +99,7 @@ In a caller-supplied run, start from a summary of the packet's problem and scope
 
 Call the Skill tool with `to-spec`, naming this run, the approved spec home, and the run directory; it writes `<run directory>/spec.md` as the working copy, records the test seams it approves by `tdd`'s rule (call the Skill tool with `tdd` for its Seam approval section), each with its reason, and the arguments for non-obvious calls, with no question. On a proof start, it synthesizes the spec from the conversation and the branch's diff against its base; in a caller-supplied run, from the packet, the notes, and the branch's diff against its base.
 
-In a caller-supplied run, `to-spec` uses the caller-named spec home and location and asks the user nothing; a missing scratch root or tracker configuration goes back to the caller as a blocker or alignment question. A non-obvious seam call in conflict with the packet or a caller answer is recorded with its argument. Record the spec's location, the approved seams, the content hash in `alignment.md`, and any caller answer or decision it produced.
+In a caller-supplied run, `to-spec` uses the caller-named spec home and location and asks the user nothing; a missing scratch root or tracker configuration goes back to the caller as a blocker or alignment question. A non-obvious seam call in conflict with the packet or a caller answer is recorded with its argument. Record the spec's location, the approved seams, and the content hash in `alignment.md`, and any caller answer or decision it produced.
 
 ### 6. Derive the testing grant
 
