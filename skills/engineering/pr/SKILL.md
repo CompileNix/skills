@@ -17,7 +17,7 @@ Three branches reach this skill:
 | A PR body only (to paste, or for a caller to file) | Steps 2 to 5 |
 | The AI note rules (another skill posting forge text) | Step 4 |
 
-A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the latest `verification.md` lists. Standalone, the session is attended: the user reviews what you file.
+A caller such as `implement-spec` passes the **Endpoint**, the spec's home, the proof evidence, whether the review gate passed, and any unproven claim the latest `verification.md` lists. Standalone, the session is attended: the user reviews what you file. In a caller-supplied or delegated run, any uncertainty about private details or a filing decision goes to the caller (`chief-of-staff`), never directly to the user; direct user behavior is unchanged.
 
 ## 1. Find the existing PR
 
@@ -237,7 +237,7 @@ The AI note is the whole disclosure for forge text: titles, bodies, and comments
 
 ## 5. Check for secrets
 
-Before submission, read the title, body, quotes, screenshots, and attachments for secrets (tokens, keys, passwords, connection strings) and private details (internal hostnames, personal names and emails, local paths such as the scratch root). Remove or redact each one; when unsure whether something is private, ask the user before filing.
+Before submission, read the title, body, quotes, screenshots, and attachments for secrets (tokens, keys, passwords, connection strings) and private details (internal hostnames, personal names and emails, local paths such as the scratch root). Remove or redact each one; when unsure whether something is private, ask the user before filing (in a caller-supplied or delegated run, ask the caller, `chief-of-staff`, never the user).
 
 ## 6. File the PR
 
