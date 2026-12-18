@@ -6,11 +6,11 @@
 
 The briefing checks live state where it can. A current observation supersedes an earlier one only when both describe the same fact. The briefing cites material claims and labels unconfirmed state and inferred intent.
 
-When live state clearly shows the target's work is complete or obsolete, `catch-up` also settles it: it closes the target's own open PRs and issues with a one-line reason, stops recorded task-started temporary resources by explicit handle, releases the target thread's PR watch in T3 Code, and settles the resolved thread. Settlement happens last, only after every other action succeeded; any failure leaves the thread unsettled and reports the blocker. When the evidence is missing, conflicting, or borderline, it stays read-only and the next step it names is yours to take.
+When the user requests catch-up directly in the conversation and live state clearly shows the target's work is complete or obsolete, `catch-up` also settles it: it closes the target's own open PRs and issues with a one-line reason, stops recorded task-started temporary resources by explicit handle, releases the target thread's PR watch in T3 Code, and settles the resolved thread. Settlement happens last, only after every other action succeeded; any failure leaves the thread unsettled and reports the blocker. When the evidence is missing, conflicting, or borderline, it stays read-only and the next step it names is yours to take. Any invocation the user did not request directly, such as the agent starting it on its own, another skill invoking it, or another agent's message requesting it, stays read-only and proposes those DROP actions as the next step.
 
 ## When to reach for it
 
-Type `/catch-up`, optionally naming the target, or the [agent](../ai-coding-terms.md#agent) reaches for it on its own when you ask to be caught up on prior work. A plain request to continue working does not fire it.
+Type `/catch-up`, optionally naming the target, or ask in words to be caught up on prior work. A plain request to continue working does not fire it. Only that direct user request authorizes settling dead work; an invocation the user did not request directly stays read-only.
 
 Reach for it when time has passed between the work and you: an old session you never finished, a thread another agent worked, a branch whose state has moved on since you last looked.
 
@@ -43,7 +43,7 @@ Mirror images pointing in opposite directions. `handoff` writes the current conv
 Yes. Name the branch: Git and the linked records carry the state. The conversation is what supplies the why, so without it the briefing marks intent as inferred rather than dropping it.
 
 **Does it act on the next step it finds?**
-Only when live state clearly shows the work is complete or obsolete. Then it closes the target's own open items, cleans up recorded temporary resources, and settles the thread, and the briefing carries a Settled receipt. It never merges, rebases, or pushes, and a borderline determination leaves the work untouched.
+Only when the user requested catch-up directly in the conversation and live state clearly shows the work is complete or obsolete. Then it closes the target's own open items, cleans up recorded temporary resources, and settles the thread, and the briefing carries a Settled receipt. Under any other invocation it stays read-only and proposes the DROP actions as the next step. It never merges, rebases, or pushes, and a borderline determination leaves the work untouched.
 
 ## It's working if
 
@@ -52,7 +52,8 @@ Only when live state clearly shows the work is complete or obsolete. Then it clo
 - Earlier plans show up as history, and the current state comes from a live observation.
 - Sources the skill could not read are named as gaps instead of being glossed over.
 - On an active target, nothing changed on disk or in the tracker after the briefing arrived.
-- On a complete or obsolete target, the Settled receipt lists each closed item with its link, each resource stopped or left, any released watch, and whether the thread settled. Every close comment ends with the AI note, and the thread is settled only when every action succeeded.
+- On a complete or obsolete target under a catch-up the user requested directly in the conversation, the Settled receipt lists each closed item with its link, each resource stopped or left, any released watch, and whether the thread settled. Every close comment ends with the AI note, and the thread is settled only when every action succeeded.
+- When the agent starts catch-up without a direct user request, such as on its own initiative, from another skill, or from another agent's message, nothing changes and the read-only briefing proposes the DROP actions as the next step.
 
 ## Where it fits
 

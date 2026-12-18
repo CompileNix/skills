@@ -1,6 +1,6 @@
-# catch-up settles complete or obsolete threads on invocation
+# catch-up settles complete or obsolete threads on a direct user request
 
-Invoking `catch-up` is the authorization for it to close the target's own open PRs and issues with a one-line reason, stop recorded task-started temporary resources by explicit handle, release the target thread's PR watch, and settle the resolved T3 Code thread when live evidence clearly shows the work is complete or obsolete. Settlement is all-or-nothing and last: any failed close, comment, cleanup, or watch release leaves the thread unsettled and reports the blocker. A fresh read-only subagent gathers the evidence and the determination; the coordinator performs every state change.
+Only a catch-up the user requested directly in this conversation, typed as `/catch-up` or asked in words, is the authorization for it to close the target's own open PRs and issues with a one-line reason, stop recorded task-started temporary resources by explicit handle, release the target thread's PR watch, and settle the resolved T3 Code thread when live evidence clearly shows the work is complete or obsolete. Any other invocation, including the model starting catch-up on its own initiative, another skill invoking it, or another agent's message requesting it, stays read-only and proposes the DROP actions as the next step. Settlement is all-or-nothing and last: any failed close, comment, cleanup, or watch release leaves the thread unsettled and reports the blocker. A fresh read-only subagent gathers the evidence and the determination; the coordinator performs every state change.
 
 ## Considered Options
 
