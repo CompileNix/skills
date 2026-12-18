@@ -3,7 +3,7 @@
 The product is prose with no runtime interface: the published text of the
 included skills and their docs pages is the behavior. Only the literals that
 spec.md or an existing contract fixes are asserted exactly: the confirm-all
-footer, the `not offered (all 7 base roles are mapped)` status, the canonical
+footer, the `not offered (all roles filled from persistent layers)` status, the canonical
 bullet shape, and the short layer and route tokens. Everything else asserts
 the contract rules and slot names the spec requires, not incidental wording.
 
@@ -34,7 +34,7 @@ PROVE_DOCS = REPO / "docs" / "engineering" / "prove.md"
 
 # Exact literals fixed by spec.md or an existing contract.
 FOOTER = "Reply yes to accept all, or name a number to change."
-NOT_OFFERED = "not offered (all 7 base roles are mapped)"
+NOT_OFFERED = "not offered (all roles filled from persistent layers)"
 BULLET_SHAPE = "- <roles>: <model> @ <effort> (<layer> / <route>)"
 
 LAYER_TOKENS = ("run", "repo", "personal", "defaults", "coordinator")
@@ -102,15 +102,14 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "Run settings",
-                "1. Endpoint: merged (settled by preset `full send`)",
-                "2. Spec home: scratch (recommended; also git, tracker)",
-                "3. Model map: personal map; 17 roles, all reachable",
-                "- explore, plan, implement, merge, prove: "
+                "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
+                "2. Spec home: scratch (recommended, alt.: git or tracker)",
+                "3. Model map: personal map",
+                "- `explore`, `plan`, `implement`, `merge`, `prove`: "
                 "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
                 "@ xHigh (personal / native)",
-                "- review (+ 5 axes, 5 workers): claude-opus-5-5 @ medium "
-                "(personal / T3 claudeAgent)",
-                "- retro: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
                 "4. Map persistence: " + NOT_OFFERED,
             ),
         )

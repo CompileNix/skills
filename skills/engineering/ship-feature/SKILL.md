@@ -64,24 +64,28 @@ Until `implement-spec` opens the run record, keep alignment's progress in `<run 
 
 In a direct run, hold one settings round, presented as one settings confirmation as a numbered block of four fixed slots, always shown in this order, after the opener and before any other alignment question. Each open slot states its proposed value and its finite alternatives inline, with a short source or reason where useful; a settled or absent slot states its status. Structured detail nests under its slot. The confirmed shape:
 
-```text
-Run settings
+___
 
-1. Endpoint: merged (settled by preset `full send`)
-2. Spec home: scratch (recommended; also git, tracker); no run-defaults file; working copy at <run directory>/spec.md
-3. Model map: personal map; 17 roles, all reachable (name a role to change its model or effort)
-   - explore, plan, implement, merge, prove: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
-   - review (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
-   - retro: claude-opus-5-5 @ medium (personal / T3 claudeAgent)
-4. Map persistence: not offered (all 7 base roles are mapped)
+Run settings:
+
+1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)
+2. Spec home: scratch (recommended, alt.: git or tracker)
+3. Model map: personal map
+   - `explore`, `plan`, `implement`, `merge`, `prove`: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
+   - `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
+   - `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)
+4. Map persistence: not offered (all roles filled from persistent layers)
 
 Reply yes to accept all, or name a number to change.
-```
+
+___
+
+Explainer for what each element of the confirmed shape means:
 
 1. **Endpoint**: reviewed branch, ready PR, or merged. On a ready-PR or merged Endpoint the PR ends ready or merged only with a passed gate and no unproven claim; while the gate has failed or a claim is unproven it stays a draft and is never merged. A preset shows it as settled by the preset. Take the default from `docs/agents/run-defaults.md`; without it, recommend ready PR.
 2. **Spec home**: scratch, git, or tracker, with the working copy path. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch. A change here re-shows the block.
 3. **Model map**: call the Skill tool with `model-map`, resolve every **Role**, and check each route. Nest the compact bullet list under this slot as `model-map`'s "Showing and confirming the map" says. Any change the user makes becomes the run override.
-4. **Map persistence**: always shown. When all seven base roles are mapped it reads `not offered (all 7 base roles are mapped)`; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip, or only Personal map and skip outside a Git repository, as `model-map`'s persist offer says. It saves the map as approved in slot 3.
+4. **Map persistence**: always shown. When all seven base roles are mapped it reads `not offered (all roles filled from persistent layers)`; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip, or only Personal map and skip outside a Git repository, as `model-map`'s persist offer says. It saves the map as approved in slot 3.
 
 Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question after the block, with the recommended option `Accept all` first and a change option such as `Change a setting`. A user can instead reply `yes`, name a number, or name a numbered slot and its new value. A correction is applied and the full block shown again; a change to Endpoint or Spec home re-shows the block. Done when the user approves the block; record the settings in `alignment.md`, with the resolved map and each role's route, and the persistence decision. Only an approved **Repo map** is a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit. A **Personal map** answer is written at once and a skip stores nothing, so neither leaves a request.
 

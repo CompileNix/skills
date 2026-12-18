@@ -93,8 +93,8 @@ APPROVED_CONFIRMATION_SLOTS = (
         "`model-map`'s \"Showing and confirming the map\" says."
     ),
     (
-        "5. Map persistence: always shown. It reads `not offered (all 7 "
-        "base roles are mapped)` when all seven base roles are mapped; "
+        "5. Map persistence: always shown. It reads `not offered (all "
+        "roles filled from persistent layers)` when all seven base roles are mapped; "
         "otherwise it lists every Unmapped base role with its model and "
         "target effort and offers Personal map first and recommended "
         "(written at once), Repo map, and skip, or outside a Git "
@@ -380,7 +380,7 @@ class RetroManyContractTest(unittest.TestCase):
         slot = APPROVED_CONFIRMATION_SLOTS[4]
         for literal in (
             "always shown",
-            "`not offered (all 7 base roles are mapped)`",
+            "`not offered (all roles filled from persistent layers)`",
             "Personal map first and recommended",
             "Repo map, and skip",
         ):

@@ -61,12 +61,12 @@ A base role is **unmapped** when neither the repo map nor the personal map has a
 
 | Slot status or answer | What happens |
 | --- | --- |
-| `not offered (all 7 base roles are mapped)` | Shown when every base role is mapped; there is no storage decision to make |
+| `not offered (all roles filled from persistent layers)` | Shown when every base role is mapped; there is no storage decision to make |
 | Personal map (recommended) | Written to `~/.config/agents/model-map.md` right away, in every context, so it holds for every repository on this machine |
 | Repo map | Written to `docs/agents/model-map.md` and committed as its own commit (offered only inside a Git repository) |
 | Skip | Nothing is stored, and the offer comes back the next time a role is still unmapped |
 
-When at least one base role is unmapped, the slot lists every unmapped base role with its model and target effort, even a role the skill at hand would not dispatch, so one answer closes every gap, and offers Personal map first and recommended, Repo map, and skip. A map a calling skill already resolved, or a resolved map a caller passed (as chief-of-staff does in a caller-supplied run's alignment packet), gets no offer and skips the standalone confirmation, so you are asked once per run; a fully mapped setup still shows `not offered (all 7 base roles are mapped)` rather than hiding the slot.
+When at least one base role is unmapped, the slot lists every unmapped base role with its model and target effort, even a role the skill at hand would not dispatch, so one answer closes every gap, and offers Personal map first and recommended, Repo map, and skip. A map a calling skill already resolved, or a resolved map a caller passed (as chief-of-staff does in a caller-supplied run's alignment packet), gets no offer and skips the standalone confirmation, so you are asked once per run; a fully mapped setup still shows `not offered (all roles filled from persistent layers)` rather than hiding the slot.
 
 A repo map answer lands at different moments:
 
@@ -81,7 +81,7 @@ A repo map answer lands at different moments:
 - A resumed run dispatches on the same models it recorded, without resolving the map again.
 - With no map at all, a direct run's settings round shows `explore`, `merge`, and `prove` on a cheap model, `plan` and `review` on the strongest model you can reach, and `retro` on a middle-ground model, each with the layer token `defaults`.
 - Run on its own, [code-review](code-review.md), [review-loop](review-loop.md), or [research](research.md) shows the two fixed slots Model map and Map persistence, lists the roles it will dispatch in the same compact bullets, and asks one confirm-all question before it dispatches anything; a review loop does not ask again each round.
-- The Map persistence slot is always shown: with no map at all it lists every unmapped base role with its model and target effort and offers Personal map first and recommended, Repo map, and skip; with every base role named in a map file it reads `not offered (all 7 base roles are mapped)`.
+- The Map persistence slot is always shown: with no map at all it lists every unmapped base role with its model and target effort and offers Personal map first and recommended, Repo map, and skip; with every base role named in a map file it reads `not offered (all roles filled from persistent layers)`.
 - After you pick Personal map, a new file holds one line per unmapped role and nothing else (an existing file keeps its content and gains those lines), and the next resolution shows those roles with the layer token `personal`.
 - Each role shows only the target effort the model receives, such as `medium` or `xHigh`, or `default` when the model reports no levels; stored map files keep the lowercase translated level actually sent, and the run record keeps the requested and translated pair.
 

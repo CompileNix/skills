@@ -133,7 +133,7 @@ In an attended run, the alignment settings round shows it before anything is dis
 Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one standalone confirmation before its first dispatch. The confirmation is a numbered list of two fixed slots, always shown:
 
 1. `Model map`: every role the caller will dispatch in the bullet form above. Each unreachable role is flagged in its own bullet with its model, layer, and recommended answer (the Coordinator's model).
-2. `Map persistence`: `not offered (all 7 base roles are mapped)` when all seven base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
+2. `Map persistence`: `not offered (all roles filled from persistent layers)` when all seven base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
 
 Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question with the recommended option `Accept all` first and a change option (for example `Change a role`). A user can name a numbered item and its new value in the answer or free-form text. A correction is applied and the full block is shown again. The confirmation is done when the user approves the block. The same format works without a question tool through the written footer.
 
@@ -145,7 +145,7 @@ A base role is an **Unmapped role** when neither the **Repo map** nor the **Pers
 
 The persist choice is always shown as the `Map persistence` slot of the confirmation, alongside the `Model map` slot:
 
-- When all seven base roles are mapped, the slot reads `not offered (all 7 base roles are mapped)`.
+- When all seven base roles are mapped, the slot reads `not offered (all roles filled from persistent layers)`.
 - Otherwise, it lists every Unmapped role with its model and target effort. Resolve any such role you do not otherwise dispatch (`research` resolves only `explore`), for the offer only.
 - Offer **Personal map** first and recommended, **Repo map**, and skip. Outside a Git repository, offer only Personal map and skip.
 - A caller-passed resolved map skips the confirmation and gets no offer. Later rounds reuse the original answer. Skip writes no state, and the offer returns at a later resolution while a gap remains.
