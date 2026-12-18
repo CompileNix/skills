@@ -22,20 +22,36 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 One pass of `ship-feature` taking a single feature from idea to its **Endpoint**, with its working documents kept in one run directory outside every worktree.
 _Avoid_: job, session (a session may host several runs, or resume one)
 
+**Milestone**:
+A planned outcome toward a goal, made of one or more **Runs**, with acceptance criteria and recorded acceptance evidence. It is reached when every planned feature reaches its **Endpoint** or is explicitly deferred or dropped and the integrated acceptance check passes or its remaining failure is recorded as unproven and unresolvable.
+_Avoid_: wave, iteration
+
+**Milestone brief**:
+The plain-text report at a **Milestone** boundary: what was worked on, what changed or was added, what to look at, what is unproven or parked, and a suggested next **Milestone**, or the best future directions when the goal is achieved. The user answers it by choosing to continue at chief-of-staff's discretion or to start a grilling session about what is next.
+_Avoid_: status report, checkpoint
+
+**Alignment packet**:
+The caller-furnished input to a caller-supplied **Run**: project and **Milestone** context, feature problem, scope, constraints, acceptance criteria, settings, and consent policy. It supplies the decisions the user would make in an attended **Alignment phase**.
+_Avoid_: prompt, feature brief
+
 **Coordinator**:
-The session that drives a **Run**: it holds the conversation with the user, dispatches subagents, and alone updates the run's record. In a **Delegated build** the user's session coordinates the **Alignment phase** and stays the only one that talks to the user, while the subagent it starts coordinates the **Build phase**.
+The session that drives a **Run**: it holds the conversation with the user in an attended run, dispatches subagents, and alone updates the run's record. In a caller-supplied run a **Feature subagent** is the coordinator and gets its alignment from an **Alignment packet** and its caller; the calling coordinator stays the only one that talks to the user. In a **Delegated build** the subagent coordinates the **Build phase** and hands questions and waits to the coordinator that started it.
 _Avoid_: orchestrator (that names the skill, not the session running it)
 
 **Delegated build**:
 A **Build phase** coordinated by a subagent that another coordinator started, not by the user's session. It never addresses the user: it hands every question and every wait back to the coordinator that started it, which resumes it afterwards.
 _Avoid_: background build, child run
 
+**Feature subagent**:
+The fresh subagent that `chief-of-staff` starts to run one caller-supplied **Run** from **Alignment phase** through **Build phase**. It messages chief-of-staff for alignment answers, reports blockers, waits, and final results, and never addresses the user.
+_Avoid_: worker, delegated run
+
 **Alignment phase**:
-The attended first part of a **Run**, in which every decision that needs the user is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note; the only test question left is the user's consent to any environment change the grant needs. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses.
+The first part of a **Run**, in which every decision the build could need is made: first the run's settings (**Endpoint**, spec home, **Model map** overrides), then the design and the spec. The test **Seams** and the **Testing grant** the spec's **Proof** needs are settled here too, by the agent itself and shown as a note; the test question left is consent to any environment change the grant needs, from the user in an attended run or from the caller within the project's consent policy in a caller-supplied run. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses. An attended run asks the user; a caller-supplied run gets an **Alignment packet** and asks its caller.
 _Avoid_: planning phase
 
 **Build phase**:
-The unattended second part of a **Run**, which plans the task graph, implements, proves, reviews, and publishes the feature, interrupting the user only for a blocker it cannot resolve alone.
+The unattended second part of a **Run**, which plans the task graph, implements, proves, reviews, and publishes the feature, interrupting the user (or the caller in a caller-supplied run) only for a blocker it cannot resolve alone.
 _Avoid_: execution phase, AFK mode
 
 **Endpoint**:
@@ -48,7 +64,7 @@ The single branch on which a **Run** lands all of its work.
 Evidence the agent observed itself that the assembled feature works for its user: the app or command actually run, a reproduction before and after. Tests passing at a seam prove a slice, not the feature.
 
 **Testing grant**:
-Permission for the test methods **Proof** needs, overriding a repo's ask-first rules. The agent derives and approves it itself, from the spec's proof needs in a **Run** or from the claims being proved on its own, and extends it when proof finds another method. Changing a dev, integration, or testing environment is in it only with the user's explicit consent. Its fixed limits are never crossed and never asked about: no access to production systems at all, no deleting data the work did not create, no writes outside the repository beyond the consented environments and the run and scratch directories, and no step that triggers a harness or system approval prompt. A claim that cannot be proved inside the limits stays unproven, and its PR stays a draft.
+Permission for the test methods **Proof** needs, overriding a repo's ask-first rules. The agent derives and approves it itself, from the spec's proof needs in a **Run** or from the claims being proved on its own, and extends it when proof finds another method. Changing a dev, integration, or testing environment is in it only with explicit consent: the user's in an attended run, or the caller's within the project's consent policy in a caller-supplied run. Its fixed limits are never crossed and never asked about: no access to production systems at all, no deleting data the work did not create, no writes outside the repository beyond the consented environments and the run and scratch directories, and no step that triggers a harness or system approval prompt. A claim that cannot be proved inside the limits stays unproven, and its PR stays a draft.
 
 **Seam**:
 The public boundary a test observes behaviour at, without reaching inside. Tests live at seams, never against internals.
@@ -135,6 +151,8 @@ _Avoid_: automatic sync permission
 - An **Issue** carries one **Triage role** at a time
 - A **Decision issue** is an **Issue** (a child of a `wayfinder:map`)
 - A **Run** has one **Alignment phase** followed by one **Build phase**, lands on one **Integration branch**, and stops at one **Endpoint**
+- A **Milestone** holds one or more **Runs** and ends with a **Milestone brief**
+- A **Feature subagent** runs one caller-supplied **Run**
 - A **Delegated build** is a **Build phase**; the coordinator that started it relays its questions and waits
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
 - The **Model map** assigns one model to each **Role**

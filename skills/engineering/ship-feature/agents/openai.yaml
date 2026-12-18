@@ -1,3 +1,3 @@
 interface:
   display_name: "Ship Feature"
-  short_description: "Align on a feature, then build it unattended to its endpoint"
+  short_description: "Ship one feature end to end in a two-phase run: an attended alignment phase (run settings, a survey of the code, design, spec, seams, testing grant) then an unattended build to the chosen endpoint (reviewed branch, ready PR, merged PR), or a caller-supplied alignment phase driven by an alignment packet for a feature subagent that reports to its caller. Use only on an explicit request to ship a feature end to end (\"ship this feature\", \"ship it\"), when the user says \"full stop\" (even as a closing \"Full stop.\") or \"full send\", or hands back a ship-feature run directory to resume, or when chief-of-staff calls it through a fresh feature subagent with a caller-supplied alignment packet."

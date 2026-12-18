@@ -73,7 +73,7 @@ On an axis with workers, a finding a worker produced names that worker after the
 
 ### 1. Pin the fixed point
 
-Whatever the user or caller said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If none was given, ask for it.
+Whatever the user or caller said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If none was given, ask for it. In a caller-supplied run, use the caller-provided fixed point as given and ask the user nothing; if it is missing, return the gap to the caller.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
@@ -84,11 +84,11 @@ Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is
 Look for the originating spec, in this order:
 
 1. An explicit spec path supplied by the user or caller. Resolve it to an absolute path and verify that each reviewer can read it. If the path is unreadable, report the error instead of substituting another spec.
-2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc when configured. If a tracker lookup is needed but the tracker is not configured, call the Skill tool with `setup-skills`, or ask the user for a spec file.
+2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc when configured. If a tracker lookup is needed but the tracker is not configured, call the Skill tool with `setup-skills`, or ask the user for a spec file (in a caller-supplied run, return the missing tracker configuration or spec to the caller).
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. Ask the user where the spec is. If there isn't one, the Spec axis is skipped as "no spec available".
+4. Ask the user where the spec is (in a caller-supplied run, return the gap to the caller). If there isn't one, the Spec axis is skipped as "no spec available".
 
-Then write the **intent** in one or two sentences: what the change sets out to do and what is out of scope, taken from the spec, else from the commit messages and what the user said. Every reviewer gets it.
+Then write the **intent** in one or two sentences: what the change sets out to do and what is out of scope, taken from the spec, else from the commit messages and what the user said (in a caller-supplied run, use the caller-provided intent as given and return the gap to the caller if it is missing). Every reviewer gets it.
 
 ### 3. Discover the axes
 
@@ -103,7 +103,7 @@ For each remaining axis, check `applies`: `always` holds; any other condition is
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each worker file step 3 kept likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each worker file step 3 kept likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6. In a caller-supplied run, use the caller-provided resolved map as given without asking the user; if it is missing, return it to the caller.
 
 ### 5. Dispatch the reviewers in parallel
 

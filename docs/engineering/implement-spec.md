@@ -4,7 +4,7 @@
 
 `implement-spec` takes an approved [spec](../ai-coding-terms.md#spec) to its **endpoint** without checking in: it builds every [issue](../ai-coding-terms.md#issue) on one **integration branch**, proves the assembled feature end to end, runs the review loop until the gate passes, and then stops at a reviewed branch, files a ready PR and babysits it, or merges it, whichever endpoint the run chose. In a [ship-feature](ship-feature.md) run it is the whole build phase; it also runs on its own from existing issues or a spec file.
 
-It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves the seams and derives the grant itself, records the reasons, and posts both as notes. The endpoint, the spec home, and the model map are settled before the build starts; on its own, one question joins that round only when the grant needs a change to a dev, integration, or testing environment, and it is consent to each change. Slicing the spec into a task graph needs none of those settings, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool: a gate that cannot pass for a reason other than an unproven claim, closing a PR or force-pushing another branch, an ambiguity that changes the result, a PR another change makes obsolete, or a role's model that became unreachable. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed or a claim is unproven. In a **delegated build** it never addresses you at all: the coordinator that started it asks you instead.
+It is built to run [AFK](../ai-coding-terms.md#afk), and it asks only for what it was not handed. The test seams and the testing grant are not asked: the agent approves the seams and derives the grant itself, records the reasons, and posts both as notes. The endpoint, the spec home, and the model map are settled before the build starts; on its own, one question joins that round only when the grant needs a change to a dev, integration, or testing environment, and it is consent to each change. Slicing the spec into a task graph needs none of those settings, so the build does it itself. Afterwards it interrupts you only for a real blocker, through the [harness](../ai-coding-terms.md#harness)'s question tool: a gate that cannot pass for a reason other than an unproven claim, closing a PR or force-pushing another branch, an ambiguity that changes the result, a PR another change makes obsolete, or a role's model that became unreachable. When nobody answers, it takes the safe path: any PR stays open and unmerged, as a draft if the gate has not passed or a claim is unproven. In a **delegated build** it never addresses you at all: the caller that started it handles each blocker instead.
 
 ## When to reach for it
 
@@ -22,15 +22,15 @@ What it asks depends on who started it:
 
 | Started by | Settings round |
 | --- | --- |
-| A `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
-| A subagent resuming a ship-feature run as a delegated build, for [chief-of-staff](chief-of-staff.md) | None, as in a ship-feature run. It never addresses you: each [turn](../ai-coding-terms.md#turn) ends with a report that chief-of-staff relays to you |
+| A direct `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
+| A caller-supplied `ship-feature` run (a fresh [chief-of-staff](chief-of-staff.md) feature [subagent](../ai-coding-terms.md#subagent)) | None, as in a direct run. The feature subagent ran alignment from chief-of-staff's alignment packet and continues as Coordinator of a delegated build with chief-of-staff as caller: it never addresses you, and each [turn](../ai-coding-terms.md#turn) ends with a report to chief-of-staff |
 | You, on its own | One attended round before the build: endpoint, spec home, and models (plus an offer to save the map when a role is unmapped), each with a recommended default you accept in a word; one more item joins it only when the grant, derived first from the spec, needs a change to an environment, and it is consent to each change |
 
 ## Prerequisites
 
 - **A scratch root** for the run directory (the spec's working copy, issue files, run record, review ledger, proof evidence). Workers need to read it, and it stays outside every Git worktree.
 - **Tracker issues:** [setup-skills](setup-skills.md) for the tracker that holds them.
-- **A harness that runs [subagents](../ai-coding-terms.md#subagent) in the background and gives each one a Git worktree**, for a graph wide enough to build in parallel.
+- **A harness that runs subagents in the background and gives each one a Git worktree**, for a graph wide enough to build in parallel.
 
 ## Task graph, frontier, build shape
 
@@ -72,19 +72,18 @@ prove → review-loop → publish to the endpoint
 
 ## Delegated build: three reports, no watch
 
-When [chief-of-staff](chief-of-staff.md) ships a feature, alignment runs in its session with you, and a background subagent it starts runs this skill as a **delegated build**, so the goal's session stays free. That build never posts a note, never calls the question tool, and never watches the PR. Each of its turns ends with one of three reports, written into the run record first so the next resume finds it; a blocker or wait report ends the turn only after every background worker the build started has reported:
+When [chief-of-staff](chief-of-staff.md) ships a feature, it starts one fresh feature subagent with an alignment packet for a caller-supplied [ship-feature](ship-feature.md) run. The feature subagent runs Alignment without addressing you, then continues into this skill as the Coordinator of a **delegated build**, with chief-of-staff as its caller, so the goal's session stays free. That build never posts a note to you, never calls the question tool, and never watches the PR. Each of its turns ends with one of three reports, written into the run record first so the next resume finds it; a blocker or wait report ends the turn only after every background worker the build started has reported:
 
 | Report | What it carries | What chief-of-staff does with it |
 | --- | --- | --- |
-| Blocker report | The question first, then the PR link, what blocks the run, what was tried, and the options with a recommendation | Asks you, then resumes the run with your answer |
-| Wait report | The PR, what to wait for (checks on a ready-PR endpoint, the merge on a merged one), and the run directory | Watches the PR itself and resumes the run on each wake |
-| Final report | The same report a direct run ends with | Relays it to you, outcome first |
+| Blocker report | The question first, then the PR link, what blocks the run, what was tried, and the options with a recommendation | Decides it itself when project and milestone direction make the answer clear and resumes the run with that decision, recording it; otherwise releases its watch, parks that feature while other features keep running, and carries the blocker to the milestone brief for you to resolve at the next alignment |
+| Wait report | The PR, what to wait for (checks on a ready-PR endpoint, the merge on a merged one), and the run directory | Owns the watch on the PR and resumes the run on each wake |
+| Final report | The same report a direct run ends with | Records the feature outcome, releases its watch, ingests durable findings into the goal wiki, updates its live state, and relays the outcome to you in the milestone brief |
 
 The notes a direct run would post (seams, grant, task graph) ride along in the next report. A run stays delegated only when its resumer says so:
 
-- A resume that says the build is delegated keeps it delegated.
-- You hand the run directory back yourself: the build stops and asks you before taking over.
-- An ordinary run then asks you directly.
+- A resume that says the build is delegated keeps it delegated; for a caller-supplied run, the fresh feature subagent says so with chief-of-staff as caller.
+- A resumer that does not say so stops and asks you before taking over a delegated record; once you agree, it is an ordinary run and asks you directly.
 
 ## Common questions
 
@@ -106,14 +105,14 @@ One of two reasons:
 ## It's working if
 
 - A linear chain builds on the integration branch with no worktrees or merges; several implementers run at once only where the graph is wider than one.
-- In a `ship-feature` run, no settings question comes from it; on its own, one settings round. After that the only questions you see are blockers, each with a recommended option.
+- In a direct `ship-feature` run, no settings question comes from it; in a caller-supplied run the build asks nothing at all. On its own, one settings round. After that the only questions you see are blockers, each with a recommended option.
 - When you chose the repo map, the branch holds one map-only commit, separate from any glossary or ADR commit.
 - A message lists the task graph and build shape at the start of the build without waiting for you, and the final report repeats them.
 - Every issue's trace shows `tdd` running, with a failing test before the code.
 - The run directory holds a proof folder for the final commit and a ledger whose every finding has an outcome.
 - A ready-PR run ends with the PR open and unmerged, ready or waiting only for your approval, and a report naming its head, proof, and remaining risks.
 - A run whose proof leaves an unproven claim ends with a draft PR, that claim first in the report and in the PR's Verification section, and no question about it.
-- In a delegated build, every question reaches you in chief-of-staff's session, and the build's own thread never asks you anything or holds a PR watch.
+- In a delegated build, the build's own thread never asks you anything or holds a PR watch: each turn ends with a report to chief-of-staff, which decides it or carries the blocker to the milestone brief.
 
 ## Where it fits
 
@@ -123,4 +122,4 @@ One of two reasons:
 grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
 ```
 
-Its neighbours are [ship-feature](ship-feature.md), which settles everything it needs in the alignment phase and hands it the run, [implement](implement.md), the one-issue-per-session alternative, and [chief-of-staff](chief-of-staff.md), which runs it as a delegated build for each feature of a goal. [which-skill](which-skill.md) maps the routes.
+Its neighbours are [ship-feature](ship-feature.md), which settles the alignment, in your dialogue for a direct run or in chief-of-staff's alignment packet for a caller-supplied one, and hands it the run, [implement](implement.md), the one-issue-per-session alternative, and [chief-of-staff](chief-of-staff.md), which starts one fresh feature subagent per feature so that the same subagent runs caller-supplied alignment and then this delegated build, with chief-of-staff as caller. [which-skill](which-skill.md) maps the routes.

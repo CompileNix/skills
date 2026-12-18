@@ -16,12 +16,14 @@ The loop's enemy is **scope creep**: review rounds grow a change one cheap-looki
 - **Run directory:** in a ship-feature run, where the ledger lives. The caller may also pass the resolved Model map, and findings to seed the ledger (`prove`'s Proof findings, `P<n>`).
 - **Intent:** one or two sentences on what the change sets out to do and what it leaves out, from the spec, else the commit messages and what the user said.
 
+In a caller-supplied run, the caller provides the fixed point, spec source, run directory, resolved map, and any seeded findings; use them as given without user confirmations. Return any missing value or unresolved question to the caller, not the user.
+
 Standalone (no run directory), the ledger lives at `<scratch root>/review/<repo>-<YYYY-MM-DD>-<slug>/ledger.md`, under the scratch root named in the user's agent instructions. If none is named, ask once and suggest `/var/tmp/agents/<harness>`. The ledger stays outside every Git worktree, so it is never committed.
 
 ## Setup
 
-1. **Scope.** Run `git status --short`. The loop reviews and fixes commits, so uncommitted changes that belong to the change get committed first (ask the user when standalone), and unrelated ones stop the loop with a question. Never stash or discard them.
-2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. Ask the `model-map` skill's one standalone confirmation (unreachable models included) before round 1; later rounds reuse that answer, and a caller-passed resolved map is used as given, with no confirmation. That confirmation carries the `model-map` persist offer; a **Personal map** answer is written at once, and a **Repo map** answer waits for the end of the loop (see Verdict). Round 1's `code-review` gets the resolved map, so it offers nothing.
+1. **Scope.** Run `git status --short`. The loop reviews and fixes commits, so uncommitted changes that belong to the change get committed first (ask the user when standalone; in a caller-supplied run, return the question to the caller), and unrelated ones stop the loop with a question. Never stash or discard them.
+2. **Models.** Unless the caller passed a resolved map, call the Skill tool with `model-map` and resolve the `review`, `review.<axis>`, `review.<axis>.<worker>`, and `implement` roles as it says. Ask the `model-map` skill's one standalone confirmation (unreachable models included) before round 1; later rounds reuse that answer, and a caller-passed resolved map is used as given, with no confirmation. That confirmation carries the `model-map` persist offer; a **Personal map** answer is written at once, and a **Repo map** answer waits for the end of the loop (see Verdict). Round 1's `code-review` gets the resolved map, so it offers nothing. In a caller-supplied run, use the caller-provided resolved map as given; if it is missing, return it to the caller rather than asking the user.
 3. **Ledger.** In a run, the ledger is `<run directory>/ledger.md`. An existing ledger resumes the loop: continue from its last round and keep its budget. Otherwise create it in the format below, with any seeded findings entered as round 0.
 
 ## Ledger
