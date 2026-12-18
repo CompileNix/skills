@@ -33,8 +33,6 @@ ARTIFACTS = {
     "implement_spec_docs": "docs/engineering/implement-spec.md",
     "model_map_skill": "skills/engineering/model-map/SKILL.md",
     "model_map_docs": "docs/engineering/model-map.md",
-    "prove_skill": "skills/engineering/prove/SKILL.md",
-    "prove_docs": "docs/engineering/prove.md",
     "which_skill_skill": "skills/engineering/which-skill/SKILL.md",
     "which_skill_docs": "docs/engineering/which-skill.md",
     "grilling_skill": "skills/productivity/grilling/SKILL.md",
@@ -215,11 +213,11 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("made of one or more runs", r"one or more runs"),
             ("acceptance criteria and evidence", r"acceptance criteria", r"acceptance evidence"),
             (
-                "reached on endpoints or deferral and a check or unproven failure",
+                "reached on endpoints or deferral and a passing check",
                 r"reached",
                 r"endpoint|deferred|dropped",
                 r"acceptance check",
-                r"passes|unproven",
+                r"passes",
             ),
         )
         self.assertEntry(
@@ -228,7 +226,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("worked on", r"what was worked on"),
             ("changed or added", r"what changed or was added"),
             ("what to look at", r"what to look at"),
-            ("unproven or parked", r"unproven|parked"),
+            ("parked", r"parked"),
             ("suggested next milestone", r"suggested next milestone"),
             ("goal-achieved future directions", r"future directions", r"goal is achieved"),
             ("continue at discretion", r"continue at chief-of-staff's discretion"),
@@ -270,29 +268,10 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             "Alignment phase",
             ("attended run asks user", r"attended run", r"asks the user"),
             ("caller-supplied run gets packet and asks caller", r"caller-supplied run", r"alignment packet", r"asks its caller"),
-            (
-                "environment consent from user or caller within policy",
-                r"environment change",
-                r"user",
-                r"caller",
-                r"consent policy|policy",
-            ),
         )
         self.assertEntry(
             "Build phase",
             ("interrupts user or caller only for a blocker", r"interrupting the user", r"caller", r"blocker"),
-        )
-        self.assertEntry(
-            "Testing grant",
-            ("user's consent in attended run", r"explicit consent", r"user", r"attended run"),
-            ("caller's policy-bound consent", r"caller", r"consent policy", r"caller-supplied run"),
-            (
-                "four hard noes",
-                r"production",
-                r"deleting data",
-                r"writes outside the repository",
-                r"approval prompt",
-            ),
         )
         self.check(
             "glossary",
@@ -471,10 +450,9 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ),
             ("report handled like blocker report", r"handle it like a blocker report|like a blocker report"),
             ("park if user decision needed", r"decision needs the user", r"park the feature"),
-            ("never widen consent policy in answer", r"never widen the environment-consent policy"),
         )
 
-    def test_chief_skill_project_settings_and_consent_policy(self):
+    def test_chief_skill_project_settings(self):
         self.check(
             "chief_skill",
             ("settings durable in goal wiki", r"project settings", r"durably", r"goal wiki"),
@@ -490,21 +468,6 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ),
             ("endpoint per-feature override", r"per-feature override"),
             ("each feature stops at own endpoint", r"stops at its own endpoint", r"normal gate"),
-            ("environment-consent policy default deny", r"environment-consent policy", r"default deny"),
-            ("consent only inside recorded policy", r"consent", r"only inside", r"policy"),
-            ("records each decision per environment and kind", r"record each decision", r"environment", r"kind of change"),
-            ("cannot widen without user", r"cannot widen the policy without the user"),
-            ("user alone may revise at alignment", r"only a milestone alignment", r"user", r"revise"),
-            ("outside policy not granted and safe path", r"outside policy", r"not granted", r"safe path"),
-            ("four hard noes", r"four hard noes", r"unchanged"),
-            ("no production access", r"no access to production systems"),
-            ("no deleting unowned data", r"no deleting data the work did not create"),
-            (
-                "no writes outside repo beyond consent",
-                r"no writes outside the repository",
-                r"consented environments",
-            ),
-            ("no approval prompt", r"approval prompt"),
         )
 
     def test_chief_skill_reports_parking_and_milestone_closure(self):
@@ -527,10 +490,10 @@ class ChiefOfStaffContractTest(unittest.TestCase):
                 r"update scratch state",
             ),
             ("integrated milestone acceptance check", r"integrated milestone acceptance check", r"combined project state"),
-            ("check passes or unproven and unresolvable", r"passes", r"unproven and unresolvable"),
+            ("check must pass", r"acceptance check", r"passes"),
             ("failed check is milestone work", r"failed acceptance check", r"milestone work"),
             ("failed check fix feature through ship-feature", r"fix feature", r"ship-feature"),
-            ("re-run check and brief only on pass or recorded failure", r"re-run the check", r"present the brief only", r"passes|recorded"),
+            ("re-run check and brief only when it passes", r"re-run the check", r"present the brief only", r"passes"),
             ("parked can be dropped or moved with reason", r"drop it or move it to the next milestone", r"reason"),
             ("needed parked triggers early brief", r"present the milestone brief early", r"resolve or defer"),
         )
@@ -543,8 +506,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("changed or added", r"what changed or was added"),
             ("what to look at with PRs commits artifacts preview", r"what the user should look at", r"prs", r"commits", r"artifacts", r"preview steps"),
             (
-                "unproven parked blockers decisions taken without asking",
-                r"unproven claims",
+                "parked blockers decisions taken without asking",
                 r"parked features",
                 r"blockers",
                 r"decisions you took without asking",
@@ -589,7 +551,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("resume reads run record", r"run record", r"run\.md", r"alignment\.md"),
             ("resume checks worktree and branch", r"worktree", r"branch"),
             ("resume or re-arm watch", r"resume", r"re-arm", r"watch"),
-            ("reuse recorded decisions", r"reuse recorded", r"alignments|decisions", r"consent", r"routes", r"settings"),
+            ("reuse recorded decisions", r"reuse recorded", r"alignments|decisions", r"routes", r"settings"),
             ("no second feature subagent", r"never start a second feature subagent"),
             ("older loop gets dated transition note", r"older work loop", r"dated transition note", r"milestone workflow"),
             ("old claims not rewritten", r"do not rewrite", r"old dated claims"),
@@ -628,7 +590,6 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("packet names endpoint from policy or override", r"endpoint", r"endpoint policy|policy", r"per-feature override"),
             ("packet names spec home", r"spec home"),
             ("packet names resolved map, route, override, persistence", r"resolved model map", r"route", r"run override", r"persistence decision"),
-            ("packet names consent policy and explicit decisions", r"environment-consent policy", r"explicit consent"),
             ("packet names notes or roadmap pointers", r"pointers", r"notes|roadmap"),
             ("packet need not settle design", r"need not contain a fully settled feature design"),
         )
@@ -651,7 +612,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("caller resumes fresh feature subagent", r"caller resumes", r"fresh feature subagent"),
         )
 
-    def test_ship_skill_caller_consent_record_and_hard_noes(self):
+    def test_ship_skill_caller_alignment_record(self):
         self.check(
             "ship_skill",
             ("alignment record marked caller-supplied", r"alignment\.md", r"mode: caller-supplied"),
@@ -659,17 +620,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("resume matches complete line", r"resume matches"),
             ("records every caller answer and decision", r"every caller answer and decision"),
             ("records settings and routes", r"resolved setting", r"role's route"),
-            ("records consent record", r"consent record"),
             ("records spec location seams hash", r"spec location", r"approved seams", r"content hash"),
-            ("no user-facing grant consent question", r"no user-facing grant consent question"),
-            ("consults supplied consent policy", r"consult the supplied environment-consent policy"),
-            ("records chief-of-staff consent per environment and kind", r"chief-of-staff's consent decision", r"environment", r"kind of change"),
-            ("granted inside policy", r"granted when the policy allows"),
-            ("not granted when outside policy", r"not granted", r"policy"),
-            ("outside policy not granted and safe path", r"outside policy", r"not granted", r"safe path"),
-            ("never put to caller to widen policy", r"never put to the caller to widen policy"),
-            ("four hard noes remain unchanged", r"four hard noes remain unchanged"),
-            ("grant note to caller", r"grant note to the caller"),
         )
 
     def test_ship_skill_no_user_questions_and_delegated_build_handover(self):
@@ -697,8 +648,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("settings include spec home", r"spec home", r"scratch", r"git", r"tracker"),
             ("settings include model map", r"model map", r"call the skill tool with model-map"),
             ("settings include map persistence", r"map persistence", r"persist offer"),
-            ("design starts include grill summary proof start", r"grill", r"summary", r"proof start"),
-            ("direct grant consent single question", r"put every such change to the user in a single question", r"grant's only question"),
+            ("design starts include grill and summary", r"grill", r"summary"),
             ("ordinary non-delegated handover", r"direct user-invoked run", r"ordinary \(non-delegated\) run"),
         )
 
@@ -765,32 +715,6 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("unreachable asks chief-of-staff", r"chief-of-staff in a caller-supplied run"),
             ("never to user", r"chief-of-staff, never to you"),
             ("chief-of-staff resolves map for feature", r"chief-of-staff resolves", r"caller-supplied ship-feature run"),
-        )
-
-    def test_prove_carries_policy_bound_consent(self):
-        self.check(
-            "prove_skill",
-            ("caller-supplied run consent from chief-of-staff", r"caller-supplied run", r"no user question is asked", r"chief-of-staff consents only within", r"environment-consent policy"),
-            ("per environment and kind of change", r"per environment and kind of change"),
-            ("outside policy not granted safe path", r"outside that policy", r"not granted", r"safe path"),
-            ("cannot widen without user", r"cannot widen the policy without the user"),
-            ("four hard noes unchanged", r"four hard noes"),
-            ("no production access", r"no access to production systems"),
-            ("no deleting unowned data", r"no deleting data the work did not create"),
-            ("no writes outside repo", r"no writes outside the repository"),
-            ("no approval prompt", r"approval prompt"),
-        )
-        self.check(
-            "prove_docs",
-            ("caller-supplied run policy-bound consent", r"caller-supplied run", r"chief-of-staff consents only within", r"environment-consent policy"),
-            ("outside policy not granted safe path", r"outside that policy", r"not granted", r"safe path"),
-            ("cannot widen without user", r"cannot widen the policy without you"),
-            ("policy-bound consent replaces user answer", r"policy-bound consent", r"replaces your answer", r"no question reaches you"),
-            ("four hard noes", r"four hard noes"),
-            ("no production access", r"no access to production systems"),
-            ("no deleting unowned data", r"no deleting data the work did not create"),
-            ("no writes outside repo", r"no writes outside the repository"),
-            ("no approval prompt", r"approval prompt"),
         )
 
     def test_grilling_and_grill_with_docs_caller_decision_channels(self):
@@ -906,17 +830,13 @@ class ChiefOfStaffContractTest(unittest.TestCase):
                 r"what was worked on",
                 r"what changed or was added",
                 r"what you should look at",
-                r"unproven claims, parked features and blockers, and decisions taken without asking",
+                r"parked features and blockers, and decisions taken without asking",
             ),
             ("goal achieved future directions", r"goal is achieved", r"best future directions"),
             ("continue fork behavior", r"continue at chief-of-staff's discretion", r"suggested next milestone", r"divergence", r"reason"),
             ("grilling fork behavior", r"start grilling", r"revise the goal, roadmap, and next milestone", r"shared understanding", r"updates the goal wiki and roadmap"),
             ("endpoint policy default merged", r"endpoint policy", r"reviewed branch", r"ready pr", r"merged", r"default merged"),
-            ("environment consent default deny", r"environment-consent policy", r"default deny"),
-            ("cannot widen consent policy", r"cannot widen the policy without you"),
-            ("outside policy not granted safe path", r"outside policy", r"not granted", r"safe path"),
-            ("four hard noes", r"four hard noes", r"unchanged"),
-            ("acceptance check pass or unproven unresolvable", r"integrated milestone acceptance check", r"passes|remaining failure", r"unproven and unresolvable"),
+            ("acceptance check must pass", r"integrated milestone acceptance check", r"passes"),
             ("failed check fix feature through ship-feature", r"failed check is milestone work", r"fix feature", r"ship-feature"),
             ("parking keeps others running and carries blocker", r"parks only that feature", r"keeps the others running", r"carries the blocker to the milestone brief"),
             ("early brief when outcome needs parked feature", r"milestone brief early", r"blocker", r"resolve or defer"),
@@ -946,21 +866,19 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("caller-supplied alignment section", r"caller-supplied alignment"),
             ("feature subagent per run and resume with packet", r"fresh feature subagent", r"per run and per resume", r"alignment packet"),
             ("packet authoritative and names contents", r"packet is authoritative", r"alignment settings"),
-            ("no user questions in caller mode", r"asks you no questions|asks you nothing|no user-facing consent question"),
+            ("no user questions in caller mode", r"asks you no questions|asks you nothing"),
             ("skips confirmation and settings round", r"skips the run-confirmation question and the settings round"),
             ("design helpers explore plan research", r"design details", r"explore", r"plan", r"research"),
             ("live parent-child channel and same thread", r"parent-child", r"same subagent thread"),
             ("alignment question report fallback", r"no live channel", r"alignment question report"),
             ("alignment record marked caller-supplied and records decisions", r"alignment record", r"marked as caller-supplied", r"every caller answer and decision"),
-            ("policy-bound consent and safe path", r"policy-bound consent", r"never widened", r"four hard noes", r"grant note goes to the caller"),
-            ("outside policy not granted safe path", r"outside it", r"not granted", r"safe path"),
             ("delegated-build flag and reports to chief-of-staff", r"delegated-build flag", r"chief-of-staff as caller", r"blocker report", r"wait report", r"final report", r"never addresses you"),
             ("resume continues from stopped run on recorded settings", r"continues from where the run stopped", r"recorded settings"),
             ("never reopens user questions and keeps answers routes", r"stays caller-supplied", r"never reopens user questions", r"answers and routes"),
             ("gaps or dead routes go to caller", r"gap or dead route", r"caller", r"blocker or alignment question"),
         )
 
-    def test_implement_spec_model_map_and_prove_docs_resynced(self):
+    def test_implement_spec_and_model_map_docs_resynced(self):
         self.check(
             "implement_spec_docs",
             ("delegated build section", r"delegated build: three reports, no watch"),
@@ -977,13 +895,6 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("resolved map passed by caller gets no offer", r"resolved map a caller passed", r"alignment packet", r"no offer"),
             ("caller answer for unreachable role", r"harness cannot reach", r"chief-of-staff in a caller-supplied run"),
             ("uses resolved map as given", r"uses the resolved map", r"as given"),
-        )
-        self.check(
-            "prove_docs",
-            ("caller-supplied run policy consent row", r"caller-supplied run", r"chief-of-staff feature subagent", r"no user question is asked", r"chief-of-staff consents only within", r"environment-consent policy"),
-            ("policy-bound consent", r"policy-bound consent"),
-            ("outside policy not granted safe path", r"outside the project's policy", r"not granted", r"safe path"),
-            ("no environment consent question reaches user", r"caller-supplied run", r"no environment-consent question reaches you"),
         )
 
     def test_which_skill_skill_and_docs_route_milestones(self):

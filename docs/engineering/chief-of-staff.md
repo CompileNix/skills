@@ -30,16 +30,16 @@ Starting or resuming a goal reads the goal wiki and the scratch project file. Fo
 
 During a milestone the coordinator owns the feature plan inside the outcome: it may add, split, reorder, merge, or drop features while the outcome stands, recording every change with its date and reason. It starts every ready feature without waiting for unrelated ones, runs ready features concurrently up to the project's constraints, and gives each its own run directory, worktree, integration branch, and PR so concurrent work cannot interfere.
 
-Each feature is one fresh feature subagent per run and resume, working in the feature worktree and following `ship-feature`'s caller-supplied alignment path. The alignment packet supplies the project and milestone context, problem, scope, constraints, acceptance criteria, endpoint, spec home, resolved model map, and consent policy; the subagent settles design details with `explore`, `plan`, and `research` helpers and asks the coordinator through the harness's live parent-child channel for any decision it cannot derive. The coordinator answers in the same subagent thread and records the decision; where a harness has no live channel, the subagent's structured **Alignment question report** is the fallback. The subagent continues into `implement-spec` as a delegated build whose caller is the coordinator, and feature subagents and builds never address you.
+Each feature is one fresh feature subagent per run and resume, working in the feature worktree and following `ship-feature`'s caller-supplied alignment path. The alignment packet supplies the project and milestone context, problem, scope, constraints, acceptance criteria, endpoint, spec home, and resolved model map; the subagent settles design details with `explore`, `plan`, and `research` helpers and asks the coordinator through the harness's live parent-child channel for any decision it cannot derive. The coordinator answers in the same subagent thread and records the decision; where a harness has no live channel, the subagent's structured **Alignment question report** is the fallback. The subagent continues into `implement-spec` as a delegated build whose caller is the coordinator, and feature subagents and builds never address you.
 
 The coordinator's own subagents (milestone fact-finding, probes, review, retros) run on the [models](../ai-coding-terms.md#model) the [model map](model-map.md) names for their roles. It shows you that assignment once before its first dispatch so you can change it, and a model it cannot reach is put to you, never swapped quietly. Each feature subagent receives its own resolved model map and any run override in its alignment packet.
 
-A milestone is reached only when every planned feature has reached its Endpoint or is explicitly deferred or dropped, and the integrated **milestone acceptance check** on the combined project state passes or its remaining failure is recorded as unproven and unresolvable. A failed check is milestone work: the coordinator starts a fix feature through `ship-feature`, re-runs the check, and presents the brief only when it passes or the remaining failure is recorded. The coordinator updates the goal wiki and scratch project file, then presents the plain-text **milestone brief** covering:
+A milestone is reached only when every planned feature has reached its Endpoint or is explicitly deferred or dropped, and the integrated **milestone acceptance check** on the combined project state passes. A failed check is milestone work: the coordinator starts a fix feature through `ship-feature`, re-runs the check, and presents the brief only when it passes. The coordinator updates the goal wiki and scratch project file, then presents the plain-text **milestone brief** covering:
 
 - What was worked on.
 - What changed or was added.
 - What you should look at: PRs, commits, artifacts, and preview steps.
-- Unproven claims, parked features and blockers, and decisions taken without asking.
+- Parked features and blockers, and decisions taken without asking.
 - The suggested next milestone, or, when the goal is achieved, that fact and the best future directions for you to consider.
 
 The brief ends with the fork:
@@ -53,12 +53,7 @@ The brief ends with the fork:
 
 Project settings live durably in the goal wiki, are proposed with milestone 1 alignment, and are revisable at any milestone alignment:
 
-| Setting | What it controls |
-| --- | --- |
-| Endpoint policy | reviewed branch, ready PR, or merged; default merged. It applies to each feature run unless a recorded per-feature override exists, and each feature still stops at its own Endpoint through the normal gate |
-| Environment-consent policy | the allowed [environments](../ai-coding-terms.md#environment) and kinds of change for proof; default deny (no consent) |
-
-The coordinator consents to proof environment changes only inside the recorded policy, recording each decision per environment and kind of change, and cannot widen the policy without you. A change outside policy is recorded as not granted, and proof takes its safe path. The four hard noes of the Testing grant stay unchanged: no production access, no deleting data the work did not create, no writes outside the repository beyond the consented environments and the run and scratch directories, and no step that triggers a harness or system approval prompt. A claim that cannot be proved within those limits stays unproven.
+- **Endpoint policy**: reviewed branch, ready PR, or merged; default merged. It applies to each feature run unless a recorded per-feature override exists, and each feature still stops at its own Endpoint through the normal gate.
 
 ## Blockers and parking
 
@@ -83,7 +78,7 @@ All dialogue with you stays in this session. Before any question to you, the coo
 
 Durable state lives in the goal wiki: project settings, milestone pages with their plans, feature-plan changes, outcomes, acceptance evidence, and milestone briefs. The wiki is a historical record: every claim is dated, every claim about code cites `<repo>@<sha>`, and a changed fact gets a new dated claim beside the superseded one; runs are named without local paths. Live operational state lives in the uncommitted scratch project file: the active milestone, the current feature plan and statuses, each active feature's run directory and worktree paths, PR watch ownership, pending report or resume state, and pointers to the goal wiki. Local paths and transient handles never enter the wiki.
 
-On resume after compaction or in a new session, the coordinator reads the goal wiki and the scratch project file, then reconciles in-flight feature runs before dispatching anything new: it reads each run's record, checks its worktree and branch, resumes a stopped or waiting build as a fresh feature subagent, or re-arms its PR watch. It reuses recorded alignments, decisions, consent, routes, and settings rather than reopening them with you, and continues the active milestone without asking unless a milestone alignment fork or a genuine decision is reached.
+On resume after compaction or in a new session, the coordinator reads the goal wiki and the scratch project file, then reconciles in-flight feature runs before dispatching anything new: it reads each run's record, checks its worktree and branch, resumes a stopped or waiting build as a fresh feature subagent, or re-arms its PR watch. It reuses recorded alignments, decisions, routes, and settings rather than reopening them with you, and continues the active milestone without asking unless a milestone alignment fork or a genuine decision is reached.
 
 The wiki is each goal's own folder, named by its start date, `<YYYY-MM-DD>-<goal-slug>/`, under one wiki parent whose `index.md` is a registry with one line per goal. One coordinator writes each goal wiki, two goals run as two goal wikis, and a later goal reads and cites an earlier one without writing there. A lint script at the wiki parent checks the mechanical part (orphans, broken links, undated pages, bare commit hashes, a registry status out of step with its goal) before every wiki commit. Subagents talk to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) (wiki pages, commits, research notes) instead of pasted summaries, so both sides keep their windows small.
 
@@ -123,9 +118,9 @@ A blocking question with nothing to decide parks the whole session on you. The s
 
 Yes, on different goals: each gets its own goal wiki, and the only file they share is the registry, where each edits only its own line. Two sessions on the same goal is the case to avoid; split the second one into a goal of its own, which can read the first.
 
-**Can I change the endpoint or environment-consent policy mid-project?**
+**Can I change the endpoint policy mid-project?**
 
-Yes, at any milestone alignment: the settings are proposed with milestone 1 and revisable at each later milestone. The coordinator cannot widen the consent policy itself; only you can revise it.
+Yes, at any milestone alignment: the settings are proposed with milestone 1 and revisable at each later milestone.
 
 **Why does it write a lint script for the wiki?**
 
@@ -143,7 +138,7 @@ A finished subagent's worktree outlives it and still holds the branch it had che
 
 - The coordinator's own trace is mostly milestone planning, dispatches, and short reports, with little file reading or editing of its own.
 - Each feature runs in a fresh feature subagent on a caller-supplied `ship-feature` run; the feature subagent never addresses you, and you hear from the project only in milestone briefs or for a genuine decision.
-- Every milestone brief covers what moved, what changed, what to look at, anything unproven or parked, decisions taken without asking, and a next-milestone suggestion or the goal's best future directions, and ends with the continue-or-grill fork.
+- Every milestone brief covers what moved, what changed, what to look at, parked features and blockers, decisions taken without asking, and a next-milestone suggestion or the goal's best future directions, and ends with the continue-or-grill fork.
 - Each goal wiki grows with dated pages and commit-cited claims, including milestone plans, outcomes, acceptance evidence, and briefs, while live run directories and worktrees appear only in the scratch project file.
 - After a task hits friction you get an offer for an environment change (a lint rule, a hook, a coding standard), and the ones you accept land alongside the feature work.
 - You get status as plain text and questions only when there is a real choice to make, with PR watches released before you are asked.
