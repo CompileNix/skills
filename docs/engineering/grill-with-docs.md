@@ -63,7 +63,7 @@ The skill's closing message is often open-ended, which is a known problem. In th
 `grill-with-docs` is the head of the main build chain:
 
 ```txt
-ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+ship-feature:  grill-with-docs → to-spec → implement-spec (review-loop → pr → babysit-pr)
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 

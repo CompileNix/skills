@@ -64,7 +64,7 @@ The input is different. [improve-codebase-architecture](improve-codebase-archite
 `retro` is the last step of the main chain, where you review how the chain went, whether you drove it by hand or a `ship-feature` run did:
 
 ```txt
-ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+ship-feature:  grill-with-docs → to-spec → implement-spec (review-loop → pr → babysit-pr)
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 

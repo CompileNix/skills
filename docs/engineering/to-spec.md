@@ -83,7 +83,7 @@ A tracker issue may not return a very large spec in full, and outside a run the 
 `to-spec` is a step in the main build chain, on its multi-session branch and in every `ship-feature` run:
 
 ```txt
-ship-feature:  grill-with-docs → to-spec → implement-spec (prove → review-loop → pr → babysit-pr)
+ship-feature:  grill-with-docs → to-spec → implement-spec (review-loop → pr → babysit-pr)
 by hand:       grill-with-docs → to-spec → to-issue → implement (review-loop) → retro
 ```
 
