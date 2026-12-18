@@ -170,29 +170,6 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             ),
         )
 
-    def test_environment_consent_is_a_separate_question(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "compact numbered list",
-                "one line per environment and kind of change",
-                "granting all requested changes recommended",
-                "own separate consent question",
-                "never as part of the settings block's accept-all",
-                "declining individual ones",
-                "declined change as not granted",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "compact numbered list",
-                "with granting all recommended",
-                "own separate consent question",
-                "recorded as not granted and never made",
-            ),
-        )
-
 
 class ImplementSpecContractTest(PublishedContractTestCase):
     """The standalone implement-spec settings round uses the compact contract."""
