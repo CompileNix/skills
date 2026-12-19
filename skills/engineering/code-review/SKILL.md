@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, Security, and Visual, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) in one read-only pass along review axes: the built-in Standards, Spec, Correctness, and Visual, the optional Security picked per review, plus any the repo adds. Each axis runs in a parallel subagent, grades its findings blocker, should, or nit, and the report gives each axis's gate status side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 One read-only review pass over the changes since a fixed point, along independent **review axes**. Each axis asks one question of the change, runs in its own parallel subagent (its **reviewer**), and reports its findings under its own heading, never merged or reranked against another axis.
@@ -11,19 +11,19 @@ This skill reviews and reports; the pass never edits, commits, or pushes the rev
 
 Each axis is a folder named after the axis, and its entry file is `AXIS.md`. The built-ins live in [axes/](./axes/) beside this file:
 
-| Axis | Question | Applies | Gating |
-| --- | --- | --- | --- |
-| [standards](./axes/standards/AXIS.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes |
-| [spec](./axes/spec/AXIS.md) | Does it implement what the issue or spec asked for? | a spec is available | yes |
-| [correctness](./axes/correctness/AXIS.md) | Does it work as intended: no bugs, no broken callers? | always | yes |
-| [security](./axes/security/AXIS.md) | Does it give an attacker something to use: a memory, parser, permission, or injection flaw? | always | yes |
-| [visual](./axes/visual/AXIS.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) |
+| Axis | Question | Applies | Gating | Optional |
+| --- | --- | --- | --- | --- |
+| [standards](./axes/standards/AXIS.md) | Does it follow the repo's documented standards (plus a smell baseline)? | always | yes | no |
+| [spec](./axes/spec/AXIS.md) | Does it implement what the issue or spec asked for? | a spec is available | yes | no |
+| [correctness](./axes/correctness/AXIS.md) | Does it work as intended: no bugs, no broken callers? | always | yes | no |
+| [security](./axes/security/AXIS.md) | Does it give an attacker something to use: a memory, parser, permission, or injection flaw? | always | yes | yes |
+| [visual](./axes/visual/AXIS.md) | Does the rendered UI still look right? | the repo advertises a visual-capture hook | no (advisory) | no |
 
-A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely (a UI-heavy repo can ship its own `visual` with `gating: true`). A flat Markdown file directly in an axis directory is not an axis (see step 3).
+A repo adds its own axes as `docs/agents/review-axes/<axis>/AXIS.md`. A repo axis whose `name` matches a built-in replaces that built-in entirely, its optionality included (a UI-heavy repo can ship its own `visual` with `gating: true`, or its own `security` without `optional: true` to make it mandatory). A flat Markdown file directly in an axis directory is not an axis (see step 3).
 
 Every `AXIS.md`, built-in or repo, has this shape:
 
-- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the axis's report file), and optionally `verifier`, the name of the one **Axis worker** that verifies the others' findings and runs last (the body says so too).
+- **Frontmatter:** `name` (lowercase, equal to the folder name, unique, used in finding ids and the model map), `applies` (`always`, or a condition you can check against the repo and the review's inputs), `gating` (`true` or `false`), `max-words` (the cap on the axis's report file), optionally `optional` (`true` or `false`, absent meaning `false`; see Axis pick), and optionally `verifier`, the name of the one **Axis worker** that verifies the others' findings and runs last (the body says so too).
 - **Body:** the axis's question, then `## Applies when` (how to check a conditional `applies`; omitted for `always`), `## Inputs` (what the reviewer needs or gathers, including any dependency beyond the repo's own tooling), `## Brief` (what to look for), and `## Severity` (the fixed mapping of its findings onto blocker, should, and nit).
 
 Apart from `AXIS.md` and the worker files `workers/*.md`, every file in the axis folder is the axis's own material (more Markdown, scripts, tools). It needs no header; the reviewer reads or runs it as `AXIS.md` directs.
@@ -46,6 +46,17 @@ Every level (reviewer, worker, a worker's subagents) tries to start its subagent
 ### Axis scripts
 
 The reviewer runs an axis's scripts by absolute path from the axis folder. A script never changes the reviewed repository or its Git state and writes only to a scratch directory. When tooling the axis's `## Inputs` names is missing, the axis reports "unavailable".
+
+### Axis pick
+
+An axis is **mandatory** (the default) or **optional** (`optional: true`). The key is independent of `applies` and `gating`: a picked optional axis still checks its `applies` condition and stays gating or advisory as declared. Every mandatory axis runs on every review; an optional axis runs only when the **Axis pick** names it. The pick names zero or more optional axes and, for each, which of its finders may run. Its written form, the same in every block, record, and file:
+
+- `none`: no optional axis runs.
+- `<axis>`: the whole axis, every finder.
+- `<axis>: <finder>, <finder>`: the axis narrowed to those finders, an allowed set. Its reviewer triages only among them and still skips a picked finder whose `runs-when` fails.
+- Several axes are separated by `; ` (`security: api-authz, input; perf`).
+
+Only optional axes and their finders (workers other than the axis's `verifier`) may be named. The `verifier` always comes with its axis. A pick naming an unknown or mandatory axis, an unknown worker, or a verifier is invalid. The pick stays fixed for the whole review loop or run: later rounds reuse it.
 
 ## Findings
 
@@ -99,11 +110,15 @@ Read the frontmatter of every `AXIS.md` and `workers/*.md` in [axes/](./axes/) a
 - A `verifier` that names none of its axis's workers: name the `AXIS.md`.
 - An `AXIS.md` with a `workers` key (the old declaration): name the `AXIS.md` and the `workers` folder that replaces it.
 
+Apply the Axis pick once it is known, and always before step 5: a caller's pick at once, a standalone pick once step 4's confirmation settles it. An optional axis the pick does not name is skipped with the reason "not picked"; a mandatory axis is never affected. An invalid caller-passed pick stops the review here like the errors above, naming the bad entry. A caller-supplied run that passes no pick returns the gap to the caller.
+
 For each remaining axis, check `applies`: `always` holds; any other condition is checked as the axis's `## Applies when` section says. An axis whose condition fails is skipped, with the reason, and listed in the report.
 
 ### 4. Resolve each reviewer's model
 
-Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each worker file step 3 kept likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6. In a caller-supplied run, use the caller-provided resolved map as given without asking the user; if it is missing, return it to the caller.
+Each axis's reviewer runs on the model the **Model map** gives role `review.<axis>`, else `review`, through the layers the `model-map` skill gives (ending in its Role defaults, then your own model). Each worker file step 3 kept likewise takes role `review.<axis>.<worker>`. Call the Skill tool with `model-map` and resolve and dispatch as it says (layers, effort, route, and what to do when a model is unreachable). When you resolve the map yourself, ask the `model-map` skill's one standalone confirmation before dispatching any reviewer; a caller that passes an already-resolved map (a run, or `review-loop`) has it used as given, worker roles included, and no confirmation is asked.
+
+A standalone review proposes the Axis pick and asks it as slot 1 `Review axes` of that confirmation, before `Model map` and `Map persistence`. Start from the `## Review axes` section of `docs/agents/run-defaults.md` when present, then judge from the diff with each optional axis's question and each finder's `runs-when`; propose `none` only when the diff plainly has no surface an optional axis covers. Give the proposal a one-line reason. An invalid name is reported in the confirmation and the block shown again. A caller that passes a pick (a run, or `review-loop`) has it used as given, and no slot is asked. The confirmation also carries the `model-map` persist offer for any **Unmapped role**; a **Personal map** answer is written at once, a Repo map answer waits for step 6. In a caller-supplied run, use the caller-provided resolved map as given without asking the user; if it is missing, return it to the caller.
 
 ### 5. Dispatch the reviewers in parallel
 
@@ -118,6 +133,7 @@ Intent: <intent>. Out of scope: <out of scope>.
 Axis: read <absolute path of AXIS.md> and follow its Inputs, Brief, and Severity. Axis folder: <absolute path>.
 Report file: <absolute path in the scratch directory, this round's own (e.g. <axis>-r1.md), never an earlier round's>.
 <axis with workers: "Workers:" and for each its name, worker file's absolute path, resolved model, effort, and route>
+<axis narrowed by the Axis pick: "Allowed finders: <finder>, <finder>. Triage only among them; list every other finder on Skipped workers as not picked.">
 <axis-specific inputs: the spec's absolute path or contents for spec>
 <standards only: the applicable global style rules, e.g. the no-em-dash rule from the global AGENTS.md>
 <later rounds only: the open findings, each to be marked "resolved" or "still open: <reason>"; number new findings after the highest id given>
@@ -141,9 +157,9 @@ A caller running a later round (`review-loop`) may pass a narrower diff (the cha
 
 ### 6. Report
 
-Read every axis's report file from the path step 5 gave it (the final continuation's, when you served a Hand-up); a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line and any `Cut:` lines under the findings; the gate counts include the findings cut. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
+Read every axis's report file from the path step 5 gave it (the final continuation's, when you served a Hand-up); a missing or unreadable file, or an `Unavailable:` line in it, marks that axis unavailable (the reviewer or a worker failed or could not run). Give each axis that ran its own section, in the order of the table above and then repo axes by name: `## <Axis> (gating|advisory, reviewer: <model>)`, with its findings verbatim or lightly cleaned. Before writing them down, check each severity against the axis's mapping: correct a grade the mapping rules out (a baseline smell graded above nit, say) and mark the correction. For an axis with workers the header also lists each worker that ran and its model and, only where Hand-ups happened, their counts: `## <Axis> (gating, reviewer: <model>; workers: scan on <model>, judge on <model>; hand-ups: reviewer x1, scan x2)`. Take the workers from the report file's `Workers:` line, and the counts from its `Hand-ups:` line plus the Hand-ups you served yourself. Keep its `Skipped workers:` line (a finder a narrowed pick left out shows there as `<finder> (not picked)`) and any `Cut:` lines under the findings; the gate counts include the findings cut. Never merge findings across axes or rank one axis against another (see _Why separate axes_).
 
-List skipped axes in one line with their reasons (`Skipped: spec (no spec available)`).
+List skipped axes in one line with their reasons (`Skipped: spec (no spec available), security (not picked)`).
 
 End with `## Gate`, one line per axis:
 

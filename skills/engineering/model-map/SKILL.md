@@ -36,7 +36,9 @@ Model and effort resolve together: a role takes both from the layer that wins. A
 
 ### Worker roles
 
-Whenever you resolve the map, also resolve every worker role of every discovered axis, so a run's settings round or a caller-supplied alignment packet shows them and a handed-down map holds them. Discover axes and their workers as `code-review` step 3 does: an axis's workers are the Markdown files in its built-in and repo `workers` folders, after that step's replacement rules, and each file `<worker>.md` gives one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+Whenever you resolve the map, also resolve the worker roles of the discovered axes, so a run's settings round or a caller-supplied alignment packet shows them and a handed-down map holds them. Discover axes and their workers as `code-review` step 3 does: an axis's workers are the Markdown files in its built-in and repo `workers` folders, after that step's replacement rules, and each file `<worker>.md` gives one role `review.<axis>.<worker>`. Levels below a worker get no roles: they run on the worker's model.
+
+Once an **Axis pick** exists, resolve only the axis and worker roles it lets run: every mandatory axis with all its workers, and each picked optional axis with its picked finders (all of them for a whole-axis pick) and its `verifier`. An unpicked optional axis and a finder a narrowed pick leaves out get no role. Resolving before any pick exists (a standalone dispatcher that is not a review caller) covers every worker role of every discovered axis.
 
 ## Role defaults
 
@@ -120,7 +122,7 @@ Wherever the resolved map is shown, present it as a bullet list nested under its
 ```
 
 - **Grouping.** Base roles that share the same model, effort, layer, and route share one bullet, naming all of them separated by commas, except that a role carrying folded axis or worker counts stays on its own bullet beside its folded sub-roles.
-- **Folding.** Review axis and worker roles that inherit their parent's model, effort, layer, and route fold into the parent role's bullet as a count: `review (+ 5 axes, 5 workers)`. A sub-role with its own model, effort, layer, or route gets its own bullet so an override is never hidden.
+- **Folding.** Review axis and worker roles that inherit their parent's model, effort, layer, and route fold into the parent role's bullet as a count. With the pick `security: api-authz, input`, the five built-in axes and three workers (`api-authz`, `input`, `judge`) give `review (+ 5 axes, 3 workers)`. The counts go by the pick only, never by `applies`, so an axis whose condition may fail still counts; a pick of `none` gives `review (+ 4 axes, 0 workers)`, both counts kept even at zero. A sub-role with its own model, effort, layer, or route gets its own bullet so an override is never hidden.
 - **Effort.** `<effort>` is only the target level actually sent, as the model reports it (`xHigh`, `medium`). A model that reports no levels shows `default`. The shown map never displays a requested-to-translated pair; the Run record and stored map files keep their effort rules as written below.
 - **Layer tokens.** `run` for a run override, `repo` for the Repo map, `personal` for the Personal map, `defaults` for Role defaults, `coordinator` for the Coordinator's model.
 - **Route tokens.** `native` for the native subagent tool, `T3 <provider>` for T3 Code `delegate_task` on that provider (for example `T3 claudeAgent`, `T3 opencode`), and `unreachable` when neither route runs the model.
@@ -128,14 +130,22 @@ Wherever the resolved map is shown, present it as a bullet list nested under its
 
 In an attended run, the alignment settings round shows it before anything is dispatched; a change the user makes there becomes the run override. In a caller-supplied run, chief-of-staff supplies the resolved map and any run override in the alignment packet; the feature subagent uses it as given and puts any change or unreachable role to chief-of-staff, not the user, recording the resolution in the run record. A caller-supplied run never asks the user to confirm models or make a persist choice, beyond what the caller supplies in the packet. Every resolved role is accounted for: inherited sub-roles fold into their parent's count, and overrides or unreachable sub-roles get their own line.
 
-Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one standalone confirmation before its first dispatch. The confirmation is a numbered list of two fixed slots, always shown:
+Outside a run, a skill that resolves the map itself (`code-review`, `review-loop`, `research`, or any other standalone dispatcher) asks one standalone confirmation before its first dispatch. For `research` and every other caller that is not a review caller, the confirmation is a numbered list of two fixed slots, always shown:
 
 1. `Model map`: every role the caller will dispatch in the bullet form above. Each unreachable role is flagged in its own bullet with its model, layer, and recommended answer (the Coordinator's model).
 2. `Map persistence`: `not offered (all roles filled from persistent layers)` when all six base roles are mapped; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip; outside a Git repository it offers only Personal map and skip.
 
+A review caller (`code-review`, `review-loop`) places its `Review axes` slot first, giving three fixed slots, always shown:
+
+1. `Review axes`: the proposed **Axis pick** with its one-line reason, as `code-review` step 4 says. An invalid name is reported here and the block shown again.
+2. `Model map`: as above, listing only the roles the pick lets run.
+3. `Map persistence`: as above.
+
+A change to `Review axes` shows the full block again, since it changes the map.
+
 Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question with the recommended option `Accept all` first and a change option (for example `Change a role`). A user can name a numbered item and its new value in the answer or free-form text. A correction is applied and the full block is shown again. The confirmation is done when the user approves the block. The same format works without a question tool through the written footer.
 
-Later rounds of the same invocation (each `review-loop` round) reuse the original answer. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except for a Personal map or Repo map answer, which keeps its write timing below.
+Later rounds of the same invocation (each `review-loop` round) reuse the original answer, the Axis pick included. A caller that passes an already-resolved map skips the confirmation. A change the user makes in this confirmation holds for this invocation only, except for a Personal map or Repo map answer, which keeps its write timing below.
 
 ## Offering to persist the map
 
