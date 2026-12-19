@@ -10,7 +10,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md`, ADRs, and Git-tracked specs live, and the consumer rules for reading them
-- **Run defaults** (optional): the endpoint and spec home a `ship-feature` run proposes, and the default Axis pick a review starts from
+- **Run defaults** (optional): the endpoint, spec home, and default Axis pick a run's settings round proposes; the Axis pick is also where a standalone review starts
 - **Model map** (optional): which model does which role in this repo's delegated work
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
@@ -66,7 +66,7 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 
 The layout also records the **spec path**, where a spec whose home is Git is committed. Default to `docs/specs/<YYYY-MM-DD>-<slug>.md` and write it without asking. Ask only when exploration found an existing spec or design-doc folder: then propose that folder and its naming as the pattern.
 
-**Section D: Run defaults.** Optional. Records the settings a `ship-feature` run proposes in its alignment phase, so the user accepts them in a word. Propose:
+**Section D: Run defaults.** Optional. Records the settings a run's settings round (`run-settings`) proposes, in a `ship-feature` alignment or a standalone `implement-spec` run, so the user accepts them in a word. Propose:
 
 - **Endpoint**: ready PR (alternatives: reviewed branch, merged)
 - **Spec home**: scratch (alternatives: git, tracker; tracker only when Section A configured one)

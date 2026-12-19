@@ -2,7 +2,7 @@
 
 ## What it does
 
-`setup-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs and Git-tracked [specs](../ai-coding-terms.md#spec) sit. Two optional questions follow: what a [ship-feature](ship-feature.md) run, and the review axes of any review, should start from by default, and which [model](../ai-coding-terms.md#model) should do which kind of delegated work. It records the answers as markdown files under `docs/agents/`.
+`setup-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs and Git-tracked [specs](../ai-coding-terms.md#spec) sit. Two optional questions follow: what a run's settings round ([run-settings](run-settings.md)) and the review axes of any review should propose by default, and which [model](../ai-coding-terms.md#model) should do which kind of delegated work. It records the answers as markdown files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -73,7 +73,7 @@ A `Testing grant` line left in an existing `docs/agents/run-defaults.md` is igno
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-issue` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
-- A `ship-feature` run's alignment shows your repo defaults as its recommended answers: the endpoint, spec home, and Review axes in its opening settings round.
+- A run's settings round, in a `ship-feature` alignment or a standalone `implement-spec` run, shows your repo defaults as its recommended answers for the endpoint, spec home, and Review axes.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 
 ## Where it fits

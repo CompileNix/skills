@@ -653,7 +653,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("settings round", r"hold one settings round"),
             ("settings include endpoint", r"endpoint", r"reviewed branch", r"ready pr", r"merged"),
             ("settings include spec home", r"spec home", r"scratch", r"git", r"tracker"),
-            ("settings include model map", r"model map", r"call the skill tool with model-map"),
+            ("settings include model map", r"model map", r"call the skill tool with run-settings"),
             ("settings include map persistence", r"map persistence", r"persist offer"),
             ("design starts include grill and summary", r"grill", r"summary"),
             ("ordinary non-delegated handover", r"direct user-invoked run", r"ordinary \(non-delegated\) run"),

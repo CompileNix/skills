@@ -47,8 +47,12 @@ The fresh subagent that `chief-of-staff` starts to run one caller-supplied **Run
 _Avoid_: worker, delegated run
 
 **Alignment phase**:
-The first part of a **Run**, in which every decision the build could need is made: first the run's settings (**Endpoint**, spec home, **Axis pick**, **Model map** overrides), then the design and the spec, and the test **Seams**, which the agent settles itself and shows as a note. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses. An attended run asks the user; a caller-supplied run gets an **Alignment packet** and asks its caller.
+The first part of a **Run**, in which every decision the build could need is made: first the **Run settings**, then the design and the spec, and the test **Seams**, which the agent settles itself and shows as a note. The facts behind those decisions are gathered here too, as exploration and research notes the build reuses. An attended run asks the user; a caller-supplied run gets an **Alignment packet** and asks its caller.
 _Avoid_: planning phase
+
+**Run settings**:
+The five settings an attended **Run** approves in one round before the rest of its **Alignment phase**: the **Endpoint**, the spec home, the **Axis pick**, the **Model map**, and whether to persist that map. `run-settings` owns the round; a caller-supplied run takes them from its **Alignment packet** instead.
+_Avoid_: run config, run options
 
 **Build phase**:
 The unattended second part of a **Run**, which plans the task graph, implements, reviews, and publishes the feature, interrupting the user (or the caller in a caller-supplied run) only for a blocker it cannot resolve alone.

@@ -24,7 +24,7 @@ What it asks depends on who started it:
 | --- | --- |
 | A direct `ship-feature` run | None: alignment handed over every setting, so the build starts at once |
 | A caller-supplied `ship-feature` run (a fresh [chief-of-staff](chief-of-staff.md) feature [subagent](../ai-coding-terms.md#subagent)) | None, as in a direct run. The feature subagent ran alignment from chief-of-staff's alignment packet and continues as Coordinator of a delegated build with chief-of-staff as caller: it never addresses you, and each [turn](../ai-coding-terms.md#turn) ends with a report to chief-of-staff |
-| You, on its own | One attended round before the build, as one compact confirmation block answered in one reply: the Review axes slot proposes the Axis pick with its reason before the Model map, so the map lists only the review roles the pick lets run, and the Model map displays the resolved roles in compact form, with unreachable roles flagged and never substituted silently |
+| You, on its own | One attended round before the build, held by [run-settings](run-settings.md): one block answered in one reply that settles the endpoint, the spec home, the review axes (the Axis pick, judged from the spec or issues), the model map, and map persistence |
 
 ## Prerequisites
 
@@ -43,12 +43,7 @@ The issues are a **task graph**, not a list. Blocking edges decide what can star
 
 Every implementer builds test-first with [tdd](tdd.md) at the seams approved up front, and talks to the coordinator through [context pointers](../ai-coding-terms.md#context-pointer) rather than pasted summaries. A seam outside the approved set comes back to the coordinator, which decides it under [tdd](tdd.md)'s seam rule and records its argument; each implementer reports any non-obvious seam call it made, so the run record holds them all. Each kind of work (explore, plan, implement, merge, review, retro) runs on the [model](../ai-coding-terms.md#model) the model map gives its role.
 
-When you chose to save the map, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round:
-
-- A repo map becomes its own commit on the integration branch before review, holding only that file, so it is reviewed and shipped with the rest.
-- A personal map was already written when you chose it.
-
-A resumed run neither asks again nor commits the map twice.
+What Map persistence saves is on the [run-settings](run-settings.md) page. A repo map you approved there, in [ship-feature](ship-feature.md)'s alignment or in this skill's own settings round, becomes its own commit on the integration branch before review, holding only that file, so it is reviewed and shipped with the rest. A resumed run neither asks again nor commits the map twice.
 
 ## The plan is a note, not a question
 

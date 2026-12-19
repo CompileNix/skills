@@ -25,6 +25,8 @@ SHIP_SKILL = REPO / "skills" / "engineering" / "ship-feature" / "SKILL.md"
 SHIP_DOCS = REPO / "docs" / "engineering" / "ship-feature.md"
 IMPLEMENT_SKILL = REPO / "skills" / "engineering" / "implement-spec" / "SKILL.md"
 IMPLEMENT_DOCS = REPO / "docs" / "engineering" / "implement-spec.md"
+RUN_SETTINGS_SKILL = REPO / "skills" / "engineering" / "run-settings" / "SKILL.md"
+RUN_SETTINGS_DOCS = REPO / "docs" / "engineering" / "run-settings.md"
 MODEL_MAP_SKILL = REPO / "skills" / "engineering" / "model-map" / "SKILL.md"
 MODEL_MAP_DOCS = REPO / "docs" / "engineering" / "model-map.md"
 RETRO_SKILL = REPO / "skills" / "engineering" / "retro-many" / "SKILL.md"
@@ -70,37 +72,177 @@ class PublishedContractTestCase(unittest.TestCase):
 
 
 class ShipFeatureContractTest(PublishedContractTestCase):
-    """The ship-feature settings round uses the compact confirmation contract."""
+    """ship-feature hands its settings round to run-settings and keeps no copy."""
+
+    STEP_2 = re.compile(r"### 2\. Settle the run settings(.*?)### 3\.", re.S)
 
     def setUp(self):
         self.skill = raw(SHIP_SKILL)
+        self.step = squash(self.STEP_2.search(SHIP_SKILL.read_text(encoding="utf-8")).group(1))
+        self.docs_raw = raw(SHIP_DOCS)
         self.docs = prose(SHIP_DOCS)
 
-    def test_settings_block_has_five_fixed_slots_in_order(self):
-        slots = (
-            "1. **Endpoint**",
-            "2. **Spec home**",
-            "3. **Review axes**",
-            "4. **Model map**",
-            "5. **Map persistence**",
+    def test_step_2_calls_run_settings_with_the_preset(self):
+        self.assert_terms(
+            self.step,
+            (
+                "call the Skill tool with `run-settings`",
+                "preset",
+                "the home the user already named",
+                "working copy path",
+                "the feature request as the Axis pick source",
+                "after the opener and before any other alignment question",
+                "`alignment.md`",
+                "deferred request",
+            ),
         )
+
+    def test_axis_pick_is_carried_through_the_run(self):
+        self.assert_terms(self.step, ("the Axis pick, the resolved map",))
+        self.assert_terms(
+            self.skill,
+            (
+                "the Axis pick (chief-of-staff's choice for the feature)",
+                "packet without an Axis pick leaves you to pick it and record it as your own decision",
+                "the Axis pick, the resolved Model map",
+                "reuse the recorded Axis pick",
+            ),
+        )
+        self.assert_terms(self.docs, ("packet is authoritative for the alignment settings, the Axis pick included",))
+
+    def test_skill_holds_no_copy_of_the_round(self):
+        for copy in (
+            FOOTER,
+            "Run settings:",
+            "1. Endpoint: merged (settled by preset `full send`",
+            "4. Map persistence: " + NOT_OFFERED,
+            "5. Map persistence: " + NOT_OFFERED,
+            "3. Review axes: security",
+            "numbered block of four fixed slots",
+            "numbered block of five fixed slots",
+            "one confirm-all question",
+            "A correction is applied",
+        ):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.skill)
+
+    def test_docs_point_to_run_settings_instead_of_restating_it(self):
+        self.assertIn("](run-settings.md)", self.docs_raw)
+        self.assert_terms(self.docs, ("right after the opener",))
+        for copy in (FOOTER, "accept-all never substitutes a model silently"):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.docs)
+
+
+class ImplementSpecContractTest(PublishedContractTestCase):
+    """implement-spec hands its settings round to run-settings and keeps no copy."""
+
+    STEP_2 = re.compile(r"### 2\. Settle what was not handed over \(attended\)(.*?)### 3\.", re.S)
+
+    def setUp(self):
+        self.skill = raw(IMPLEMENT_SKILL)
+        self.step = squash(self.STEP_2.search(IMPLEMENT_SKILL.read_text(encoding="utf-8")).group(1))
+        self.docs_raw = raw(IMPLEMENT_DOCS)
+        self.docs = prose(IMPLEMENT_DOCS)
+
+    def test_step_2_calls_run_settings_with_its_caller_inputs(self):
+        self.assert_terms(
+            self.step,
+            (
+                "Skip this step when every run setting was handed over or is already recorded",
+                "Call the Skill tool with `run-settings`",
+                "no preset",
+                "the home the spec already has",
+                "the spec's location",
+                "working copy path",
+                "the spec or issues as the Axis pick source",
+                "you know of no ambiguity in the spec that would change the result",
+                "spec's content hash",
+            ),
+        )
+
+    def test_spec_home_change_calls_to_spec_and_tracker_notice_stays(self):
+        self.assert_terms(
+            self.step,
+            (
+                "call the Skill tool with `to-spec` for the new home",
+                "spec issue already published there stays: say so, and offer to close it",
+            ),
+        )
+
+    def test_skill_holds_no_copy_of_the_round(self):
+        for copy in (
+            FOOTER,
+            NOT_OFFERED,
+            "compact confirmation block of four fixed slots",
+            "compact confirmation block of five fixed slots",
+            "1. **Endpoint**",
+            "3. **Review axes**",
+            "2. **Spec home",
+            "A preset shows it as settled by the preset",
+            "one confirm-all question",
+            "correction is applied",
+        ):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.skill)
+
+    def test_axis_pick_is_handed_over_recorded_and_passed_to_review_loop(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "the approved seams, the Axis pick, the Endpoint",
+                "Record the approvals, the Axis pick,",
+                "the run directory, the Axis pick, and the resolved Model map",
+            ),
+        )
+        self.assert_terms(self.docs, ("Axis pick",))
+        self.assertIn(
+            "the Axis pick",
+            raw(IMPLEMENT_SKILL.parent / "scratch-runs.md"),
+        )
+
+    def test_docs_point_to_run_settings_instead_of_restating_it(self):
+        self.assertIn("](run-settings.md)", self.docs_raw)
+        self.assert_terms(self.docs, ("One attended round before the build",))
+        for copy in (FOOTER, "unreachable roles flagged and never substituted silently"):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.docs)
+
+
+class RunSettingsContractTest(PublishedContractTestCase):
+    """The shared run-settings round owns the compact confirmation contract."""
+
+    SLOTS = (
+        "1. **Endpoint**",
+        "2. **Spec home**",
+        "3. **Review axes**",
+        "4. **Model map**",
+        "5. **Map persistence**",
+    )
+
+    def setUp(self):
+        self.skill = raw(RUN_SETTINGS_SKILL)
+
+    def test_settings_block_has_five_fixed_slots_in_order(self):
         self.assert_terms(
             self.skill,
             (
                 "numbered block of five fixed slots",
                 "always shown in this order",
                 "finite alternatives inline",
+                "a settled or absent slot states its status",
+                "nothing is silently assumed",
             )
-            + slots,
+            + self.SLOTS,
         )
-        positions = [self.skill.index(slot) for slot in slots]
+        positions = [self.skill.index(slot) for slot in self.SLOTS]
         self.assertEqual(positions, sorted(positions))
 
     def test_canonical_block_shape_and_tokens(self):
         self.assert_terms(
             self.skill,
             (
-                "Run settings",
+                "Run settings:",
                 "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
                 "2. Spec home: scratch (recommended, alt.: git or tracker)",
                 "3. Review axes: security: api-authz, input "
@@ -113,6 +255,7 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "- `review` (+ 5 axes, 3 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
                 "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
                 "5. Map persistence: " + NOT_OFFERED,
+                FOOTER,
             ),
         )
         block = self.skill[self.skill.index("Run settings:"):self.skill.index(FOOTER)]
@@ -122,163 +265,99 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.skill,
             (
-                "proposed and validated as `code-review` step 4 and its Axis pick section say",
+                "Axis pick source",
+                "in `code-review`'s written form",
+                "proposed and validated as `code-review`'s Axis pick section and step 4 say",
+                "A change here shows the full block again, since it changes the map",
                 "only the review roles the pick lets run",
-                "a change to Endpoint, Spec home, or Review axes re-shows the block",
+                "It saves the map as approved in slot 4.",
+                "- the Axis pick;",
             ),
         )
-        self.assert_terms(self.docs, ("Axis pick",))
 
-    def test_axis_pick_is_carried_through_the_run(self):
+    def test_endpoint_stays_draft_while_the_review_gate_fails(self):
         self.assert_terms(
             self.skill,
             (
-                "the Axis pick (chief-of-staff's choice for the feature)",
-                "packet without an Axis pick leaves you to pick it and record it as your own decision",
-                "the Axis pick, the resolved Model map",
-                "reuse the recorded Axis pick",
-            ),
-        )
-        self.assert_terms(self.docs, ("packet is authoritative for the alignment settings, the Axis pick included",))
-
-    def test_preset_endpoint_settled_and_persistence_status(self):
-        self.assert_terms(
-            self.skill,
-            (
+                "reviewed branch, ready PR, or merged",
+                "once the review gate passes",
+                "stays a draft and is never merged",
                 "settled by the preset",
+                "recommend ready PR",
+            ),
+        )
+
+    def test_spec_home_rungs_and_nested_location(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "scratch, git, or tracker",
+                "the `Spec home` in `docs/agents/run-defaults.md`, else scratch",
+                "location lines nested under the slot",
+                "stays with `to-spec`",
+            ),
+        )
+
+    def test_persistence_status_and_persist_offer(self):
+        self.assert_terms(
+            self.skill,
+            (
                 NOT_OFFERED,
                 "always shown",
                 "Personal map first and recommended",
                 "Repo map, and skip",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-                NOT_OFFERED,
+                "only Personal map and skip outside a Git repository",
+                "`model-map`'s persist offer says",
+                "deferred request",
+                "writes no run state",
             ),
         )
 
-    def test_model_map_compact_rules_and_tokens(self):
+    def test_model_map_compact_rules_and_run_override(self):
         self.assert_terms(
             self.skill,
             (
+                "call the Skill tool with `model-map`",
                 "compact bullet list",
                 '`model-map`\'s "Showing and confirming the map" says',
                 "run override",
             ),
         )
+
+    def test_confirm_all_footer_question_and_correction_re_show(self):
         self.assert_terms(
-            self.docs,
+            self.skill,
             (
+                f"Show the footer `{FOOTER}`",
+                "one confirm-all question",
+                "recommended option `Accept all` first",
+                "change option such as `Change a setting`",
+                "A correction is applied",
+                "spec-home-change trigger first",
+                "the full block shown again",
+                "Done when the user approves the block",
+            ),
+        )
+
+    def test_docs_describe_the_round(self):
+        docs = prose(RUN_SETTINGS_DOCS)
+        doc_slots = ("1. Endpoint", "2. Spec home", "3. Review axes", "4. Model map", "5. Map persistence")
+        self.assert_terms(docs, doc_slots)
+        positions = [docs.index(slot) for slot in doc_slots]
+        self.assertEqual(positions, sorted(positions))
+        self.assert_terms(
+            docs,
+            (
+                "one compact confirmation block",
+                "answered in one reply",
                 "compact form",
                 "target effort",
                 "recommends accepting the coordinator's model",
                 "accept-all never substitutes a model silently",
-            ),
-        )
-
-    def test_confirm_all_footer_question_and_correction_res_show(self):
-        self.assert_terms(
-            self.skill,
-            (
-                FOOTER,
-                "one confirm-all question",
-                "recommended option `Accept all` first",
-                "change option such as `Change a setting`",
-                "A correction is applied and the full block shown again",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-            ),
-        )
-
-
-class ImplementSpecContractTest(PublishedContractTestCase):
-    """The standalone implement-spec settings round uses the compact contract."""
-
-    def setUp(self):
-        self.skill = raw(IMPLEMENT_SKILL)
-        self.docs = prose(IMPLEMENT_DOCS)
-
-    def test_settings_block_has_five_fixed_slots_in_order(self):
-        slots = (
-            "1. **Endpoint**",
-            "2. **Spec home and location**",
-            "3. **Review axes**",
-            "4. **Model map**",
-            "5. **Map persistence**",
-        )
-        self.assert_terms(
-            self.skill,
-            ("compact confirmation block of five fixed slots, always shown",) + slots,
-        )
-        positions = [self.skill.index(slot) for slot in slots]
-        self.assertEqual(positions, sorted(positions))
-        self.assertIn("It saves the map as approved in item 4.", self.skill)
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-            ),
-        )
-
-    def test_axis_pick_is_handed_over_recorded_and_passed_to_review_loop(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "the approved seams, the Axis pick, the Endpoint",
-                "judging from the spec or issues",
-                "Record the approvals, the Axis pick,",
-                "the run directory, the Axis pick, and the resolved Model map",
-            ),
-        )
-        self.assert_terms(self.docs, ("Axis pick",))
-        self.assertIn(
-            "the Axis pick",
-            raw(IMPLEMENT_SKILL.parent / "scratch-runs.md"),
-        )
-
-    def test_spec_home_change_calls_to_spec_and_tracker_notice_stays(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "When the user changes it, call the Skill tool with `to-spec` "
-                "for the new home, then show the full block again",
-                "spec issue already published there stays: say so, and offer to close it",
-            ),
-        )
-    def test_compact_map_persistence_and_confirm_all_rules(self):
-        self.assert_terms(
-            self.skill,
-            (
+                "stays a draft",
+                "Axis pick",
+                "only the review roles the Axis pick lets run",
                 NOT_OFFERED,
-                "always shown",
-                "**Personal map** first and recommended",
-                "**Repo map**, and skip",
-                "compact bullet list",
-                '`model-map`\'s "Showing and confirming the map" gives it',
-                "run override",
-                FOOTER,
-                "one confirm-all question",
-                "recommended option `Accept all` first",
-                "correction is applied and the full block shown again",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-                "Model map displays the resolved roles in compact form",
-                "unreachable roles flagged and never substituted silently",
             ),
         )
 

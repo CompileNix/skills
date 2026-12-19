@@ -61,36 +61,11 @@ Until `implement-spec` opens the run record, keep alignment's progress in `<run 
 
 ### 2. Settle the run settings
 
-In a direct run, hold one settings round, presented as one settings confirmation as a numbered block of five fixed slots, always shown in this order, after the opener and before any other alignment question. Each open slot states its proposed value and its finite alternatives inline, with a short source or reason where useful; a settled or absent slot states its status. Structured detail nests under its slot. The confirmed shape:
+In a direct run, hold one settings round after the opener and before any other alignment question: call the Skill tool with `run-settings`, passing the preset if any, the home the user already named as the first spec-home choice, the working copy path as the location line, that the repo is a Git repository, and the feature request as the Axis pick source. Changing the spec home triggers nothing extra here, since `to-spec` writes the spec only in step 5. The round settles the Endpoint (reviewed branch, ready PR, or merged), the spec home (scratch, git, or tracker), the **Axis pick**, the Model map, and map persistence with its persist offer; `run-settings` owns the block, its footer, and the correction loop. The pick stays fixed for the whole run: every review round reuses it.
 
-___
+Record the returned settings in `alignment.md`: the Endpoint, the spec home and location, the Axis pick, the resolved map with each role's route and any run override, and the persistence decision. An approved **Repo map** comes back as a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit.
 
-Run settings:
-
-1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)
-2. Spec home: scratch (recommended, alt.: git or tracker)
-3. Review axes: security: api-authz, input (the feature adds an authenticated endpoint that parses request input, alt.: none or security)
-4. Model map: personal map
-   - `explore`, `plan`, `implement`, `merge`: opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash @ xHigh (personal / native)
-   - `review` (+ 5 axes, 3 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)
-   - `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)
-5. Map persistence: not offered (all roles filled from persistent layers)
-
-Reply yes to accept all, or name a number to change.
-
-___
-
-Explainer for what each element of the confirmed shape means:
-
-1. **Endpoint**: reviewed branch, ready PR, or merged. On a ready-PR or merged Endpoint the PR ends ready or merged once the review gate passes; while the gate has failed it stays a draft and is never merged. A preset shows it as settled by the preset. Take the default from `docs/agents/run-defaults.md`; without it, recommend ready PR.
-2. **Spec home**: scratch, git, or tracker, with the working copy path. Recommend the home the user already named, else the `Spec home` in `docs/agents/run-defaults.md`, else scratch. A change here re-shows the block.
-3. **Review axes**: the proposed **Axis pick** with a one-line reason and its alternatives, proposed and validated as `code-review` step 4 and its Axis pick section say, judging from the feature request. The pick stays fixed for the whole run: every review round reuses it.
-4. **Model map**: call the Skill tool with `model-map`, resolve only the review roles the pick lets run along with every other **Role**, and check each route. Nest the compact bullet list under this slot as `model-map`'s "Showing and confirming the map" says. Any change the user makes becomes the run override.
-5. **Map persistence**: always shown. When all six base roles are mapped it reads `not offered (all roles filled from persistent layers)`; otherwise it lists every Unmapped base role with its model and target effort and offers Personal map first and recommended (written at once), Repo map, and skip, or only Personal map and skip outside a Git repository, as `model-map`'s persist offer says. It saves the map as approved in slot 4.
-
-Show the footer `Reply yes to accept all, or name a number to change.` When the harness has a question tool, also ask one confirm-all question after the block, with the recommended option `Accept all` first and a change option such as `Change a setting`. A user can instead reply `yes`, name a number, or name a numbered slot and its new value. A correction is applied and the full block shown again; a change to Endpoint, Spec home, or Review axes re-shows the block. Done when the user approves the block; record the settings in `alignment.md`, the Axis pick included, with the resolved map and each role's route, and the persistence decision. Only an approved **Repo map** is a deferred request: record its target and each line's approved values, apart from the domain-doc handoff, for the build to commit. A **Personal map** answer is written at once and a skip stores nothing, so neither leaves a request.
-
-In a caller-supplied run, skip the settings round and ask the user nothing. The Alignment packet (see Caller-supplied alignment and feature subagents) is authoritative for every setting. Check each recorded route as in a direct run; an unreachable role, a missing required setting, an Axis pick slot 3 calls invalid, or a change to the recorded settings goes to the caller as an alignment question, never to the user. Use the packet's Axis pick as given; when the packet has none, propose one as slot 3 says and record it in `alignment.md` as your own decision, asking nobody. Record every resolved setting, role route, and correction in `alignment.md` as caller-supplied answers.
+In a caller-supplied run, skip the settings round and ask the user nothing. The Alignment packet (see Caller-supplied alignment and feature subagents) is authoritative for every setting. Check each recorded route as in a direct run; an unreachable role, a missing required setting, an Axis pick `code-review`'s Axis pick section calls invalid, or a change to the recorded settings goes to the caller as an alignment question, never to the user. Use the packet's Axis pick as given; when the packet has none, propose one from the feature request as `code-review`'s Axis pick section and step 4 say, and record it in `alignment.md` as your own decision, asking nobody. Record every resolved setting, role route, and correction in `alignment.md` as caller-supplied answers.
 
 ### 3. Survey the area
 
