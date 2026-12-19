@@ -12,4 +12,4 @@ A **Review axis** is now mandatory or optional, and the Security axis is the fir
 ## Consequences
 
 - A picked optional axis that is gating still gates; an unpicked one is reported as skipped, not as passed.
-- [ADR 0005](./0005-two-phase-ship-feature-runs.md) carries a supersession note: the run's settings now include the **Axis pick**. [ADR 0007](./0007-review-axes-as-folders.md) is unchanged, since it states neither a settings list nor that every axis runs.
+- [ADR 0005](./0005-two-phase-ship-feature-runs.md) carries a supersession note: the run's settings now include the **Axis pick**. [ADR 0007](./0007-review-axes-as-files.md) is unchanged, since it states neither a settings list nor that every axis runs.
