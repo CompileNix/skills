@@ -76,23 +76,24 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.skill = raw(SHIP_SKILL)
         self.docs = prose(SHIP_DOCS)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_settings_block_has_five_fixed_slots_in_order(self):
+        slots = (
+            "1. **Endpoint**",
+            "2. **Spec home**",
+            "3. **Review axes**",
+            "4. **Model map**",
+            "5. **Map persistence**",
+        )
         self.assert_terms(
             self.skill,
             (
-                "numbered block of four fixed slots",
+                "numbered block of five fixed slots",
                 "always shown in this order",
                 "finite alternatives inline",
-                "1. **Endpoint**",
-                "2. **Spec home**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            ),
+            )
+            + slots,
         )
-        positions = [
-            self.skill.index(slot)
-            for slot in ("1. **Endpoint**", "2. **Spec home**", "3. **Model map**", "4. **Map persistence**")
-        ]
+        positions = [self.skill.index(slot) for slot in slots]
         self.assertEqual(positions, sorted(positions))
 
     def test_canonical_block_shape_and_tokens(self):
@@ -102,15 +103,44 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "Run settings",
                 "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
                 "2. Spec home: scratch (recommended, alt.: git or tracker)",
-                "3. Model map: personal map",
+                "3. Review axes: security: api-authz, input "
+                "(the feature adds an authenticated endpoint that parses request input, "
+                "alt.: none or security)",
+                "4. Model map: personal map",
                 "- `explore`, `plan`, `implement`, `merge`: "
                 "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
                 "@ xHigh (personal / native)",
-                "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "- `review` (+ 5 axes, 3 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
                 "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
-                "4. Map persistence: " + NOT_OFFERED,
+                "5. Map persistence: " + NOT_OFFERED,
             ),
         )
+        block = self.skill[self.skill.index("Run settings:"):self.skill.index(FOOTER)]
+        self.assertNotIn("4. Map persistence", block)
+
+    def test_review_axes_slot_proposes_a_valid_pick(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "`## Review axes` in `docs/agents/run-defaults.md`",
+                "each optional axis's question and each finder's `runs-when`",
+                "only the review roles the pick lets run",
+                "a change to Endpoint, Spec home, or Review axes re-shows the block",
+            ),
+        )
+        self.assert_terms(self.docs, ("Axis pick",))
+
+    def test_axis_pick_is_carried_through_the_run(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "the Axis pick (chief-of-staff's choice for the feature)",
+                "packet without an Axis pick leaves you to pick it and record it as your own decision",
+                "the Axis pick, the resolved Model map",
+                "reuse the recorded Axis pick",
+            ),
+        )
+        self.assert_terms(self.docs, ("packet is authoritative for the alignment settings, the Axis pick included",))
 
     def test_preset_endpoint_settled_and_persistence_status(self):
         self.assert_terms(
@@ -178,33 +208,43 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.skill = raw(IMPLEMENT_SKILL)
         self.docs = prose(IMPLEMENT_DOCS)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_settings_block_has_five_fixed_slots_in_order(self):
+        slots = (
+            "1. **Endpoint**",
+            "2. **Spec home and location**",
+            "3. **Review axes**",
+            "4. **Model map**",
+            "5. **Map persistence**",
+        )
         self.assert_terms(
             self.skill,
-            (
-                "compact confirmation block of four fixed slots, always shown",
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            ),
+            ("compact confirmation block of five fixed slots, always shown",) + slots,
         )
-        positions = [
-            self.skill.index(slot)
-            for slot in (
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            )
-        ]
+        positions = [self.skill.index(slot) for slot in slots]
         self.assertEqual(positions, sorted(positions))
+        self.assertIn("It saves the map as approved in item 4.", self.skill)
         self.assert_terms(
             self.docs,
             (
                 "one compact confirmation block",
                 "answered in one reply",
             ),
+        )
+
+    def test_axis_pick_is_handed_over_recorded_and_passed_to_review_loop(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "the approved seams, the Axis pick, the Endpoint",
+                "the spec or issues as the request",
+                "Record the approvals, the Axis pick,",
+                "the run directory, the Axis pick, and the resolved Model map",
+            ),
+        )
+        self.assert_terms(self.docs, ("Axis pick",))
+        self.assertIn(
+            "the Axis pick",
+            raw(IMPLEMENT_SKILL.parent / "scratch-runs.md"),
         )
 
     def test_spec_home_change_calls_to_spec_and_tracker_notice_stays(self):
