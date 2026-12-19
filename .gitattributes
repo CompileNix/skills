@@ -1,0 +1,7 @@
+# Line endings that must survive a Windows checkout (core.autocrlf=true):
+# bash scripts break on CRLF, and cmd.exe batch files expect CRLF.
+agent-defaults/bin/git text eol=lf
+agent-defaults/hooks/* text eol=lf
+.agents/fixtures/gui-adapter/* text eol=lf
+.githooks/* text eol=lf
+*.cmd text eol=crlf

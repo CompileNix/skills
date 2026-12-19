@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Test double for uname as Git for Windows' bash reports it, so the wrapper
+# takes its Windows gate path in the GUI-adapter tests. Installed as
+# "uname" on the test PATH. Only "uname -s" is emulated.
+if [[ "${1:-}" == -s ]]; then
+    echo "MINGW64_NT-10.0-26300"
+    exit 0
+fi
+echo "gui-adapter: uname double: only -s is emulated" >&2
+exit 1

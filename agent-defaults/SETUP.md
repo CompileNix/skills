@@ -77,6 +77,8 @@ area next to the script). The installer does three things:
    before the canonical copy goes in; review the diff against the preserved
    copy afterwards.
 
+On Windows the installer does more; see "Windows" below.
+
 Every destination is overridable, so an installation can be proven in a
 fully isolated sandbox: `--data-dir`, `--config-dir`, and `--bin-dir` (plus
 `--source`). Without the flags, the documented defaults apply, resolved
@@ -94,6 +96,44 @@ nothing is duplicated. Divergent files are preserved with a `.diverged`
 suffix beside their destination and the run reports the preserved path; if a
 `.diverged` slot already holds different content, the installer stops with an
 error instead of losing either file.
+
+## Windows
+
+The wrapper is a bash script, so on Windows it runs under Git for Windows'
+bash (Git Bash), MSYS2, or Cygwin. Run the installer with a native Windows
+Python (`py agent-defaults\install.py install`); the defaults resolve under
+`%USERPROFILE%`, which is also Git Bash's `~`. On top of the three steps
+above, a Windows install:
+
+1. **Deploys the `git.cmd` shim** next to the wrapper (`~\bin\git.cmd`).
+   cmd.exe, PowerShell, and other callers that do not run bash find
+   `git.cmd` and the shim runs the wrapper under Git for Windows' bash. It
+   looks for bash in `GIT_WRAPPER_BASH`, then
+   `%ProgramFiles%\Git\bin\bash.exe`, then the per-user
+   `%LOCALAPPDATA%\Programs\Git\bin\bash.exe`.
+2. **Prepends the executable directory to the current user's PATH** (the
+   `Path` value under `HKEY_CURRENT_USER\Environment`) and notifies running
+   programs; new shells pick it up. The machine PATH is never changed, so
+   other users of the machine keep their behavior. `--no-path` skips this
+   step.
+3. **Falls back to a copy for the policy access path** when the account may
+   not create symlinks (Windows needs Developer Mode or an elevated token).
+   Re-run the installer after a policy update to refresh the copy.
+
+Windows searches the machine PATH before the user PATH. When Git for
+Windows is installed for all users, its `Git\cmd` directory is on the
+machine PATH, so cmd.exe and PowerShell still resolve its `git.exe` before
+the shim; only a per-user Git install, or a PATH the user arranges
+otherwise, puts the shim first. Git Bash puts `~/bin` first on its own, so
+the wrapper is active there either way. Programs that call a configured
+`git.exe` path directly (many IDEs) bypass both.
+
+The attribution gate on Windows is a native message box shown through
+`powershell.exe` (a `WScript.Shell` Popup) with the same 60-second timeout
+as kdialog and zenity on Linux, and the same exit contract: approve,
+decline, and an unanswered or unshowable box both decline. In an SSH
+session (`SSH_CONNECTION` set) there is no desktop to show the box on, so an
+unattributed commit fails closed without a prompt.
 
 ## Install hooks into a repository
 
@@ -268,8 +308,11 @@ The attribution wrapper is a `git` wrapper script that enforces the shared
 "AI attribution" rule: it refuses commits whose message matches a blocked
 marketing-footer pattern, takes attribution through `--ai-attribution` (or
 `--ai-attribution-file` for long text) and appends the trailers, opens a GUI
-window (kdialog, zenity fallback) for an unattributed commit, and fails
-closed when no GUI backend exists. A help invocation (-h or --help)
+window (kdialog, zenity fallback; a PowerShell message box on Windows, see
+"Windows") for an unattributed commit, and fails
+closed when no GUI backend exists or nobody answers the window within 60
+seconds (`GIT_WRAPPER_GATE_TIMEOUT` overrides the limit in whole seconds;
+the gate needs `timeout` from coreutils). A help invocation (-h or --help)
 creates no commit and passes straight through, as does every other
 invocation.
 
@@ -331,6 +374,7 @@ the wrapper check passes where the wrapper is installed.
 | `~/.config/agents/` | documented default | Holds the installed `AGENTS.md`, the machine-local `INFRA-MAP.md`, and the `AI-NOTE-POLICY.md` access path (a link into the shared-data installation once the installer runs). Installer `--config-dir`. |
 | `~/.config/opencode/AGENTS.md`, `~/.claude/CLAUDE.md` | examples | Harness-specific paths to link at the single installed file. |
 | `~/bin/git` | example default | Wrapper location; must precede the real git on `PATH`. Installer `--bin-dir`. |
+| `~/bin/git.cmd` | example default (Windows) | Shim for cmd.exe and PowerShell, deployed next to the wrapper; the installer prepends its directory to the user PATH unless `--no-path`. |
 | `/var/tmp/agents/<agent>` | documented default | Scratch space, per the shared instructions. |
 | `~/code/<git-host>/<repo>` | example only | A checkout-root convention; discover the machine's actual root. |
 

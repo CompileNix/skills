@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Isolated test double for powershell.exe, used by the GUI-adapter tests of
+# the agent-defaults git wrapper (.agents/test_agent_defaults_wrapper_gui.py)
+# for the Windows gate.
+#
+# The wrapper runs
+#
+#   powershell.exe -NoProfile -NonInteractive -Command <script>
+#
+# with the message, title, and timeout in GIT_WRAPPER_GATE_MSG,
+# GIT_WRAPPER_GATE_TITLE, and GIT_WRAPPER_GATE_TIMEOUT. Its script shows a
+# WScript.Shell Popup and maps the answer to an exit status: 0 for Yes, 1
+# for No, 124 when the box closed itself after the timeout (Popup returned
+# -1), and 2 when the box could not be shown. This double does not run the
+# script; it emulates that exit contract only. The real PowerShell and
+# Popup behavior is proven on a Windows machine, not here.
+#
+# The simulated answer comes from GUI_ADAPTER_CHOICE: yes, no, timeout (the
+# box timed out by itself), fail (it could not be shown), or hang (the
+# process never returns, so only the wrapper's outer timeout ends it). The
+# message, title, timeout, and script are recorded in
+# GUI_ADAPTER_CAPTURE_DIR. Anything outside the expected invocation exits 3
+# with a "gui-adapter:" message.
+
+set -uo pipefail
+
+capture=${GUI_ADAPTER_CAPTURE_DIR:-}
+choice=${GUI_ADAPTER_CHOICE:-}
+
+if [[ -z "$capture" ]]; then
+    echo "gui-adapter: powershell.exe double needs GUI_ADAPTER_CAPTURE_DIR" >&2
+    exit 3
+fi
+case "$choice" in
+    yes|no|timeout|fail|hang) ;;
+    *) echo "gui-adapter: powershell.exe double needs GUI_ADAPTER_CHOICE=yes, no, timeout, fail, or hang" >&2
+       exit 3 ;;
+esac
+if (( $# != 4 )) || [[ "$1" != -NoProfile || "$2" != -NonInteractive || "$3" != -Command ]]; then
+    echo "gui-adapter: powershell.exe double: unexpected invocation: $*" >&2
+    exit 3
+fi
+
+mkdir -p -- "$capture"
+printf '%s' "$4" > "$capture/powershell.script"
+printf '%s' "${GIT_WRAPPER_GATE_MSG-}" > "$capture/powershell.message"
+printf '%s' "${GIT_WRAPPER_GATE_TITLE-}" > "$capture/powershell.title"
+printf '%s' "${GIT_WRAPPER_GATE_TIMEOUT-}" > "$capture/powershell.timeout"
+
+case "$choice" in
+    yes) exit 0 ;;
+    no) exit 1 ;;
+    timeout) exit 124 ;;
+    fail) exit 2 ;;
+    hang) exec sleep 300 ;;
+esac

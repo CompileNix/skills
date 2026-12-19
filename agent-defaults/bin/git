@@ -13,9 +13,11 @@
 #   - an empty --ai-attribution value records an explicit "no attribution"
 #     decision: the commit proceeds silently, no GUI window
 #   - a commit without the parameter opens a GUI window (kdialog, zenity
-#     fallback): approve commits without attribution, decline aborts with a
-#     hint for the agent. With no GUI backend available, the commit fails
-#     closed.
+#     fallback; on Windows Git Bash, MSYS2, or Cygwin a native PowerShell
+#     message box): approve commits without attribution, decline aborts
+#     with a hint for the agent. A window left unanswered for 60 seconds counts as
+#     a decline (override with GIT_WRAPPER_GATE_TIMEOUT, whole seconds).
+#     With no GUI backend available, the commit fails closed.
 #
 # A help invocation (-h or --help) of a guarded subcommand creates no
 # commit and passes straight through to the real git binary.
@@ -135,18 +137,75 @@ attribution trailers.
 Approve creates this commit without attribution.
 Decline aborts the commit so the agent can supply the attribution and retry."
 
+# Seconds the gate window waits for an answer before it counts as a
+# decline. Only a positive whole number overrides the default: "timeout 0"
+# would disable the limit, so 0 and anything malformed fall back to 60.
+GATE_TIMEOUT=60
+if [[ "${GIT_WRAPPER_GATE_TIMEOUT:-}" =~ ^[0-9]+$ ]] && (( 10#$GIT_WRAPPER_GATE_TIMEOUT > 0 )); then
+    GATE_TIMEOUT=$(( 10#$GIT_WRAPPER_GATE_TIMEOUT ))
+fi
+# Exit status of timeout(1) when the time limit expired.
+GATE_TIMED_OUT=124
+
+# Windows (Git Bash, MSYS2, Cygwin) has no DISPLAY and no kdialog or
+# zenity; there the gate uses a native message box through PowerShell.
+case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*) ON_WINDOWS=1 ;;
+    *) ON_WINDOWS=0 ;;
+esac
+
+# The Windows gate: WScript.Shell's Popup is a Yes/No message box with a
+# built-in timeout (it returns 6 for Yes, 7 for No, -1 when the time ran
+# out). The text, title, and timeout travel in environment variables, so no
+# quoting of the message into PowerShell syntax is needed. Exit statuses
+# follow the Linux gate: 0 approve, 1 decline, 124 timed out, and 2 when the
+# box cannot be shown (for example a session without a desktop).
+# Flags 4404 = Yes/No (4) + warning icon (48) + No as default (256) +
+# system modal, so the box stays on top (4096).
+WINDOWS_GATE_PS='$ErrorActionPreference = "Stop"
+try {
+    $shell = New-Object -ComObject WScript.Shell
+    $r = $shell.Popup($env:GIT_WRAPPER_GATE_MSG, [int]$env:GIT_WRAPPER_GATE_TIMEOUT, $env:GIT_WRAPPER_GATE_TITLE, 4404)
+} catch { exit 2 }
+if ($r -eq 6) { exit 0 }
+if ($r -eq -1) { exit 124 }
+exit 1'
+
+# The gate needs a dialog backend and timeout(1) to bound the wait; without
+# them the commit fails closed instead of hanging. On Linux and other Unix
+# systems the backend is kdialog or zenity on a display; on Windows it is
+# powershell.exe in a desktop session (an SSH session has no desktop to
+# show the box on).
 gui_available() {
+    command -v timeout >/dev/null 2>&1 || return 1
+    if (( ON_WINDOWS )); then
+        [[ -z "${SSH_CONNECTION:-}" ]] || return 1
+        command -v powershell.exe >/dev/null 2>&1
+        return
+    fi
     [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]] || return 1
     command -v kdialog >/dev/null 2>&1 || command -v zenity >/dev/null 2>&1
 }
 
 # Returns 0 when the user approves committing without attribution, non-zero
-# otherwise. A GUI failure counts as a decline: fail closed.
+# otherwise. A GUI failure counts as a decline: fail closed. The window is
+# closed after GATE_TIMEOUT seconds (exit GATE_TIMED_OUT, also a decline),
+# and killed 5 seconds later if it ignores the TERM signal.
 attribution_gate() {
-    if command -v kdialog >/dev/null 2>&1; then
-        kdialog --title "AI attribution missing" --yesno "$GATE_MSG"
+    if (( ON_WINDOWS )); then
+        # The box closes itself after GATE_TIMEOUT seconds; the outer
+        # timeout is a backstop two seconds later in case it does not.
+        GIT_WRAPPER_GATE_MSG=$GATE_MSG \
+        GIT_WRAPPER_GATE_TITLE="AI attribution missing" \
+        GIT_WRAPPER_GATE_TIMEOUT=$GATE_TIMEOUT \
+            timeout -k 5 "$(( GATE_TIMEOUT + 2 ))" \
+            powershell.exe -NoProfile -NonInteractive -Command "$WINDOWS_GATE_PS" </dev/null
+    elif command -v kdialog >/dev/null 2>&1; then
+        timeout -k 5 "$GATE_TIMEOUT" \
+            kdialog --title "AI attribution missing" --yesno "$GATE_MSG"
     else
-        zenity --question --title="AI attribution missing" --text "$GATE_MSG"
+        timeout -k 5 "$GATE_TIMEOUT" \
+            zenity --question --title="AI attribution missing" --text "$GATE_MSG"
     fi
 }
 
@@ -234,7 +293,7 @@ print_note() {
         echo "      real git binary: $REAL_GIT"
         echo "      It guards ${list%, }: blocked patterns refuse the message, and a commit"
         echo "      without --ai-attribution opens the AI attribution GUI gate (fail closed"
-        echo "      with no GUI backend). Help invocations (-h, --help) create no commit and"
+        echo "      with no GUI backend or after ${GATE_TIMEOUT}s unanswered). Help invocations (-h, --help) create no commit and"
         echo "      pass through to the real git; all other invocations pass through unchanged."
     } >&2
 }
@@ -579,8 +638,9 @@ else
             echo "  from Git itself."
             echo "  Cause: the agent's commit is missing the required"
             echo "  --ai-attribution parameter. No GUI backend is available to ask"
-            echo "  the user (need DISPLAY or WAYLAND_DISPLAY plus kdialog or"
-            echo "  zenity)."
+            echo "  the user (need DISPLAY or WAYLAND_DISPLAY, kdialog or zenity,"
+            echo "  and timeout; on Windows, powershell.exe and timeout outside an"
+            echo "  SSH session)."
             echo "  Action: per the 'AI attribution' section of the agent's"
             echo "  instructions, pass the trailers with --ai-attribution (or"
             echo "  --ai-attribution-file), or use the real git directly"
@@ -588,11 +648,21 @@ else
         } >&2
         exit 1
     fi
-    if ! attribution_gate; then
+    attribution_gate
+    gate_status=$?
+    if (( gate_status != 0 )); then
         {
             echo "git-wrapper: commit declined at the AI attribution gate."
-            echo "  The installed Git wrapper aborted the commit because the user"
-            echo "  declined at the AI attribution window."
+            if (( gate_status == GATE_TIMED_OUT )); then
+                echo "  The installed Git wrapper aborted the commit because the AI"
+                echo "  attribution window got no answer within $GATE_TIMEOUT seconds."
+            elif (( ON_WINDOWS && gate_status == 2 )); then
+                echo "  The installed Git wrapper aborted the commit because the AI"
+                echo "  attribution window could not be shown (no desktop session?)."
+            else
+                echo "  The installed Git wrapper aborted the commit because the user"
+                echo "  declined at the AI attribution window."
+            fi
             echo "  Action: per the 'AI attribution' section of the agent's"
             echo "  instructions, provide the attribution trailers with"
             echo "  --ai-attribution (or --ai-attribution-file) and retry."

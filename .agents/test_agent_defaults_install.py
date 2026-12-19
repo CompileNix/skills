@@ -37,6 +37,7 @@ ASSETS = {
     "AI-NOTE-POLICY.md": "# AI note policy\n\nsource marker: policy v1\n",
     "SETUP.md": "# setup guide\n\nsource marker: setup v1\n",
     "bin/git": "#!/usr/bin/env bash\n# source marker: wrapper v1\necho wrapper v1\n",
+    "bin/git.cmd": "@echo off\nrem source marker: shim v1\n",
     "hooks/commit-msg": "#!/bin/sh\n# source marker: hook v1\nexit 0\n",
     "hooks/pre-commit": "#!/bin/sh\n# source marker: dispatcher v1\nexit 0\n",
 }
@@ -120,6 +121,17 @@ class InstallerTest(unittest.TestCase):
         for rel in EXECUTABLE_ASSETS:
             self.assertTrue(os.access(self.data / rel, os.X_OK), rel)
         self.assertIn(str(self.data), result.stdout)
+
+    @unittest.skipIf(os.name == "nt", "the shim is deployed on Windows")
+    def test_shim_is_installed_but_not_deployed_off_windows(self):
+        # The git.cmd shim is part of the canonical asset set, so the data
+        # dir holds a stable copy everywhere, but only a Windows install
+        # deploys it next to the wrapper and touches the user PATH.
+        result = self.run_installer(*self.dest_flags)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.data / "bin" / "git.cmd").is_file())
+        self.assertFalse((self.bin / "git.cmd").exists())
+        self.assertNotIn("user PATH", result.stdout)
 
     def test_policy_access_path_is_a_link_into_the_installed_copy(self):
         result = self.run_installer(*self.dest_flags)
