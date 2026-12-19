@@ -4,7 +4,7 @@
 
 `babysit-pr` carries an open PR from filed to ready to merge without you: it waits for CI and review bots, fixes what they find that is real, answers the rest in writing, keeps the branch current with its base, and stops the moment the merge gate passes or only a human can move the PR further. It works the same on GitHub and GitLab, self-hosted instances included.
 
-It never grows the PR past its goal and never merges on its own initiative. Every bot finding is checked against the code before anything changes, each fix that changes behaviour is re-reviewed (when a review ledger exists) before it is pushed, and asks that are not worth the change (an extra test, a guard for an edge case that does not matter) are declined with a reason and listed as follow-ups. It merges only when you chose the merged endpoint, and then only through branch protection.
+It never grows the PR past its goal and never merges on its own initiative. Every bot finding is checked against the code before anything changes, each fix that changes behaviour is re-reviewed (when a review ledger exists, under the Axis pick that ledger records) before it is pushed, and asks that are not worth the change (an extra test, a guard for an edge case that does not matter) are declined with a reason and listed as follow-ups. It merges only when you chose the merged endpoint, and then only through branch protection.
 
 ## When to reach for it
 
