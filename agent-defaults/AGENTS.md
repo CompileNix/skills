@@ -12,9 +12,10 @@ context, a decision or change of direction.
 
 ## Question tool: always multi-select
 
-Always use the `question` tool with `multiple: true`. There are no exceptions:
-never ask single-select questions, not even for yes/no confirmations or picking
-one target (e.g. a single directory, host, or branch).
+Always ask with multi-select on: `multiple: true` in OpenCode's `question`
+tool, `multiSelect: true` in Claude Code's `AskUserQuestion`. There are no
+exceptions: never ask single-select questions, not even for yes/no
+confirmations or picking one target (e.g. a single directory, host, or branch).
 
 ## Delegate Subagents
 
