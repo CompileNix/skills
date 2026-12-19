@@ -255,6 +255,13 @@ class ModelMapContractTest(PublishedContractTestCase):
         self.assert_terms(self.skill, (BULLET_SHAPE, "share one bullet", "own bullet"))
         self.assertRegex(self.skill, FOLDING_PAREN)
         self.assert_terms(
+            self.skill,
+            (
+                "security: api-authz, input",
+                "`review (+ 5 axes, 3 workers)`",
+            ),
+        )
+        self.assert_terms(
             self.docs,
             (
                 "compact form",
@@ -325,6 +332,7 @@ class ModelMapContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "numbered list of two fixed slots, always shown",
+                "`research` and every other caller that is not a review caller",
                 "1. `Model map`",
                 "2. `Map persistence`",
                 FOOTER,
@@ -342,7 +350,26 @@ class ModelMapContractTest(PublishedContractTestCase):
                 "one compact confirmation block",
                 "answered in one reply",
                 "holding its changes for that invocation only",
+                "research shows the two fixed slots Model map and Map persistence",
             ),
+        )
+
+    def test_review_confirmation_has_three_slots_review_axes_first(self):
+        slots = ("1. `Review axes`", "2. `Model map`", "3. `Map persistence`")
+        self.assert_terms(
+            self.skill,
+            (
+                "A review caller (`code-review`, `review-loop`)",
+                "three fixed slots",
+                "A change to `Review axes` shows the full block again",
+            )
+            + slots,
+        )
+        positions = [self.skill.index(slot) for slot in slots]
+        self.assertEqual(positions, sorted(positions))
+        self.assert_terms(
+            self.docs,
+            ("three fixed slots Review axes, Model map, and Map persistence",),
         )
 
     def test_persistence_slot_is_always_shown(self):
