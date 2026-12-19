@@ -26,13 +26,20 @@ The block always shows the same four numbered slots in the same order. An open s
 | Slot | Values | Default |
 | --- | --- | --- |
 | 1. Endpoint | reviewed branch, ready PR, or merged | your repo's run defaults, else ready PR |
-| 2. Spec home | scratch, git, or tracker, with where the spec and its working copy live | the home you named or the spec already has, else your repo's run defaults, else scratch |
+| 2. Spec home | scratch, git, or tracker, with where the [spec](../ai-coding-terms.md#spec) and its working copy live | the home you named or the spec already has, else your repo's run defaults, else scratch |
 | 3. Model map | every role in compact form, showing only the target [effort](../ai-coding-terms.md#effort) each model receives | resolved by [model-map](model-map.md) |
 | 4. Map persistence | Personal map (recommended), Repo map, or skip | `not offered (all roles filled from persistent layers)` when every base role is already mapped |
 
-A ready-PR or merged endpoint ends the PR ready or merged once the review gate passes; while the gate fails, the PR stays a draft and is never merged. An unreachable role in the model map recommends accepting the coordinator's model, so accept-all never substitutes a model silently. Any model you change holds for this run only, unless Map persistence saves it.
+A ready-PR or merged endpoint ends the PR ready or merged once the review gate passes; while the gate fails, the PR stays a draft and is never merged. An unreachable role in the model map recommends accepting the coordinator's model, so accept-all never substitutes a model silently. Any model you change holds for this run only, unless Map persistence saves it. A Personal map answer is written to your personal map at once; an approved Repo map goes back to the calling run, which commits it on its integration branch as its own commit.
 
-You answer `yes`, a slot number, or a slot number with its new value; with a question tool, one confirm-all question offers `Accept all` first. Every correction brings back the full block, so what you finally approve is the whole state, never a diff. Changing the spec home lets the calling skill act on it first: a standalone implement-spec run rewrites the spec to the new home before the block returns.
+You answer with one of:
+
+- `yes`, to accept the whole block
+- a slot number, to change that slot
+- a slot number with its new value
+- `Accept all`, offered first by the one confirm-all question when a question tool is available
+
+Every correction brings back the full block, so what you finally approve is the whole state, never a diff. Changing the spec home lets the calling skill act on it first: a standalone implement-spec run rewrites the spec to the new home before the block returns.
 
 ## It's working if
 
@@ -40,7 +47,7 @@ You answer `yes`, a slot number, or a slot number with its new value; with a que
 - A ship-feature run and a standalone implement-spec run show the same four slots with the same names.
 - A "full stop" or "full send" preset shows the endpoint as settled by the preset instead of asking.
 - After any correction the whole block is shown again, and the run starts only after you approve it.
-- No subagent is dispatched before you have approved the block.
+- No [subagent](../ai-coding-terms.md#subagent) is dispatched before you have approved the block.
 
 ## Where it fits
 
