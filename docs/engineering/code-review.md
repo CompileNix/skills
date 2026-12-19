@@ -61,8 +61,6 @@ Correctness holds the change to the **smallest change** that meets its intent. I
 
 Visual is **reference-free** and **advisory**: no golden image, no pixel comparison. The subagent judges the captured images with its own vision, which makes a finding a lead rather than a test, so it never gates by default.
 
-## The Axis pick
-
 Mandatory axes run on every review. An optional axis, Security among the built-ins, costs subagents and often has nothing to look at, so it runs only when the **Axis pick** names it. Run on its own, the skill proposes a pick from the diff (starting from the repo's default in `docs/agents/run-defaults.md` when there is one) and you confirm or change it:
 
 | Pick | What runs |
