@@ -208,33 +208,43 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         self.skill = raw(IMPLEMENT_SKILL)
         self.docs = prose(IMPLEMENT_DOCS)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_settings_block_has_five_fixed_slots_in_order(self):
+        slots = (
+            "1. **Endpoint**",
+            "2. **Spec home and location**",
+            "3. **Review axes**",
+            "4. **Model map**",
+            "5. **Map persistence**",
+        )
         self.assert_terms(
             self.skill,
-            (
-                "compact confirmation block of four fixed slots, always shown",
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            ),
+            ("compact confirmation block of five fixed slots, always shown",) + slots,
         )
-        positions = [
-            self.skill.index(slot)
-            for slot in (
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            )
-        ]
+        positions = [self.skill.index(slot) for slot in slots]
         self.assertEqual(positions, sorted(positions))
+        self.assertIn("It saves the map as approved in item 4.", self.skill)
         self.assert_terms(
             self.docs,
             (
                 "one compact confirmation block",
                 "answered in one reply",
             ),
+        )
+
+    def test_axis_pick_is_handed_over_recorded_and_passed_to_review_loop(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "the approved seams, the Axis pick, the Endpoint",
+                "the spec or issues as the request",
+                "Record the approvals, the Axis pick,",
+                "the run directory, the Axis pick, and the resolved Model map",
+            ),
+        )
+        self.assert_terms(self.docs, ("Axis pick",))
+        self.assertIn(
+            "the Axis pick",
+            raw(IMPLEMENT_SKILL.parent / "scratch-runs.md"),
         )
 
     def test_spec_home_change_calls_to_spec_and_tracker_notice_stays(self):
