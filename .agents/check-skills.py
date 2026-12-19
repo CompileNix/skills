@@ -21,10 +21,12 @@ Checks:
      file (axes dirs: skills/engineering/code-review/axes, the built-in ones,
      and docs/agents/review-axes, the repo's). AXIS.md has frontmatter with
      non-empty name, applies, gating and max-words, and name equals the folder
-     name. A workers key fails: every *.md directly in <axis>/workers/ is a
-     worker file instead. It has frontmatter with non-empty name and
-     runs-when, name is lowercase (a-z, 0-9 and -, starting with a letter) and
-     equals the file's stem, and the body has the sections ## Runs when,
+     name. An optional optional key, when present, is true or false (absent
+     means the axis is mandatory). A workers key fails: every *.md directly
+     in <axis>/workers/ is a worker file instead. It has frontmatter with
+     non-empty name and runs-when, name is lowercase (a-z, 0-9 and -,
+     starting with a letter) and equals the file's stem, and the body has
+     the sections ## Runs when,
      ## Sources, ## Brief and ## Verify. An optional verifier key in AXIS.md
      names the axis's verifying worker, the only one that may omit ## Verify;
      it is a lowercase worker name, and in a built-in axis its worker file
@@ -303,6 +305,9 @@ def axis_failures(folder: Path, rel, builtin: bool) -> list[str]:
             f"{path}: explicit ? keys are not supported,"
             f" put one file per worker in {rel(folder)}/workers/ instead of a workers key"
         )
+    optional = header_value(header, "optional")
+    if optional is not None and optional not in ("true", "false"):
+        failures.append(f"{path}: optional {optional!r} is not true or false")
     verifier = header_value(header, "verifier")
     if verifier is not None and not WORKER_NAME.match(verifier):
         failures.append(f"{path}: verifier {verifier!r} is not a lowercase worker name")

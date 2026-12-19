@@ -293,6 +293,25 @@ class CheckSkillsTest(unittest.TestCase):
         self.repo.write(f"{REPO_AXES}/security/AXIS.md", axis_with("sec"))
         self.assertFails(f"{REPO_AXES}/security/AXIS.md: name 'sec' differs from folder 'security'")
 
+    def test_axis_optional_key_other_than_true_or_false_fails(self):
+        self.repo.write(f"{BUILTIN_AXES}/standards/AXIS.md", axis_with("standards", "optional: maybe\n"))
+        self.assertFails(f"{BUILTIN_AXES}/standards/AXIS.md: optional 'maybe' is not true or false")
+
+    def test_axis_optional_key_true_or_false_passes(self):
+        self.repo.write(f"{BUILTIN_AXES}/standards/AXIS.md", axis_with("standards", "optional: true\n"))
+        self.repo.write(f"{REPO_AXES}/security/AXIS.md", axis_with("security", "optional: false\n"))
+        self.assertPasses()
+
+    def test_repo_axis_optional_key_is_checked_strictly(self):
+        for axis, value in (("a", ""), ("b", "yes"), ("c", "True"), ("d", '"true"')):
+            self.repo.write(f"{REPO_AXES}/{axis}/AXIS.md", axis_with(axis, f"optional: {value}\n"))
+        self.assertFails(
+            f"{REPO_AXES}/a/AXIS.md: optional '' is not true or false",
+            f"{REPO_AXES}/b/AXIS.md: optional 'yes' is not true or false",
+            f"{REPO_AXES}/c/AXIS.md: optional 'True' is not true or false",
+            f"{REPO_AXES}/d/AXIS.md: optional '\"true\"' is not true or false",
+        )
+
     def test_valid_worker_file_passes(self):
         self.repo.write(f"{BUILTIN_AXES}/standards/workers/deep-scan2.md", worker_named("deep-scan2"))
         self.assertPasses()
