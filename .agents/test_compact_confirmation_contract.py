@@ -118,76 +118,60 @@ class ShipFeatureContractTest(PublishedContractTestCase):
 
 
 class ImplementSpecContractTest(PublishedContractTestCase):
-    """The standalone implement-spec settings round uses the compact contract."""
+    """implement-spec hands its settings round to run-settings and keeps no copy."""
+
+    STEP_2 = re.compile(r"### 2\. Settle what was not handed over \(attended\)(.*?)### 3\.", re.S)
 
     def setUp(self):
         self.skill = raw(IMPLEMENT_SKILL)
+        self.step = squash(self.STEP_2.search(IMPLEMENT_SKILL.read_text(encoding="utf-8")).group(1))
+        self.docs_raw = raw(IMPLEMENT_DOCS)
         self.docs = prose(IMPLEMENT_DOCS)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_step_2_calls_run_settings_with_its_caller_inputs(self):
         self.assert_terms(
-            self.skill,
+            self.step,
             (
-                "compact confirmation block of four fixed slots, always shown",
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            ),
-        )
-        positions = [
-            self.skill.index(slot)
-            for slot in (
-                "1. **Endpoint**",
-                "2. **Spec home and location**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            )
-        ]
-        self.assertEqual(positions, sorted(positions))
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
+                "Skip this step when every run setting was handed over or is already recorded",
+                "Call the Skill tool with `run-settings`",
+                "no preset",
+                "the home the spec already has",
+                "the spec's location",
+                "working copy path",
+                "you know of no ambiguity in the spec that would change the result",
+                "spec's content hash",
             ),
         )
 
     def test_spec_home_change_calls_to_spec_and_tracker_notice_stays(self):
         self.assert_terms(
-            self.skill,
+            self.step,
             (
-                "When the user changes it, call the Skill tool with `to-spec` "
-                "for the new home, then show the full block again",
+                "call the Skill tool with `to-spec` for the new home",
                 "spec issue already published there stays: say so, and offer to close it",
             ),
         )
-    def test_compact_map_persistence_and_confirm_all_rules(self):
-        self.assert_terms(
-            self.skill,
-            (
-                NOT_OFFERED,
-                "always shown",
-                "**Personal map** first and recommended",
-                "**Repo map**, and skip",
-                "compact bullet list",
-                '`model-map`\'s "Showing and confirming the map" gives it',
-                "run override",
-                FOOTER,
-                "one confirm-all question",
-                "recommended option `Accept all` first",
-                "correction is applied and the full block shown again",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-                "Model map displays the resolved roles in compact form",
-                "unreachable roles flagged and never substituted silently",
-            ),
-        )
+
+    def test_skill_holds_no_copy_of_the_round(self):
+        for copy in (
+            FOOTER,
+            NOT_OFFERED,
+            "compact confirmation block of four fixed slots",
+            "1. **Endpoint**",
+            "2. **Spec home",
+            "A preset shows it as settled by the preset",
+            "one confirm-all question",
+            "correction is applied",
+        ):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.skill)
+
+    def test_docs_point_to_run_settings_instead_of_restating_it(self):
+        self.assertIn("](run-settings.md)", self.docs_raw)
+        self.assert_terms(self.docs, ("One attended round before the build",))
+        for copy in (FOOTER, "unreachable roles flagged and never substituted silently"):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.docs)
 
 
 class RunSettingsContractTest(PublishedContractTestCase):
