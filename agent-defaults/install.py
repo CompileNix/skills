@@ -14,6 +14,15 @@ directory into the machine's local destinations:
 - the attribution wrapper is deployed into the user's executable directory
   (default ~/bin/git) with mode 755.
 
+On Windows (native Python, os.name == "nt") the installer also deploys the
+git.cmd shim next to the wrapper, so cmd.exe, PowerShell, and other non-bash
+callers reach the bash wrapper through Git for Windows' bash, and it
+prepends the executable directory to the current user's PATH (the Path
+value of the Environment key under HKEY_CURRENT_USER; never the machine
+PATH, so other users of the machine keep their behavior). --no-path skips
+the PATH change. Where the account may not create symlinks, the policy
+access path is a copy of the installed policy instead of a link.
+
 Every destination can be overridden with --data-dir, --config-dir, and
 --bin-dir, so an installation can be proven in a fully isolated sandbox;
 --source selects the canonical revision to install from (default: this
@@ -59,11 +68,15 @@ ASSETS = (
     "AI-NOTE-POLICY.md",
     "SETUP.md",
     "bin/git",
+    "bin/git.cmd",
     "hooks/commit-msg",
     "hooks/pre-commit",
 )
 
 POLICY = "AI-NOTE-POLICY.md"
+IS_WINDOWS = os.name == "nt"
+# The registry key (under HKEY_CURRENT_USER) that holds the user's PATH.
+USER_ENV_KEY = "Environment"
 DIVERGED_SUFFIX = ".diverged"
 
 # The reusable hooks install-hooks deploys per repository.
@@ -243,6 +256,107 @@ def sync_wrapper(data: Path, bin_dir: Path):
     return "installed", None
 
 
+def sync_shim(data: Path, bin_dir: Path):
+    """Deploy the Windows git.cmd shim next to the wrapper.
+
+    Returns (outcome, preserved_path_or_None) like sync_wrapper.
+    """
+    src = data / "bin" / "git.cmd"
+    target = bin_dir / "git.cmd"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    if target.exists() or target.is_symlink():
+        if target.is_symlink() or target.read_bytes() != src.read_bytes():
+            preserved = preserve_diverged(target)
+            shutil.copy2(src, target)
+            return "refreshed", preserved
+        return "unchanged", None
+    shutil.copy2(src, target)
+    return "installed", None
+
+
+def _same_dir(a: str, b: str) -> bool:
+    """Compare two Windows PATH entries: case-insensitive, trailing
+    separators and surrounding quotes ignored, environment variables
+    expanded."""
+    def norm(value: str) -> str:
+        value = os.path.expandvars(value.strip().strip('"'))
+        return os.path.normcase(os.path.normpath(value)) if value else ""
+    return norm(a) == norm(b)
+
+
+def prepend_path_entry(current: str, entry: str):
+    """Return current with entry first, or None when entry already leads.
+
+    An existing occurrence later in the list moves to the front, so the
+    wrapper's directory wins over Git's own directories in the user PATH.
+    Empty segments are dropped.
+    """
+    parts = [part for part in current.split(";") if part.strip()]
+    if parts and _same_dir(parts[0], entry):
+        return None
+    rest = [part for part in parts if not _same_dir(part, entry)]
+    return ";".join([entry, *rest])
+
+
+def update_user_path(entry: Path, key: str = USER_ENV_KEY):
+    """Prepend entry to the current user's PATH in the registry (Windows).
+
+    Keeps the value's registry type (REG_EXPAND_SZ stays expandable) and
+    broadcasts WM_SETTINGCHANGE so new shells see the change. Returns the
+    outcome: "unchanged" or "prepended".
+    """
+    import winreg  # Windows only.
+
+    with winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER, key, 0,
+        winreg.KEY_READ | winreg.KEY_SET_VALUE,
+    ) as handle:
+        try:
+            current, kind = winreg.QueryValueEx(handle, "Path")
+        except FileNotFoundError:
+            current, kind = "", winreg.REG_EXPAND_SZ
+        updated = prepend_path_entry(current, str(entry))
+        if updated is None:
+            return "unchanged"
+        winreg.SetValueEx(handle, "Path", 0, kind, updated)
+    if key == USER_ENV_KEY:
+        _broadcast_environment_change()
+    return "prepended"
+
+
+def _broadcast_environment_change():
+    """Tell running programs (Explorer, new shells) that PATH changed."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        HWND_BROADCAST = 0xFFFF
+        WM_SETTINGCHANGE = 0x001A
+        SMTO_ABORTIFHUNG = 0x0002
+        result = wintypes.DWORD()
+        ctypes.windll.user32.SendMessageTimeoutW(
+            HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Environment",
+            SMTO_ABORTIFHUNG, 5000, ctypes.byref(result),
+        )
+    except (AttributeError, OSError):
+        pass
+
+
+def _symlink_or_copy(installed: Path, link: Path) -> bool:
+    """Create link -> installed; on Windows without symlink rights, copy.
+
+    Returns True for a symlink, False for the copy fallback.
+    """
+    try:
+        os.symlink(installed, link)
+        return True
+    except OSError:
+        if not IS_WINDOWS:
+            raise
+        shutil.copy2(installed, link)
+        return False
+
+
 def sync_policy_link(data: Path, config: Path):
     """Make config/AI-NOTE-POLICY.md a link into the installed copy.
 
@@ -256,19 +370,32 @@ def sync_policy_link(data: Path, config: Path):
         if Path(os.readlink(link)).resolve() == installed:
             return "unchanged", None
         link.unlink()
-        os.symlink(installed, link)
-        return "rewired", None
+        return ("rewired" if _symlink_or_copy(installed, link) else "copied"), None
     if link.exists():
         if link.read_bytes() == installed.read_bytes():
+            if IS_WINDOWS and not _can_symlink(config):
+                # A copy is the best this account can do; it already matches.
+                return "unchanged (copy)", None
             link.unlink()
-            os.symlink(installed, link)
-            return "linked", None
+            return ("linked" if _symlink_or_copy(installed, link) else "copied"), None
         preserved = preserve_diverged(link)
-        os.symlink(installed, link)
-        return "refreshed", preserved
+        return ("refreshed" if _symlink_or_copy(installed, link) else "copied"), preserved
     config.mkdir(parents=True, exist_ok=True)
-    os.symlink(installed, link)
-    return "created", None
+    return ("created" if _symlink_or_copy(installed, link) else "copied"), None
+
+
+def _can_symlink(directory: Path) -> bool:
+    """Whether this account may create symlinks in directory (Windows needs
+    Developer Mode or an elevated token)."""
+    probe = directory / ".agent-defaults-symlink-probe"
+    try:
+        if probe.is_symlink() or probe.exists():
+            probe.unlink()
+        os.symlink(directory, probe)
+        probe.unlink()
+        return True
+    except OSError:
+        return False
 
 
 def _xdg_base(var: str, fallback: Path) -> Path:
@@ -370,6 +497,11 @@ def build_parser():
         "--bin-dir", type=Path, default=None,
         help="user executable directory for the wrapper (default: ~/bin)",
     )
+    install.add_argument(
+        "--no-path", action="store_true",
+        help="Windows only: do not prepend the executable directory to the "
+             "current user's PATH",
+    )
     install_hooks = subcommands.add_parser(
         "install-hooks",
         help="install the reusable hooks into one explicitly selected repository",
@@ -420,6 +552,17 @@ def cmd_install(args):
         print(f"  wrapper: {bin_dir / 'git'} (mode 755, {wrapper_outcome})")
         if wrapper_preserved is not None:
             print(f"  preserved divergent wrapper at {wrapper_preserved}")
+        if IS_WINDOWS:
+            shim_outcome, shim_preserved = sync_shim(data, bin_dir)
+            print(f"  shim: {bin_dir / 'git.cmd'} ({shim_outcome})")
+            if shim_preserved is not None:
+                print(f"  preserved divergent shim at {shim_preserved}")
+            if args.no_path:
+                print("  user PATH: left alone (--no-path)")
+            else:
+                path_outcome = update_user_path(bin_dir.resolve())
+                print(f"  user PATH: {bin_dir.resolve()} first ({path_outcome}); "
+                      "open a new shell to pick it up")
         write_state(data, source)
         print(f"  state: {data / 'install-state.json'}")
     except PreserveError as err:

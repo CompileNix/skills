@@ -33,7 +33,10 @@ Each double records the exact title and message the wrapper rendered, so
 the tests assert the exact prompt text (source, cause, instructions
 section, Approve/Decline effects) and the real Git outcomes: Approve
 creates the commit without attribution, Decline aborts with the hint that
-tells the agent to supply the attribution.
+tells the agent to supply the attribution, and a window nobody answers (the
+doubles' "hang" answer, which keeps the double running) aborts once the
+wrapper's timeout(1) limit, shortened here via GIT_WRAPPER_GATE_TIMEOUT,
+closes it.
 
 Scope limits (story 37): passing here proves the wrapper's decision
 behavior under these documented contracts only. It does not prove real
@@ -59,17 +62,22 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "gui-adapter"
 # The external commands the wrapper and the doubles run (bash for their
 # shebangs, readlink for SELF, grep in check_text, mktemp/cat/mkdir for the
 # stdin path and the doubles' capture writes, awk/sh/rm for the editor and
-# cleanup paths). The test PATH carries no system directory, so these are
+# cleanup paths, timeout for the gate's time limit, sleep for the doubles'
+# unanswered window, uname for the wrapper's platform check). The test PATH carries no system directory, so these are
 # symlinked into a scratch directory; without them the wrapper would lose
 # its own tools, and with a system directory on PATH a machine-installed
 # kdialog or zenity could be reached instead of the doubles.
-SYS_TOOLS = ("awk", "bash", "cat", "grep", "mkdir", "mktemp", "readlink", "rm", "sh")
+SYS_TOOLS = (
+    "awk", "bash", "cat", "grep", "mkdir", "mktemp", "readlink", "rm", "sh",
+    "sleep", "timeout", "uname",
+)
 
 # The GUI backends the wrapper can call, with the capture files each double
 # writes. A backend missing here skips as unproven, never passes (story 37).
 ADAPTERS = {
     "kdialog": {"title": "kdialog.title", "message": "kdialog.message"},
     "zenity": {"title": "zenity.title", "message": "zenity.message"},
+    "powershell.exe": {"title": "powershell.title", "message": "powershell.message"},
 }
 
 # The exact strings the wrapper must render, held independently of the
@@ -292,6 +300,135 @@ class GuiAdapterGateTest(unittest.TestCase):
         for marker in DECLINE_HINT_MARKERS:
             self.assertIn(marker, result.stderr)
         self.assertRenderedPrompt("zenity", capture)
+
+    # --- Timeout: an unanswered window counts as a decline ------------------
+
+    def assertTimedOut(self, backend, result, capture):
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertIn("got no answer within 1 seconds", result.stderr)
+        self.assertNotIn("the user\n  declined", result.stderr)
+        for marker in DECLINE_HINT_MARKERS:
+            self.assertIn(marker, result.stderr)
+        self.assertRenderedPrompt(backend, capture)
+
+    def test_kdialog_unanswered_times_out_and_aborts(self):
+        env, capture = self.gate_env("kdialog", "hang")
+        env["GIT_WRAPPER_GATE_TIMEOUT"] = "1"
+        result = self.git("commit", "--allow-empty", "-m", "gui-hang", env=env)
+        self.assertTimedOut("kdialog", result, capture)
+
+    def test_zenity_unanswered_times_out_and_aborts(self):
+        env, capture = self.gate_env("zenity", "hang")
+        env["GIT_WRAPPER_GATE_TIMEOUT"] = "1"
+        result = self.git("commit", "--allow-empty", "-m", "gui-hang", env=env)
+        self.assertTimedOut("zenity", result, capture)
+
+    def test_default_timeout_is_sixty_seconds(self):
+        # Malformed and zero overrides fall back to the 60 second default
+        # ("timeout 0" would disable the limit). The wrapper's help note
+        # reports the effective value, so no 60 second wait is needed.
+        for value in (None, "0", "abc", "-5", ""):
+            with self.subTest(value=value):
+                env = dict(self.env)
+                if value is not None:
+                    env["GIT_WRAPPER_GATE_TIMEOUT"] = value
+                result = self.git("version", env=env)
+                self.assertIn("after 60s unanswered", result.stderr)
+
+    def test_backend_without_timeout_fails_closed(self):
+        # Without timeout(1) the gate could hang forever, so the wrapper
+        # refuses the commit instead of opening an unbounded window.
+        (self.sysbin / "timeout").unlink()
+        env, capture = self.gate_env("kdialog", "yes")
+        result = self.git("commit", "--allow-empty", "-m", "no-timeout", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("No GUI backend", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertFalse(capture.exists(), "the gate must not run")
+
+    # --- Windows: the PowerShell message box gate --------------------------
+
+    def windows_env(self, choice, **extra):
+        """A Windows-looking environment: uname reports MINGW64, no
+        DISPLAY, and the powershell.exe double on PATH."""
+        env, capture = self.gate_env("powershell.exe", choice)
+        install = shutil.which("install") or "/usr/bin/install"
+        subprocess.run(
+            [install, "-m", "755", str(FIXTURES / "uname-windows"),
+             str(self.backends / "uname")],
+            check=True, capture_output=True, text=True,
+        )
+        env.pop("DISPLAY", None)
+        env.update(extra)
+        return env, capture
+
+    def test_windows_approve_commits_and_passes_message_by_env(self):
+        env, capture = self.windows_env("yes")
+        result = self.git("commit", "--allow-empty", "-m", "win-yes", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 1)
+        self.assertRenderedPrompt("powershell.exe", capture)
+        self.assertEqual((capture / "powershell.timeout").read_text(), "60")
+        script = (capture / "powershell.script").read_text()
+        self.assertIn("WScript.Shell", script)
+        self.assertIn("$env:GIT_WRAPPER_GATE_MSG", script)
+
+    def test_windows_decline_aborts_with_attribution_hint(self):
+        env, capture = self.windows_env("no")
+        result = self.git("commit", "--allow-empty", "-m", "win-no", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        for marker in DECLINE_HINT_MARKERS:
+            self.assertIn(marker, result.stderr)
+
+    def test_windows_box_timeout_aborts(self):
+        env, capture = self.windows_env("timeout", GIT_WRAPPER_GATE_TIMEOUT="7")
+        result = self.git("commit", "--allow-empty", "-m", "win-timeout", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertIn("got no answer within 7 seconds", result.stderr)
+        self.assertEqual((capture / "powershell.timeout").read_text(), "7")
+
+    def test_windows_hung_powershell_hits_the_backstop(self):
+        env, capture = self.windows_env("hang", GIT_WRAPPER_GATE_TIMEOUT="1")
+        result = self.git("commit", "--allow-empty", "-m", "win-hang", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertIn("got no answer within 1 seconds", result.stderr)
+
+    def test_windows_box_that_cannot_show_aborts(self):
+        env, capture = self.windows_env("fail")
+        result = self.git("commit", "--allow-empty", "-m", "win-fail", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertIn("could not be shown", result.stderr)
+
+    def test_windows_ssh_session_fails_closed_without_a_box(self):
+        env, capture = self.windows_env("yes", SSH_CONNECTION="10.0.0.1 1 10.0.0.2 22")
+        result = self.git("commit", "--allow-empty", "-m", "win-ssh", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("No GUI backend", result.stderr)
+        self.assertEqual(self.commit_count(), 0)
+        self.assertFalse(capture.exists(), "no box in an SSH session")
+
+    def test_windows_uses_powershell_even_with_kdialog_and_display(self):
+        env, capture = self.windows_env("yes", DISPLAY=":99")
+        _, kdialog_capture = self.gate_env("kdialog", "no")
+        result = self.git("commit", "--allow-empty", "-m", "win-pref", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(kdialog_capture.exists(), "kdialog must not run on Windows")
+        self.assertRenderedPrompt("powershell.exe", capture)
+
+    def test_linux_ignores_powershell_exe(self):
+        # A powershell.exe on a Linux PATH (WSL interop, for one) is not a
+        # gate backend: without DISPLAY the commit fails closed.
+        env, capture = self.gate_env("powershell.exe", "yes")
+        env.pop("DISPLAY", None)
+        result = self.git("commit", "--allow-empty", "-m", "linux-ps", env=env)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("No GUI backend", result.stderr)
+        self.assertFalse(capture.exists())
 
     # --- preserved behavior at the GUI seam ---------------------------------
 

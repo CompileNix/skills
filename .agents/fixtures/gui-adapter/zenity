@@ -16,7 +16,7 @@
 # ways.
 #
 # No desktop session is touched: the simulated answer comes from
-# GUI_ADAPTER_CHOICE (yes or no), and the title and text the wrapper
+# GUI_ADAPTER_CHOICE (yes, no, or hang for a window nobody answers), and the title and text the wrapper
 # rendered are recorded in GUI_ADAPTER_CAPTURE_DIR for exact-text
 # assertions. Anything outside the documented form, or a missing simulated
 # answer, exits 2 (outside zenity's documented 0/1/5 set, so a double
@@ -32,8 +32,8 @@ if [[ -z "$capture" ]]; then
     echo "gui-adapter: zenity double needs GUI_ADAPTER_CAPTURE_DIR" >&2
     exit 2
 fi
-if [[ "$choice" != yes && "$choice" != no ]]; then
-    echo "gui-adapter: zenity double needs GUI_ADAPTER_CHOICE=yes or no" >&2
+if [[ "$choice" != yes && "$choice" != no && "$choice" != hang ]]; then
+    echo "gui-adapter: zenity double needs GUI_ADAPTER_CHOICE=yes, no, or hang" >&2
     exit 2
 fi
 
@@ -87,6 +87,11 @@ mkdir -p -- "$capture"
 printf '%s' "$title" > "$capture/zenity.title"
 printf '%s' "$text" > "$capture/zenity.message"
 
+# hang: the window stays open with nobody answering, so only the
+# wrapper's timeout can end it.
+if [[ "$choice" == hang ]]; then
+    exec sleep 300
+fi
 if [[ "$choice" == yes ]]; then
     exit 0
 fi
