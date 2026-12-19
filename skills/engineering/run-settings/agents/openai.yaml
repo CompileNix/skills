@@ -1,0 +1,3 @@
+interface:
+  display_name: "Run Settings"
+  short_description: "Settle a run's Endpoint, spec home, Model map and map persistence in one round"

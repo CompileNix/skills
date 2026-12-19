@@ -25,6 +25,8 @@ SHIP_SKILL = REPO / "skills" / "engineering" / "ship-feature" / "SKILL.md"
 SHIP_DOCS = REPO / "docs" / "engineering" / "ship-feature.md"
 IMPLEMENT_SKILL = REPO / "skills" / "engineering" / "implement-spec" / "SKILL.md"
 IMPLEMENT_DOCS = REPO / "docs" / "engineering" / "implement-spec.md"
+RUN_SETTINGS_SKILL = REPO / "skills" / "engineering" / "run-settings" / "SKILL.md"
+RUN_SETTINGS_DOCS = REPO / "docs" / "engineering" / "run-settings.md"
 MODEL_MAP_SKILL = REPO / "skills" / "engineering" / "model-map" / "SKILL.md"
 MODEL_MAP_DOCS = REPO / "docs" / "engineering" / "model-map.md"
 RETRO_SKILL = REPO / "skills" / "engineering" / "retro-many" / "SKILL.md"
@@ -240,6 +242,132 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "answered in one reply",
                 "Model map displays the resolved roles in compact form",
                 "unreachable roles flagged and never substituted silently",
+            ),
+        )
+
+
+class RunSettingsContractTest(PublishedContractTestCase):
+    """The shared run-settings round owns the compact confirmation contract."""
+
+    SLOTS = ("1. **Endpoint**", "2. **Spec home**", "3. **Model map**", "4. **Map persistence**")
+
+    def setUp(self):
+        self.skill = raw(RUN_SETTINGS_SKILL)
+
+    def test_settings_block_has_four_fixed_slots_in_order(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "numbered block of four fixed slots",
+                "always shown in this order",
+                "finite alternatives inline",
+                "a settled or absent slot states its status",
+                "nothing is silently assumed",
+            )
+            + self.SLOTS,
+        )
+        positions = [self.skill.index(slot) for slot in self.SLOTS]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_canonical_block_shape_and_tokens(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "Run settings:",
+                "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
+                "2. Spec home: scratch (recommended, alt.: git or tracker)",
+                "3. Model map: personal map",
+                "- `explore`, `plan`, `implement`, `merge`: "
+                "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
+                "@ xHigh (personal / native)",
+                "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "4. Map persistence: " + NOT_OFFERED,
+                FOOTER,
+            ),
+        )
+
+    def test_endpoint_stays_draft_while_the_review_gate_fails(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "reviewed branch, ready PR, or merged",
+                "once the review gate passes",
+                "stays a draft and is never merged",
+                "settled by the preset",
+                "recommend ready PR",
+            ),
+        )
+
+    def test_spec_home_rungs_and_nested_location(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "scratch, git, or tracker",
+                "the `Spec home` in `docs/agents/run-defaults.md`, else scratch",
+                "location lines nested under the slot",
+                "stays with `to-spec`",
+            ),
+        )
+
+    def test_persistence_status_and_persist_offer(self):
+        self.assert_terms(
+            self.skill,
+            (
+                NOT_OFFERED,
+                "always shown",
+                "Personal map first and recommended",
+                "Repo map, and skip",
+                "only Personal map and skip outside a Git repository",
+                "`model-map`'s persist offer says",
+                "deferred request",
+                "writes no run state",
+            ),
+        )
+
+    def test_model_map_compact_rules_and_run_override(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "call the Skill tool with `model-map`",
+                "compact bullet list",
+                '`model-map`\'s "Showing and confirming the map" says',
+                "run override",
+            ),
+        )
+
+    def test_confirm_all_footer_question_and_correction_re_show(self):
+        self.assert_terms(
+            self.skill,
+            (
+                f"Show the footer `{FOOTER}`",
+                "one confirm-all question",
+                "recommended option `Accept all` first",
+                "change option such as `Change a setting`",
+                "A correction is applied",
+                "spec-home-change trigger first",
+                "the full block shown again",
+                "Done when the user approves the block",
+            ),
+        )
+
+    def test_docs_describe_the_round(self):
+        docs = prose(RUN_SETTINGS_DOCS)
+        doc_slots = ("1. Endpoint", "2. Spec home", "3. Model map", "4. Map persistence")
+        self.assert_terms(docs, doc_slots)
+        positions = [docs.index(slot) for slot in doc_slots]
+        self.assertEqual(positions, sorted(positions))
+        self.assert_terms(
+            docs,
+            (
+                "one compact confirmation block",
+                "answered in one reply",
+                "compact form",
+                "target effort",
+                "recommends accepting the coordinator's model",
+                "accept-all never substitutes a model silently",
+                "stays a draft",
+                NOT_OFFERED,
             ),
         )
 
