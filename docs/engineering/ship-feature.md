@@ -43,9 +43,9 @@ Alignment asks you for each thing at the point the run first needs it:
 
 | You are asked for | When, and why then |
 | --- | --- |
-| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), the [model map](model-map.md) for every role, and map persistence | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
+| The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), the review axes (the Axis pick: which optional review axes, and which of their finders, the build's reviews run), the [model map](model-map.md) for every role, and map persistence | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
 
-The run settings arrive as one compact confirmation block, answered in one reply, so you approve every setting at once. The model map displays the resolved roles in compact form, showing only the target [effort](../ai-coding-terms.md#effort) each model receives; an unreachable role recommends accepting the coordinator's model, so accept-all never substitutes a model silently.
+The run settings arrive as one compact confirmation block, answered in one reply, so you approve every setting at once. The model map displays the resolved roles in compact form, showing only the target [effort](../ai-coding-terms.md#effort) each model receives; an unreachable role recommends accepting the coordinator's model, so accept-all never substitutes a model silently. The review axes slot comes before the model map, so the map lists only the review roles the pick lets run. The agent proposes the pick with a one-line reason, starting from your repo's run defaults and judging the feature request, and the pick stays fixed for the whole run, so no late review round adds an axis with fresh blockers.
 
 The defaults come from your repo's run defaults, or from ready PR and scratch. The test seams are not asked of you: the agent settles them itself and shows them as notes.
 
@@ -62,7 +62,7 @@ Direct alignment ends with an ordinary (non-delegated) handover to `implement-sp
 
 ## Caller-supplied alignment
 
-When chief-of-staff runs a feature, one fresh subagent per run and per resume runs the whole `ship-feature` run as a caller-supplied run from an **alignment packet**. The packet is authoritative for the alignment settings, and the run asks you no questions: it skips the run-confirmation question and the settings round, settles design details with `explore`, `plan`, and `research` helpers, and messages chief-of-staff through the harness's live parent-child channel for any decision it cannot derive, waiting in the same subagent thread for the answer. Where the harness has no live channel, it ends its [turn](../ai-coding-terms.md#turn) with a structured **Alignment question report** as the fallback, and the caller answers by resuming the run in a fresh feature subagent.
+When chief-of-staff runs a feature, one fresh subagent per run and per resume runs the whole `ship-feature` run as a caller-supplied run from an **alignment packet**. The packet is authoritative for the alignment settings, the Axis pick included; a packet without a pick leaves the feature subagent to choose one and record it as its own decision, asking nobody. The run asks you no questions: it skips the run-confirmation question and the settings round, settles design details with `explore`, `plan`, and `research` helpers, and messages chief-of-staff through the harness's live parent-child channel for any decision it cannot derive, waiting in the same subagent thread for the answer. Where the harness has no live channel, it ends its [turn](../ai-coding-terms.md#turn) with a structured **Alignment question report** as the fallback, and the caller answers by resuming the run in a fresh feature subagent.
 
 The alignment record (`alignment.md` in the run directory) is marked as caller-supplied and records every caller answer and decision, so the run is auditable and resumable.
 
@@ -70,11 +70,11 @@ Before handing over, the feature subagent settles anything still needing the cal
 
 ## Resume
 
-When you or a caller hands back a run directory, `ship-feature` continues from where the run stopped on its recorded settings and models. A caller-supplied run stays caller-supplied whenever it is handed back: it never reopens user questions and keeps its recorded answers and routes, and any gap or dead route goes back to the caller as a blocker or alignment question. Only a caller-supplied run hands over as a delegated build; a fresh direct run stays attended and hands over as an ordinary run.
+When you or a caller hands back a run directory, `ship-feature` continues from where the run stopped on its recorded settings and models, the Axis pick included, which a resume never asks again. A caller-supplied run stays caller-supplied whenever it is handed back: it never reopens user questions and keeps its recorded answers and routes, and any gap or dead route goes back to the caller as a blocker or alignment question. Only a caller-supplied run hands over as a delegated build; a fresh direct run stays attended and hands over as an ordinary run.
 
 ## It's working if
 
-- The settings round comes before the first grilling question in a direct run as one compact numbered block showing all four fixed slots and the confirm-all footer, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
+- The settings round comes before the first grilling question in a direct run as one compact numbered block showing all five fixed slots and the confirm-all footer, and the first grilling question asks for an outcome-changing decision, never a fact the code could answer.
 - The design grilling asks only outcome-changing choices, stops at spec-ready, and lists any implementation details the agent settled in the closing confirmation so [to-spec](to-spec.md) can record them in the spec rather than asking you.
 - Before the spec is written, the design grilling ends with one brief confirmation of shared understanding that includes the settled implementation details.
 - After direct alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
