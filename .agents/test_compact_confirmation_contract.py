@@ -72,105 +72,49 @@ class PublishedContractTestCase(unittest.TestCase):
 
 
 class ShipFeatureContractTest(PublishedContractTestCase):
-    """The ship-feature settings round uses the compact confirmation contract."""
+    """ship-feature hands its settings round to run-settings and keeps no copy."""
+
+    STEP_2 = re.compile(r"### 2\. Settle the run settings(.*?)### 3\.", re.S)
 
     def setUp(self):
         self.skill = raw(SHIP_SKILL)
+        self.step = squash(self.STEP_2.search(SHIP_SKILL.read_text(encoding="utf-8")).group(1))
+        self.docs_raw = raw(SHIP_DOCS)
         self.docs = prose(SHIP_DOCS)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_step_2_calls_run_settings_with_the_preset(self):
         self.assert_terms(
-            self.skill,
+            self.step,
             (
-                "numbered block of four fixed slots",
-                "always shown in this order",
-                "finite alternatives inline",
-                "1. **Endpoint**",
-                "2. **Spec home**",
-                "3. **Model map**",
-                "4. **Map persistence**",
-            ),
-        )
-        positions = [
-            self.skill.index(slot)
-            for slot in ("1. **Endpoint**", "2. **Spec home**", "3. **Model map**", "4. **Map persistence**")
-        ]
-        self.assertEqual(positions, sorted(positions))
-
-    def test_canonical_block_shape_and_tokens(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "Run settings",
-                "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
-                "2. Spec home: scratch (recommended, alt.: git or tracker)",
-                "3. Model map: personal map",
-                "- `explore`, `plan`, `implement`, `merge`: "
-                "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
-                "@ xHigh (personal / native)",
-                "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
-                "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
-                "4. Map persistence: " + NOT_OFFERED,
+                "call the Skill tool with `run-settings`",
+                "preset",
+                "the home the user already named",
+                "working copy path",
+                "after the opener and before any other alignment question",
+                "`alignment.md`",
+                "deferred request",
             ),
         )
 
-    def test_preset_endpoint_settled_and_persistence_status(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "settled by the preset",
-                NOT_OFFERED,
-                "always shown",
-                "Personal map first and recommended",
-                "Repo map, and skip",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-                NOT_OFFERED,
-            ),
-        )
+    def test_skill_holds_no_copy_of_the_round(self):
+        for copy in (
+            FOOTER,
+            "Run settings:",
+            "1. Endpoint: merged (settled by preset `full send`",
+            "4. Map persistence: " + NOT_OFFERED,
+            "numbered block of four fixed slots",
+            "one confirm-all question",
+            "A correction is applied",
+        ):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.skill)
 
-    def test_model_map_compact_rules_and_tokens(self):
-        self.assert_terms(
-            self.skill,
-            (
-                "compact bullet list",
-                '`model-map`\'s "Showing and confirming the map" says',
-                "run override",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "compact form",
-                "target effort",
-                "recommends accepting the coordinator's model",
-                "accept-all never substitutes a model silently",
-            ),
-        )
-
-    def test_confirm_all_footer_question_and_correction_res_show(self):
-        self.assert_terms(
-            self.skill,
-            (
-                FOOTER,
-                "one confirm-all question",
-                "recommended option `Accept all` first",
-                "change option such as `Change a setting`",
-                "A correction is applied and the full block shown again",
-            ),
-        )
-        self.assert_terms(
-            self.docs,
-            (
-                "one compact confirmation block",
-                "answered in one reply",
-            ),
-        )
+    def test_docs_point_to_run_settings_instead_of_restating_it(self):
+        self.assertIn("](run-settings.md)", self.docs_raw)
+        self.assert_terms(self.docs, ("right after the opener",))
+        for copy in (FOOTER, "accept-all never substitutes a model silently"):
+            with self.subTest(copy=copy):
+                self.assertNotIn(copy, self.docs)
 
 
 class ImplementSpecContractTest(PublishedContractTestCase):

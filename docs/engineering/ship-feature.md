@@ -45,16 +45,9 @@ Alignment asks you for each thing at the point the run first needs it:
 | --- | --- |
 | The run settings: the endpoint (reviewed branch, ready PR, or merged; "full stop" and "full send" preset it), the spec home (scratch, git, or tracker), the [model map](model-map.md) for every role, and map persistence | In one round right after the opener, before anything is dispatched on a model, so no explorer runs on a model you have not approved |
 
-The run settings arrive as one compact confirmation block, answered in one reply, so you approve every setting at once. The model map displays the resolved roles in compact form, showing only the target [effort](../ai-coding-terms.md#effort) each model receives; an unreachable role recommends accepting the coordinator's model, so accept-all never substitutes a model silently.
-
-The defaults come from your repo's run defaults, or from ready PR and scratch. The test seams are not asked of you: the agent settles them itself and shows them as notes.
+The round itself is [run-settings](run-settings.md): one block answered in one reply, so you approve every setting at once. That page shows its slots, their defaults, and what Map persistence saves. A Repo map you approve there is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR. The test seams are not asked of you: the agent settles them itself and shows them as notes.
 
 Design grilling runs in the ship-feature mode of the [grilling](../productivity/grilling.md) primitive. It asks only outcome-changing choices: scope, user-visible behaviour, cost, and hard-to-reverse calls. It stops when the design is spec-ready: no open branch would change what the spec says. The agent settles implementation details in its own judgement instead of putting them to you and states them in the closing confirmation so [to-spec](to-spec.md) can record them in the spec. The one brief confirmation of shared understanding before [to-spec](to-spec.md), showing the settled problem, decisions, implementation details, and out-of-scope, stays.
-
-When Map persistence offers to save the map:
-
-- A Personal map answer is written at once.
-- A Repo map answer is handed to the build with everything else, which never asks again, and lands as its own commit on the integration branch, so it ships in the run's PR.
 
 Everything alignment learns about the codebase and the outside world lands as **notes** in the run directory, each indexed by the question it answers. The build reads that index before it plans, so it explores only the gaps the notes leave instead of reading the same code again. A finding that matters beyond the run belongs in the spec, the glossary, or an ADR; the notes themselves are never committed.
 
@@ -80,7 +73,7 @@ When you or a caller hands back a run directory, `ship-feature` continues from w
 - After direct alignment ends, you hear from the run only through its plan note, blocker questions (each with a recommended option), and the final report.
 - A ready-PR run ends with the PR open and unmerged (ready, or a draft when the gate failed), and a report naming its head, the review verdict, and the risks that remain.
 - The run directory holds the spec, the run record, the alignment record, the notes with their index, and a review ledger; none of it is committed.
-- When every base role is mapped, Map persistence reads `not offered (all roles filled from persistent layers)`; with no map files it lists every unmapped base role and offers Personal map first and recommended, Repo map, and skip, and a repo map answer shows up as a separate map-only commit in the PR.
+- A Repo map approved in the settings round shows up as a separate map-only commit in the PR.
 - A caller-supplied run asks you no questions: its feature subagent gets alignment answers from chief-of-staff through the live channel or an Alignment question report, and reports blockers, waits, and final results to chief-of-staff.
 - Handing a run directory back to `/ship-feature` after an interruption continues where it stopped, on the same settings and models, and a caller-supplied resume never reopens user questions.
 
