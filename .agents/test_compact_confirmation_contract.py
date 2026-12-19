@@ -122,8 +122,7 @@ class ShipFeatureContractTest(PublishedContractTestCase):
         self.assert_terms(
             self.skill,
             (
-                "`## Review axes` in `docs/agents/run-defaults.md`",
-                "each optional axis's question and each finder's `runs-when`",
+                "proposed and validated as `code-review` step 4 and its Axis pick section say",
                 "only the review roles the pick lets run",
                 "a change to Endpoint, Spec home, or Review axes re-shows the block",
             ),
@@ -236,7 +235,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "the approved seams, the Axis pick, the Endpoint",
-                "the spec or issues as the request",
+                "judging from the spec or issues",
                 "Record the approvals, the Axis pick,",
                 "the run directory, the Axis pick, and the resolved Model map",
             ),
