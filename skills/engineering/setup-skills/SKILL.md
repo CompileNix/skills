@@ -10,7 +10,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md`, ADRs, and Git-tracked specs live, and the consumer rules for reading them
-- **Run defaults** (optional): the endpoint and spec home a run's settings round proposes
+- **Run defaults** (optional): the endpoint, spec home, and default Axis pick a run's settings round proposes; the Axis pick is also where a standalone review starts
 - **Model map** (optional): which model does which role in this repo's delegated work
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
@@ -70,8 +70,9 @@ The layout also records the **spec path**, where a spec whose home is Git is com
 
 - **Endpoint**: ready PR (alternatives: reviewed branch, merged)
 - **Spec home**: scratch (alternatives: git, tracker; tracker only when Section A configured one)
+- **Review axes** (optional line): the default Axis pick, the starting proposal for `ship-feature`, `implement-spec`, and a standalone `code-review` or `review-loop`. Recommend **skip** unless the user names a repo-wide need (for example `security` always, for a web service). On a named pick, write `## Review axes` with that pick as its bold value, in the written form `none`, `security`, or `security: api-authz, input` (axes separated by `; `). Only optional axes and their finders are pickable; the axis's verifier always comes along. On skip, leave the section out of the file: the agent then proposes a pick from each request or diff.
 
-On **skip**, write nothing: runs then recommend the same endpoint and spec home.
+On **skip**, write nothing: runs then recommend the same endpoint and spec home, and the agent proposes each Axis pick from the request or diff.
 
 **Section E: Model map.** Optional. Records which model each role uses in this repo, above the user's personal map at `~/.config/agents/model-map.md`. Recommend **skip** unless the user names a repo-specific need (for example a vision-capable model for `review.visual`). Collect only the roles the user wants to pin, each as `<role>: <model>` with an optional effort; the [model-map.md](./model-map.md) seed lists the roles and the line format.
 
@@ -116,7 +117,7 @@ The block:
 
 ### Run defaults
 
-[one-line summary: endpoint, spec home]. See `docs/agents/run-defaults.md`.
+[one-line summary: endpoint, spec home, and the review axes default when set]. See `docs/agents/run-defaults.md`.
 
 ### Model map
 

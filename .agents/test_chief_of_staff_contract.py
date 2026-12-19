@@ -429,6 +429,7 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("packet need not settle design", r"need not contain a fully settled", r"design"),
             ("tells subagent to call ship-feature", r"call the skill tool with ship-feature"),
             ("continues delegated build", r"implement-spec", r"delegated build"),
+            ("chooses the axis pick per feature for the packet", r"axis pick", r"each feature|per feature", r"packet"),
         )
 
     def test_chief_skill_live_alignment_questions_and_fallback(self):
@@ -590,6 +591,13 @@ class ChiefOfStaffContractTest(unittest.TestCase):
             ("packet names spec home", r"spec home"),
             ("packet names resolved map, route, override, persistence", r"resolved model map", r"route", r"run override", r"persistence decision"),
             ("packet names notes or roadmap pointers", r"pointers", r"notes|roadmap"),
+            ("packet names the axis pick", r"alignment packet contents", r"axis pick"),
+            (
+                "missing axis pick picked and recorded by feature subagent, no question",
+                r"without an axis pick|has no axis pick|has none",
+                r"record",
+                r"no question|asking nobody",
+            ),
             ("packet need not settle design", r"need not contain a fully settled feature design"),
         )
 

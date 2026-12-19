@@ -90,11 +90,25 @@ class ShipFeatureContractTest(PublishedContractTestCase):
                 "preset",
                 "the home the user already named",
                 "working copy path",
+                "the feature request as the Axis pick source",
                 "after the opener and before any other alignment question",
                 "`alignment.md`",
                 "deferred request",
             ),
         )
+
+    def test_axis_pick_is_carried_through_the_run(self):
+        self.assert_terms(self.step, ("the Axis pick, the resolved map",))
+        self.assert_terms(
+            self.skill,
+            (
+                "the Axis pick (chief-of-staff's choice for the feature)",
+                "packet without an Axis pick leaves you to pick it and record it as your own decision",
+                "the Axis pick, the resolved Model map",
+                "reuse the recorded Axis pick",
+            ),
+        )
+        self.assert_terms(self.docs, ("packet is authoritative for the alignment settings, the Axis pick included",))
 
     def test_skill_holds_no_copy_of_the_round(self):
         for copy in (
@@ -102,7 +116,10 @@ class ShipFeatureContractTest(PublishedContractTestCase):
             "Run settings:",
             "1. Endpoint: merged (settled by preset `full send`",
             "4. Map persistence: " + NOT_OFFERED,
+            "5. Map persistence: " + NOT_OFFERED,
+            "3. Review axes: security",
             "numbered block of four fixed slots",
+            "numbered block of five fixed slots",
             "one confirm-all question",
             "A correction is applied",
         ):
@@ -138,6 +155,7 @@ class ImplementSpecContractTest(PublishedContractTestCase):
                 "the home the spec already has",
                 "the spec's location",
                 "working copy path",
+                "the spec or issues as the Axis pick source",
                 "you know of no ambiguity in the spec that would change the result",
                 "spec's content hash",
             ),
@@ -157,7 +175,9 @@ class ImplementSpecContractTest(PublishedContractTestCase):
             FOOTER,
             NOT_OFFERED,
             "compact confirmation block of four fixed slots",
+            "compact confirmation block of five fixed slots",
             "1. **Endpoint**",
+            "3. **Review axes**",
             "2. **Spec home",
             "A preset shows it as settled by the preset",
             "one confirm-all question",
@@ -165,6 +185,21 @@ class ImplementSpecContractTest(PublishedContractTestCase):
         ):
             with self.subTest(copy=copy):
                 self.assertNotIn(copy, self.skill)
+
+    def test_axis_pick_is_handed_over_recorded_and_passed_to_review_loop(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "the approved seams, the Axis pick, the Endpoint",
+                "Record the approvals, the Axis pick,",
+                "the run directory, the Axis pick, and the resolved Model map",
+            ),
+        )
+        self.assert_terms(self.docs, ("Axis pick",))
+        self.assertIn(
+            "the Axis pick",
+            raw(IMPLEMENT_SKILL.parent / "scratch-runs.md"),
+        )
 
     def test_docs_point_to_run_settings_instead_of_restating_it(self):
         self.assertIn("](run-settings.md)", self.docs_raw)
@@ -177,16 +212,22 @@ class ImplementSpecContractTest(PublishedContractTestCase):
 class RunSettingsContractTest(PublishedContractTestCase):
     """The shared run-settings round owns the compact confirmation contract."""
 
-    SLOTS = ("1. **Endpoint**", "2. **Spec home**", "3. **Model map**", "4. **Map persistence**")
+    SLOTS = (
+        "1. **Endpoint**",
+        "2. **Spec home**",
+        "3. **Review axes**",
+        "4. **Model map**",
+        "5. **Map persistence**",
+    )
 
     def setUp(self):
         self.skill = raw(RUN_SETTINGS_SKILL)
 
-    def test_settings_block_has_four_fixed_slots_in_order(self):
+    def test_settings_block_has_five_fixed_slots_in_order(self):
         self.assert_terms(
             self.skill,
             (
-                "numbered block of four fixed slots",
+                "numbered block of five fixed slots",
                 "always shown in this order",
                 "finite alternatives inline",
                 "a settled or absent slot states its status",
@@ -204,14 +245,33 @@ class RunSettingsContractTest(PublishedContractTestCase):
                 "Run settings:",
                 "1. Endpoint: merged (settled by preset `full send`, alt.: ready pr aka. `full stop`)",
                 "2. Spec home: scratch (recommended, alt.: git or tracker)",
-                "3. Model map: personal map",
+                "3. Review axes: security: api-authz, input "
+                "(the feature adds an authenticated endpoint that parses request input, "
+                "alt.: none or security)",
+                "4. Model map: personal map",
                 "- `explore`, `plan`, `implement`, `merge`: "
                 "opencode/compilenix/lithosai/deepseek-ai/DeepSeek-V4.1-Flash "
                 "@ xHigh (personal / native)",
-                "- `review` (+ 5 axes, 5 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
+                "- `review` (+ 5 axes, 3 workers): claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
                 "- `retro`: claude-opus-5-5 @ medium (personal / T3 claudeAgent)",
-                "4. Map persistence: " + NOT_OFFERED,
+                "5. Map persistence: " + NOT_OFFERED,
                 FOOTER,
+            ),
+        )
+        block = self.skill[self.skill.index("Run settings:"):self.skill.index(FOOTER)]
+        self.assertNotIn("4. Map persistence", block)
+
+    def test_review_axes_slot_proposes_a_valid_pick(self):
+        self.assert_terms(
+            self.skill,
+            (
+                "Axis pick source",
+                "in `code-review`'s written form",
+                "proposed and validated as `code-review`'s Axis pick section and step 4 say",
+                "A change here shows the full block again, since it changes the map",
+                "only the review roles the pick lets run",
+                "It saves the map as approved in slot 4.",
+                "- the Axis pick;",
             ),
         )
 
@@ -281,7 +341,7 @@ class RunSettingsContractTest(PublishedContractTestCase):
 
     def test_docs_describe_the_round(self):
         docs = prose(RUN_SETTINGS_DOCS)
-        doc_slots = ("1. Endpoint", "2. Spec home", "3. Model map", "4. Map persistence")
+        doc_slots = ("1. Endpoint", "2. Spec home", "3. Review axes", "4. Model map", "5. Map persistence")
         self.assert_terms(docs, doc_slots)
         positions = [docs.index(slot) for slot in doc_slots]
         self.assertEqual(positions, sorted(positions))
@@ -295,6 +355,8 @@ class RunSettingsContractTest(PublishedContractTestCase):
                 "recommends accepting the coordinator's model",
                 "accept-all never substitutes a model silently",
                 "stays a draft",
+                "Axis pick",
+                "only the review roles the Axis pick lets run",
                 NOT_OFFERED,
             ),
         )
@@ -310,6 +372,13 @@ class ModelMapContractTest(PublishedContractTestCase):
     def test_compact_bullet_shape_grouping_folding_and_overrides(self):
         self.assert_terms(self.skill, (BULLET_SHAPE, "share one bullet", "own bullet"))
         self.assertRegex(self.skill, FOLDING_PAREN)
+        self.assert_terms(
+            self.skill,
+            (
+                "security: api-authz, input",
+                "`review (+ 5 axes, 3 workers)`",
+            ),
+        )
         self.assert_terms(
             self.docs,
             (
@@ -381,6 +450,7 @@ class ModelMapContractTest(PublishedContractTestCase):
             self.skill,
             (
                 "numbered list of two fixed slots, always shown",
+                "`research` and every other caller that is not a review caller",
                 "1. `Model map`",
                 "2. `Map persistence`",
                 FOOTER,
@@ -398,7 +468,26 @@ class ModelMapContractTest(PublishedContractTestCase):
                 "one compact confirmation block",
                 "answered in one reply",
                 "holding its changes for that invocation only",
+                "research shows the two fixed slots Model map and Map persistence",
             ),
+        )
+
+    def test_review_confirmation_has_three_slots_review_axes_first(self):
+        slots = ("1. `Review axes`", "2. `Model map`", "3. `Map persistence`")
+        self.assert_terms(
+            self.skill,
+            (
+                "A review caller (`code-review`, `review-loop`)",
+                "three fixed slots",
+                "A change to `Review axes` shows the full block again",
+            )
+            + slots,
+        )
+        positions = [self.skill.index(slot) for slot in slots]
+        self.assertEqual(positions, sorted(positions))
+        self.assert_terms(
+            self.docs,
+            ("three fixed slots Review axes, Model map, and Map persistence",),
         )
 
     def test_persistence_slot_is_always_shown(self):

@@ -51,7 +51,7 @@ The first part of a **Run**, in which every decision the build could need is mad
 _Avoid_: planning phase
 
 **Run settings**:
-The four settings an attended **Run** approves in one round before the rest of its **Alignment phase**: the **Endpoint**, the spec home, the **Model map**, and whether to persist that map. `run-settings` owns the round; a caller-supplied run takes them from its **Alignment packet** instead.
+The five settings an attended **Run** approves in one round before the rest of its **Alignment phase**: the **Endpoint**, the spec home, the **Axis pick**, the **Model map**, and whether to persist that map. `run-settings` owns the round; a caller-supplied run takes them from its **Alignment packet** instead.
 _Avoid_: run config, run options
 
 **Build phase**:
@@ -73,7 +73,7 @@ The public boundary a test observes behaviour at, without reaching inside. Tests
 _Avoid_: test point, hook
 
 **Review axis**:
-One independent question a code review asks of a change (does it follow the standards, match the spec, work correctly, still look right), reported apart from every other axis. Each axis is either **gating** (its open findings block the gate) or **advisory**.
+One independent question a code review asks of a change (does it follow the standards, match the spec, work correctly, still look right), reported apart from every other axis. Each axis is either **gating** (its open findings block the gate) or **advisory**, and either **mandatory** or **optional**: an optional axis runs only when the **Axis pick** names it.
 _Avoid_: reviewer, lens
 
 **Finding**:
@@ -82,6 +82,10 @@ One problem a **Review axis** reports, with a severity: **blocker** (the intende
 **Axis worker**:
 A subagent a **Review axis** dispatches for part of its review, declared by a file in that axis's workers folder and started by the axis directly or through a **Hand-up**. Its **Findings** reach the review only through that axis's one report.
 _Avoid_: sub-reviewer, sub-axis, helper
+
+**Axis pick**:
+The run setting naming which optional **Review axes**, and which of their **Axis workers**, a review runs. The agent proposes it, the user confirms it or the caller supplies it, and it stays fixed for a whole **Run** or review loop.
+_Avoid_: axis selection, axis filter
 
 **Hand-up**:
 What a review level does when it cannot start a subagent it needs: it ends its run with a dispatch request naming the subagents to start, and its parent starts them, then a fresh continuation of that level with its first-stage output and their results.
@@ -162,6 +166,7 @@ _Avoid_: automatic sync permission
 - A **Draft PR** is a provisional state of a PR on a ready-PR or merged **Endpoint**, not an **Endpoint** of its own
 - A **Delegated build** is a **Build phase**; the coordinator that started it relays its questions and waits
 - A code review runs one or more **Review axes**; each reports zero or more **Findings**, tracked across rounds in one **Ledger**
+- An **Axis pick** names the optional **Review axes** and **Axis workers** a review runs, fixed for one **Run** or review loop; mandatory axes run regardless
 - The **Model map** assigns one model to each **Role**
 - **Role defaults** fill each **Role** no map names, before the **Coordinator**'s own model
 - An **Unmapped role** prompts an offer to persist the **Model map** into the **Personal map** or the **Repo map**

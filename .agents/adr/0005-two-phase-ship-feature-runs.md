@@ -1,5 +1,7 @@
 # Two-phase ship-feature runs
 
+Superseded in part by [ADR 0020](./0020-optional-review-axes-and-axis-pick.md): the run's settings also include the **Axis pick**, chosen between spec home and the **Model map** overrides. The rest stands.
+
 Superseded in part by [ADR 0019](./0019-remove-the-prove-skill-without-replacement.md): the **Testing grant** and the prove step of the **Build phase** are gone with the `prove` skill. The rest stands.
 
 Superseded in part by [ADR 0011](./0011-auto-approved-seams-and-testing-grant.md): the test seams and the **Testing grant** are no longer attended decisions, the agent approves them itself unless an **Approval escalation** applies. The rest stands.

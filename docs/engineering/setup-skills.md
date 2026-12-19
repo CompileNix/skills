@@ -2,7 +2,7 @@
 
 ## What it does
 
-`setup-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs and Git-tracked [specs](../ai-coding-terms.md#spec) sit. Two optional questions follow: what a run's settings round ([run-settings](run-settings.md)) should propose by default, and which [model](../ai-coding-terms.md#model) should do which kind of delegated work. It records the answers as markdown files under `docs/agents/`.
+`setup-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs and Git-tracked [specs](../ai-coding-terms.md#spec) sit. Two optional questions follow: what a run's settings round ([run-settings](run-settings.md)) and the review axes of any review should propose by default, and which [model](../ai-coding-terms.md#model) should do which kind of delegated work. It records the answers as markdown files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -38,7 +38,7 @@ It starts each section with the recommended answer, and skips any question its e
 | **Issue tracker** | the one matching your `git remote` | always, because this is the one real choice |
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
 | **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root, and Git-tracked specs at `docs/specs/<YYYY-MM-DD>-<slug>.md` | only if it finds several bounded contexts, or an existing spec folder whose naming it then proposes |
-| **Run defaults** (optional) | a ready PR as the endpoint, the spec in scratch | always, and you can skip it |
+| **Run defaults** (optional) | a ready PR as the endpoint, the spec in scratch, and no default Axis pick unless the repo always needs one (such as `security` for a web service) | always, and you can skip it |
 | **Model map** (optional) | skip: your personal map and the role defaults apply | always, and you pin only the roles this repo needs |
 
 The tracker options:
@@ -56,12 +56,13 @@ The first three ship as templates in the skill and work out of the box. Local ma
 
 ## Defaults, not decisions
 
-The run defaults and the model map never decide anything on their own. A run's alignment phase still shows every setting, with the repo's value as the recommended answer, so you accept it in a word or change it for that run.
+The run defaults and the model map never decide anything on their own. A run's alignment phase still shows every setting, with the repo's value as the recommended answer, so you accept it in a word or change it for that run. The Review axes default works the same way for [implement-spec](implement-spec.md) and for a standalone [code-review](code-review.md) or [review-loop](review-loop.md): it is the agent's starting proposal, shown in the confirmation and changeable.
 
 | Setting | Values | With no file |
 | --- | --- | --- |
 | **Endpoint** | reviewed branch, ready PR, merged | ready PR |
 | **Spec home** | scratch, git, tracker | scratch |
+| **Review axes** | an Axis pick: `none` (only the mandatory axes), an optional axis such as `security`, or an axis narrowed to named finders such as `security: api-authz, input`; several axes separated by `; ` | the agent proposes a pick from each feature request or diff |
 | **Model map** | one line per role: `explore`, `plan`, `implement`, `merge`, `review`, `retro`, `review.<axis>`, `review.<axis>.<worker>` | your personal map at `~/.config/agents/model-map.md`, then the role defaults (see [model-map](model-map.md)), then the coordinator's own model |
 
 A `Testing grant` line left in an existing `docs/agents/run-defaults.md` is ignored, so an old config neither breaks nor changes a run. The repo map sits between a run's override and your personal map, so it is the place for a repo's own need, such as a vision-capable model reviewing the Visual axis.
@@ -72,7 +73,7 @@ A `Testing grant` line left in an existing `docs/agents/run-defaults.md` is igno
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-issue` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
-- A run's settings round, in a `ship-feature` alignment or a standalone `implement-spec` run, shows your repo defaults as its recommended answers for the endpoint and spec home.
+- A run's settings round, in a `ship-feature` alignment or a standalone `implement-spec` run, shows your repo defaults as its recommended answers for the endpoint, spec home, and Review axes.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 
 ## Where it fits

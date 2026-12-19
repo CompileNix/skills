@@ -38,7 +38,7 @@ A run has five steps, in order:
 2. Drive [tdd](tdd.md) at the seams it approves, one red-green slice at a time.
 3. Typecheck often, run single test files as it goes.
 4. Run the full test suite once, at the end.
-5. Commit to the current branch, then run [review-loop](review-loop.md), which commits its fixes on top.
+5. Commit to the current branch, then run [review-loop](review-loop.md), which asks which optional review axes to run in its own confirmation and commits its fixes on top.
 
 One run covers one issue. The issues [to-issue](to-issue.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](../ai-coding-terms.md#context-window), so the intended rhythm is: clear context, implement one issue, commit, clear again. Each run needs only its issue and the spec, so you can discard the previous issue's context.
 

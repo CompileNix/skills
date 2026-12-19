@@ -15,4 +15,4 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 Once done, commit your work to the current branch.
 
-Then call the Skill tool with "review-loop", passing the fixed point, the issue or spec as the spec source (or none, when the plan lives only in the conversation), and the work's intent. It fixes and re-reviews until the gate passes or the loop fails, committing each fix on the current branch. Report its verdict, and for a failed loop the findings left open with both sides.
+Then call the Skill tool with "review-loop", passing the fixed point, the issue or spec as the spec source (or none, when the plan lives only in the conversation), and the work's intent; it asks the Axis pick in its one confirmation (or reuses an existing ledger's), and you neither ask nor change it. It fixes and re-reviews until the gate passes or the loop fails, committing each fix on the current branch. Report its verdict, and for a failed loop the findings left open with both sides.
