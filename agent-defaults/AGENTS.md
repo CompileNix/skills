@@ -52,6 +52,7 @@ version when one is exposed. The email field comes from the provider table:
 | Qwen | `qwen-coder@alibabacloud.com` |
 | Google | `gemini-cli-agent@google.com` |
 | DeepSeek | `noreply@deepseek.com` |
+| Meta | `noreply@meta.com` |
 
 A provider not in the table: ask the user before committing, offer
 suggestions, and offer to research online.
