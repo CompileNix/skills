@@ -2,7 +2,6 @@
 name: standards
 applies: always
 gating: true
-max-words: 400
 ---
 
 # Standards

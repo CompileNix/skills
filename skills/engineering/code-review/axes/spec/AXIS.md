@@ -2,7 +2,6 @@
 name: spec
 applies: a spec is available
 gating: true
-max-words: 400
 ---
 
 # Spec

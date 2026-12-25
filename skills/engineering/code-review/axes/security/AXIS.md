@@ -2,7 +2,6 @@
 name: security
 applies: always
 gating: true
-max-words: 800
 optional: true
 verifier: judge
 ---
@@ -21,7 +20,7 @@ You triage, run the workers, and merge. The review itself is the workers', so yo
 
 1. **Triage.** Read each finder's `runs-when` and `## Runs when` against the diff, removed lines included: a deleted check counts as much as an added call. Pick the finders that apply, with the paths each covers, and give a reason for each one you leave out. When none applies, start no worker and report `no findings (no worker applies)`. When the Axis pick narrows the axis (an `Allowed finders:` line in your prompt), triage only among the allowed finders, list each other finder on `Skipped workers:` as `<finder> (not picked)`, and skip an allowed finder whose `runs-when` fails with its reason as usual. `judge` is no part of triage and never picked: it always comes with the axis.
 2. **Find and verify.** Dispatch the picked finders, then `judge` on each finder that reported findings, as the skill's dispatch says.
-3. **Merge.** Grade and drop each finding from its verdict as `## Severity` says. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits. Over the word cap, the weakest are counted rather than listed.
+3. **Merge.** Grade and drop each finding from its verdict as `## Severity` says. Findings with one root cause become one, keeping the highest grade and that finding's worker tag. List worst first: blockers, then shoulds, then nits.
 
 Each finding line names its worker, as `security-<n> [blocker|should|nit] (<worker>) <file>:<line> <claim>. Fix: <suggestion>`. The claim of a should or nit says what holds it there: the precondition, the internal route, `hardening`, or the fact `judge` could not check.
 

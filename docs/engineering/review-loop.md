@@ -32,7 +32,7 @@ Every finding goes into a **ledger** with its id, axis, severity, the round it a
 | Budget | 3 rounds; 5 when a security, permissions, auth, data-loss, or concurrency finding stays open with evidence (a Security-axis finding only when the pick names Security) |
 | Axis pick | Fixed for the whole loop: every round reviews with the pick in the ledger header, and so does a later [babysit-pr](babysit-pr.md) or [implement](implement.md) re-review on that ledger; a ledger from before the pick counts as every optional axis picked, and says so |
 | Later rounds | By default, review only the changes since the last round, plus the findings still open |
-| Cut findings, or a gating axis unavailable | A report too long to list every blocker and should blocks the pass, and a gating axis that could not run is a scope nobody reviewed (an unpicked optional axis is skipped by choice, not unavailable); either way the next round reviews the whole change again |
+| A gating axis unavailable | A gating axis that could not run is a scope nobody reviewed (an unpicked optional axis is skipped by choice, not unavailable), so the next round reviews the whole change again |
 | Early stop | A round that returns only nits ends the loop as a pass when the gate passes |
 | No new round | Comment-only or doc-only fixes and declined nits never trigger one |
 | Disputes | The agent argues back with evidence; a finding still open after two replies ends the loop as failed |
@@ -51,7 +51,7 @@ Either the agent checked the finding against the code and it did not hold up, or
 ## It's working if
 
 - The diff after the loop is about the size it was before, plus the fixes; follow-ups are listed rather than built.
-- Each round after the first reviews only what changed since the last one, unless an exception in the rounds table applies (cut findings, an unavailable gating axis).
+- Each round after the first reviews only what changed since the last one, unless an exception in the rounds table applies (an unavailable gating axis).
 - Every finding in the final report has an outcome and a reason; none just disappears between rounds.
 - A repo map answer shows up as a separate map-only commit after the verdict, never during a round.
 - A failed loop names its open findings with both sides instead of claiming a pass.

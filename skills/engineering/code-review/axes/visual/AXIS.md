@@ -2,7 +2,6 @@
 name: visual
 applies: the repo advertises a visual-capture hook
 gating: false
-max-words: 400
 ---
 
 # Visual

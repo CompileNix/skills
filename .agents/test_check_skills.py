@@ -88,7 +88,6 @@ AXIS = """\
 name: standards
 applies: always
 gating: true
-max-words: 400
 ---
 
 The brief.
@@ -100,7 +99,7 @@ REPO_AXES = "docs/agents/review-axes"
 
 def axis_with(name: str, extra: str = "") -> str:
     return (
-        f"---\nname: {name}\napplies: always\ngating: true\nmax-words: 400\n{extra}---\n\nThe brief.\n"
+        f"---\nname: {name}\napplies: always\ngating: true\n{extra}---\n\nThe brief.\n"
     )
 
 
@@ -277,16 +276,16 @@ class CheckSkillsTest(unittest.TestCase):
         self.assertPasses()
 
     def test_review_axis_without_its_header_fails(self):
-        self.repo.replace(f"{BUILTIN_AXES}/standards/AXIS.md", "max-words: 400\n", "")
+        self.repo.replace(f"{BUILTIN_AXES}/standards/AXIS.md", "gating: true\n", "")
         self.repo.write(
             f"{REPO_AXES}/security/AXIS.md",
-            "---\nname: security\napplies:\ngating: false\nmax-words: 300\n---\n\nBrief.\n",
+            "---\nname: security\napplies:\ngating: false\n---\n\nBrief.\n",
         )
         self.repo.write(f"{REPO_AXES}/a11y/AXIS.md", "No frontmatter.\n")
         self.assertFails(
-            f"{BUILTIN_AXES}/standards/AXIS.md: header lacks max-words",
+            f"{BUILTIN_AXES}/standards/AXIS.md: header lacks gating",
             f"{REPO_AXES}/security/AXIS.md: header lacks applies",
-            f"{REPO_AXES}/a11y/AXIS.md: header lacks name, applies, gating, max-words",
+            f"{REPO_AXES}/a11y/AXIS.md: header lacks name, applies, gating",
         )
 
     def test_axis_folder_name_must_match_name(self):

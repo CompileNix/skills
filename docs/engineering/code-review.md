@@ -73,7 +73,7 @@ Several axes are separated by `; `. Only optional axes and their finders can be 
 
 ## Axes are folders
 
-Each axis is a folder named after the axis, with an entry file called `AXIS.md`. Its header holds the axis's `name` (the same as the folder), when it `applies`, whether it is `gating`, the `max-words` cap on its report file, and optionally whether it is `optional` and the `verifier` among its workers. The body holds the brief and the severity mapping. A `workers/` folder holds its workers. Any other file in the folder (more Markdown, a script) belongs to the axis, and the reviewer reads or runs it as `AXIS.md` directs. The built-ins live in the skill's `axes/` folder; your repo's live in `docs/agents/review-axes/`, where you can change the review in three ways:
+Each axis is a folder named after the axis, with an entry file called `AXIS.md`. Its header holds the axis's `name` (the same as the folder), when it `applies`, whether it is `gating`, and optionally whether it is `optional` and the `verifier` among its workers. The body holds the brief and the severity mapping. A `workers/` folder holds its workers. Any other file in the folder (more Markdown, a script) belongs to the axis, and the reviewer reads or runs it as `AXIS.md` directs. The built-ins live in the skill's `axes/` folder; your repo's live in `docs/agents/review-axes/`, where you can change the review in three ways:
 
 | You want | Put in `docs/agents/review-axes/<axis>/` |
 | --- | --- |
@@ -150,7 +150,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 - With no spec available, the report lists Spec as skipped instead of reviewing against requirements inferred from the code.
 - Run with an unmapped role, it asks once about saving the map, and a repo map answer shows up as a separate map-only commit after the report, never in the reviewed diff.
 - A failed capture shows up as Visual "unavailable", a diff with nothing visual says "no visual risk, nothing captured", and neither turns the gate red.
-- Each axis delivers a report file in the scratch space, counted with `wc -w` against the axis's `max-words` before it comes back (weakest findings dropped first and counted by severity, never a blocker); the reviewer returns the file path plus a free-form summary under 150 words, and a missing file shows up as that axis's `unavailable`.
+- Each axis delivers a report file in the scratch space that lists every finding, with no word cap; the reviewer returns the file path plus a free-form summary under 150 words, and a missing file shows up as that axis's `unavailable`.
 
 ## Where it fits
 

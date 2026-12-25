@@ -20,8 +20,8 @@ Checks:
   6. every review axis is a folder <axes dir>/<axis>/ with an AXIS.md entry
      file (axes dirs: skills/engineering/code-review/axes, the built-in ones,
      and docs/agents/review-axes, the repo's). AXIS.md has frontmatter with
-     non-empty name, applies, gating and max-words, and name equals the folder
-     name. An optional optional key, when present, is true or false (absent
+     non-empty name, applies and gating, and name equals the folder name. An
+     optional optional key, when present, is true or false (absent
      means the axis is mandatory). A workers key fails: every *.md directly
      in <axis>/workers/ is a worker file instead. It has frontmatter with
      non-empty name and runs-when, name is lowercase (a-z, 0-9 and -,
@@ -64,7 +64,7 @@ BOLD_GROUP = re.compile(r"^\*\*(User-invoked|Model-invoked)\*\*:?[ \t]*$")
 EM_DASH = "\u2014"
 BUILTIN_AXES, REPO_AXES = "skills/engineering/code-review/axes", "docs/agents/review-axes"
 AXIS_DIRS = (BUILTIN_AXES, REPO_AXES)
-AXIS_KEYS = ("name", "applies", "gating", "max-words")
+AXIS_KEYS = ("name", "applies", "gating")
 WORKER_KEYS = ("name", "runs-when")
 WORKER_SECTIONS = ("Runs when", "Sources", "Brief", "Verify")
 WORKER_NAME = re.compile(r"^[a-z][a-z0-9-]*$")

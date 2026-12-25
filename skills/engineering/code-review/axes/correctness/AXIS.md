@@ -2,7 +2,6 @@
 name: correctness
 applies: always
 gating: true
-max-words: 400
 ---
 
 # Correctness

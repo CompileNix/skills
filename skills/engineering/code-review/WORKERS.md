@@ -18,7 +18,7 @@ Model: <model, effort, route>. To use subagents of your own, follow "Workers and
 Report one line per finding:
 <worker>-<n> [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion>
 or the single line "no findings". <verifier, instead: "Report one line per finding checked: <id> <verdict>: <evidence>, with the verdicts your Brief defines.">
-<finder on an axis without a verifier: the reviewer's `wc -w` line, unchanged. On an axis with one: "Report every candidate, with no word cap: the reviewer trims the merged report, and the verifier needs them all.">
+List every finding: the report file has no word cap. <finder on an axis with a verifier, instead: "Report every candidate, with no word cap: the verifier needs them all.">
 Return only the report file path and a free-form summary under 150 words.
 ```
 
@@ -32,7 +32,7 @@ Brief, from worker <worker> of the <axis> axis:
 Paths: <the paths of its `own` entry>.
 Report file: <absolute path>.
 Model: <the worker's model, effort, route>. To use subagents of your own, follow "Workers and the Hand-up" in <absolute path of WORKERS.md>; read only that file and "Axis workers" in <absolute path of SKILL.md>.
-<the report format and `wc -w` lines of the worker's prompt, unchanged>
+<the report format and no-word-cap lines of the worker's prompt, unchanged>
 Return only the report file path and a free-form summary under 150 words.
 ```
 
@@ -58,7 +58,7 @@ skipped:
 ```
 ````
 
-Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. `done` is for a partial start (see below); an entry name is a `run` entry's name, or `continuation`. Leave out the keys and entries you have nothing for. A Hand-up file is exempt from the word count. Return its path with a summary that starts `hand-up`.
+Begin the file with your own original prompt, verbatim, so whichever ancestor serves it can build your continuation. `done` is for a partial start (see below); an entry name is a `run` entry's name, or `continuation`. Leave out the keys and entries you have nothing for. Return its path with a summary that starts `hand-up`.
 
 **Handling a Hand-up.** When a subagent you started returns `hand-up`, you are its parent:
 
@@ -70,6 +70,6 @@ The done set is the union of the `done` lists in the file you serve and in every
 
 A continuation may hand up again; serve it the same way. When you cannot start part of what you are serving, make a Hand-up of your own: the file you were serving goes under `pending`, `done` carries the whole done set you received plus every start that returned its final report, a start that returned `hand-up` puts its Hand-up file under `pending` with the file and entry it was started for, and `run` holds only your own outstanding starts. `code-review` is the top: a subagent you cannot start there follows `model-map`'s unreachable rules.
 
-**Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. A candidate with no verdict line in its verifier's report makes the axis unavailable: `Unavailable: <verifier> (<n> candidates without a verdict)`. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up, and add the `Cut:` counts of the files you merge to your own. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
+**Closing lines.** A subagent that ran and left no readable report file stays visible: add `Unavailable: <name> (<what happened>)` to your report. A candidate with no verdict line in its verifier's report makes the axis unavailable: `Unavailable: <verifier> (<n> candidates without a verdict)`. Count each Hand-up you served against the level that made it (`reviewer`, or the worker's name, which also covers its subagents), add the counts in the report files you read, and write them as `Hand-ups: reviewer x1, <worker> x2`. Carry both kinds of line up. The reviewer's report also lists `Workers: <each that ran>` and `Skipped workers: <name> (<reason>), ...`. Omit a line with nothing to say. When no worker applies and `AXIS.md` gives the reviewer no review of its own, the finding part of the report is `no findings (no worker applies)`.
 
 **Later rounds.** Each open finding goes to the worker its tag names, which runs on it even when triage would leave it out, and marks it resolved or still open beside its new findings in the narrower diff. A still-open finding goes through the verifier again when the axis has one, and its new verdict regrades it: the merged report keeps the open id and states the grade, e.g. `security-2 still open: now nit (cannot verify)`, so the caller records the re-grade. A false positive is resolved. The reviewer rechecks an open finding with no tag itself.
