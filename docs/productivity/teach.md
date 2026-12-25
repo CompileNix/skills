@@ -59,7 +59,7 @@ Lessons are built from **components** in `assets/`: stylesheets, quiz widgets, s
 
 - The first thing it does in an empty directory is interview you about why you want this, rather than produce a lesson.
 - `RESOURCES.md` fills up before the lessons do, and each lesson names one primary source worth reading yourself.
-- Claims in a lesson carry links out. A lesson with no citations is the skill teaching from memory.
+- Claims in a lesson carry links out, and only to pages the agent opened this session. A lesson with no citations is the skill teaching from memory.
 - A lesson takes one sitting and leaves you able to do one thing you couldn't before.
 - Opening a fresh session in the folder and saying "next lesson" continues the course instead of restarting it.
 - `learning-records/` grows, and lessons stop re-teaching what you have already demonstrated.

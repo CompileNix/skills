@@ -66,7 +66,7 @@ No. The agent writes a script; it doesn't run it. You run the script yourself, a
 - Every URL is opened before the value from that page is asked for. You're never asked to paste something you haven't been sent to fetch.
 - Secrets are typed blind. Nothing sensitive echoes into your scrollback.
 - Each stage fits one screen. Nothing you still need has scrolled away.
-- Ctrl-C and re-run picks up where you left off, offering the values already saved as defaults.
+- Ctrl-C and re-run picks up where you left off, offering the values already saved as defaults. A saved value it can't read is asked for again, never wiped by a bare Enter.
 - The final screen lists what it wrote, and separately lists what it couldn't do and you have to finish by hand.
 
 ## Where it fits

@@ -4,7 +4,7 @@
 
 `wayfinder` takes an effort too big for one agent [session](../ai-coding-terms.md#session). This is an idea whose **destination** you can name but whose route you cannot yet see. Wayfinder charts it as a shared **map** of **decision issues** on your issue tracker, then resolves the issues one at a time until the route is clear.
 
-It plans and does not build. Every issue asks a question, and the answer is a decision, not a slice of a build. The map is finished when nothing is left to decide before someone builds the thing. This rule separates a wayfinder issue from an ordinary implementation [issue](../ai-coding-terms.md#issue), and it is the rule agents break most often. When the map clears, wayfinder hands off and does not continue into code.
+It plans and does not build. Every issue asks a question, and the answer is a decision, not a slice of a build. The map is finished when nothing is left to decide before someone builds the thing, which includes an empty *Not yet specified* section. This rule separates a wayfinder issue from an ordinary implementation [issue](../ai-coding-terms.md#issue), and it is the rule agents break most often. When the map clears, wayfinder hands off and does not continue into code.
 
 ## When to reach for it
 
@@ -49,7 +49,7 @@ Every issue carries a `wayfinder:<type>` label. Each issue is either **[HITL](..
 | --- | --- | --- | --- |
 | `grilling` | HITL | The default. The question can be settled by talking it through. | [grilling](../productivity/grilling.md) plus [domain-modeling](domain-modeling.md), in a fresh session |
 | `prototype` | HITL | "How should this look" or "how should this behave": a question talking cannot settle. | [prototype](prototype.md), with a link from the issue to the built artifact |
-| `research` | AFK | A fact outside the working directory is blocking a decision. | A [research](research.md) [subagent](../ai-coding-terms.md#subagent), started when you chart the map and run in parallel on a `research/<name>` branch |
+| `research` | AFK | A fact outside the working directory is blocking a decision. | A [research](research.md) [subagent](../ai-coding-terms.md#subagent), started when you chart the map and run in parallel on a `research/<name>` branch. It always blocks a `grilling` issue where you discuss the findings |
 | `chore` | Either | Nothing to decide, but manual work blocks a decision, such as provisioning access, signing up for a service, or moving data so you can see its shape. | The agent alone where it can, otherwise a precise checklist for the human |
 
 `chore` is the only type that *does* rather than decides. It belongs on the map only because it unblocks a decision, never because it delivers part of the destination. This type goes wrong most often in practice. Agents read it as an implementation step and start to write product code inside the map.
@@ -70,7 +70,7 @@ There is no official guidance, and the agent's default is unhelpful. It tends to
 - Every open issue reads as a question. Any issue that reads "build the X" is either mis-typed or belongs downstream of the map.
 - You can look at your tracker and see which issues are takeable without opening the map, because native blocking shows the frontier.
 - A session resolves one issue, posts the answer as a resolution comment, closes it, and adds one line to the map's *Decisions so far*. Then it stops.
-- **Not yet specified** shrinks over time. When fog graduates into an issue, it leaves that section and does not appear in both places.
+- **Not yet specified** shrinks over time. When fog graduates into an issue, it leaves that section and does not appear in both places. When no frontier issue is left but fog remains, the session asks you how to turn it into issues instead of calling the map done.
 - When the opening breadth-first grill finds no fog at all, the skill stops and tells you the effort is small enough to skip the map.
 - The session that finishes the map points you toward a spec, not a pull request.
 

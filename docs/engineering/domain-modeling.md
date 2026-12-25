@@ -16,6 +16,7 @@ Reach for it when the *words* are the problem:
 | --- | --- |
 | Two people mean different things by "cancellation" | `domain-modeling`: pick the canonical term, list the other under `_Avoid_` |
 | "Account" is doing three jobs in three files | `domain-modeling`: split it into Customer and User |
+| "Action" means two things in one context | `domain-modeling`: qualify it with the concept that owns it, such as Message Action |
 | You just made a hard-to-reverse architectural choice | `domain-modeling`: it offers an ADR, if the choice clears the bar |
 | The module's *shape* is the problem: where the seam goes, how deep the interface is | [codebase-design](codebase-design.md) |
 | You want the whole plan interrogated before you build | [grill-with-docs](grill-with-docs.md), which drives this skill underneath |
